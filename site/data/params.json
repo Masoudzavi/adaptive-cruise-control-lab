@@ -964,6 +964,14 @@
  },
  {
   "file": "study.yaml",
+  "name": "matched.standstill_speed",
+  "value": 0.1,
+  "unit": "m/s",
+  "source": "assumed",
+  "note": "follower slower than this counts as standing still; used only to split time-at-input-limit into moving and standing"
+ },
+ {
+  "file": "study.yaml",
   "name": "matched.timeseries_decimation",
   "value": 0.25,
   "unit": "s",

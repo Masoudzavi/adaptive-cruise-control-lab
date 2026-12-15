@@ -27,7 +27,7 @@ if (slot) {
     const O = await getJSON("../data/observer.json"), c = "lqr_obs", S = O.series[c];
     const after = O.windows.find(w => w.controller === c && w.name.startsWith("after"));
     new XYChart(host, { title: "Observer estimate against true spacing rate (LQR + observer, realistic stop, 15 m, nonlinear model)", xlabel: "time [s]", ylabel: "spacing rate [m/s]", xfmt: v => fmt(v, 0),
-      hlines: [{ y: 0, label: "0: true rate at rest" }], vlines: [{ x: after.t0, label: "follower standing still" }],
+      hlines: [{ y: 0, label: "0: true rate at rest" }], vlines: [{ x: after.t0, label: `window after the stop starts (${after.t0} s)` }],
       series: [{ name: "true rate", color: SERIES.leader.color, dash: SERIES.leader.dash, x: O.t, y: S.true_rate }, { name: "observer estimate", color: SERIES.lqr_obs.color, dash: SERIES.lqr_obs.dash, x: O.t, y: S.estimate }],
       note: `After the cars stop the true rate is 0 and the estimate reaches ${fmt(after.max_abs_error_mps, 1)} m/s.`, summary: "True spacing rate and the observer's estimate against time; the estimate drifts away from zero after standstill." }).render();
   } else if (kind === "replay") {

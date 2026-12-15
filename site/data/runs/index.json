@@ -6,6 +6,7 @@
   -1.2,
   1.0
  ],
+ "standstill_speed_mps": 0.1,
  "top_speed_mps": 40.644,
  "plants": {
   "linear_full": "Level 2: corrected linear model (valid near 20 m/s only)",

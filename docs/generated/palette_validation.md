@@ -3,15 +3,15 @@
 Chart series colours are the validated dataviz slots 1-3 (PID, LQR + observer, radar/ideal reference). The leader is drawn in the secondary ink with a dash-dot line.
 Line style, marker shape and direct text are the secondary encodings; every chart has a data-table view.
 
-## Series colours on the light chart surface #ffffff: #257de0,#f47230,#00b894
+## Series colours on the light chart surface #ffffff: #257de0,#d9570f,#00977a
 
 ```
 Palette (light, surface #ffffff, categorical): 3 slots
   [PASS] Lightness band         all 3 inside L 0.43â€“0.78
   [PASS] Chroma floor           all 3 >= 0.1
-  [PASS] CVD separation         worst adjacent #00b894â†”#f47230 Î”E 12.6 (deutan) Â· tritan 31.8
-  [PASS] Normal-vision floor    worst adjacent #00b894â†”#f47230 Î”E 28.1 (normal)
-  [WARN] Contrast vs surface    below 3:1 â€” relief required (visible labels or table view): [["#f47230",2.88],["#00b894",2.54]]
+  [PASS] CVD separation         worst adjacent #00977aâ†”#d9570f Î”E 12.9 (deutan) Â· tritan 32.4
+  [PASS] Normal-vision floor    worst adjacent #00977aâ†”#d9570f Î”E 26.8 (normal)
+  [PASS] Contrast vs surface    all 3 >= 3:1
 
   â†’ ALL CHECKS PASS  (CVD in the 6â€“8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
   scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
@@ -42,11 +42,11 @@ Palette (dark, surface #191919, categorical): 3 slots
 | link on surface | 7.01 | 8.37 |
 | button text on accent | 7.01 | 5.73 |
 | series 1 (graphics) on surface | 4.13 | 5.12 |
-| series 2 (graphics) on surface | 2.88 | 5.29 |
-| series 3 (graphics) on surface | 2.54 | 5.82 |
+| series 2 (graphics) on surface | 3.95 | 5.29 |
+| series 3 (graphics) on surface | 3.68 | 5.82 |
 | leader line (secondary ink) on surface | 6.69 | 7.22 |
 | good text on surface | 6.66 | 7.94 |
 | bad text on surface | 6.54 | 7.70 |
 | warn text on surface | 5.93 | 9.82 |
 
-Series 2 and 3 on the light surface are below 3:1 as graphics; the validator marks this WARN and requires visible labels or a table view, which every chart has (legend text, direct values on hover, data table).
+Every series colour reaches at least 3:1 against its chart surface in both themes.

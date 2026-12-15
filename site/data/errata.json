@@ -3,8 +3,8 @@
   "id": "E1",
   "where": "PID script :40-42",
   "finding": "Overlapping masks. The brake term (t>=t_acc & t<t_acc+t_cruise+t_dec).*a_dec starts at t = 10 s, not 22 s, so the cruise phase is overwritten. Leader brakes from 32.7 m/s for 22 s and reverses to -39.24 m/s (follower -40.07 m/s).",
-  "effect": "The saved PID standard metrics (IAE 31.5579, peak \\",
-  "status": "u\\"
+  "effect": "The saved PID standard metrics (IAE 31.5579, peak |u| 0.9044) belong to this profile. Corrects Research Kit v2, which replayed the intended profile and reported a mismatch (IAE 29.0964, peak 0.8002).",
+  "status": "Leader profile reproduced (min -39.2396 m/s, peak 32.70 m/s); IAE/peak carried"
  },
  {
   "id": "E2",
@@ -51,9 +51,9 @@
  {
   "id": "E8",
   "where": "Both",
-  "finding": "No follower no-reverse constraint. Reconstructed follower speed: PID full stop min -1.2502 m/s; Q2 stop min -2.1381 m/s (max \\",
-  "effect": "e\\",
-  "status": "4.94574 m)."
+  "finding": "No follower no-reverse constraint. Reconstructed follower speed: PID full stop min -1.2502 m/s; Q2 stop min -2.1381 m/s (max |e| 4.94574 m).",
+  "effect": "\"Residual positive error because it cannot reverse\" (PID :215-219 text) is a comment, not a modelled constraint.",
+  "status": "carried"
  },
  {
   "id": "E9",
