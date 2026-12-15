@@ -25,11 +25,11 @@ export class RunView {
     const c = el("div", { class: "controls" });
     this.playBtn = el("button", { class: "btn", type: "button", "aria-pressed": "false" }, "▶ Play");
     this.playBtn.addEventListener("click", () => this.toggle());
-    this.speedSel = el("select", { "aria-label": "Playback speed" });
+    this.speedSel = el("select", { "aria-label": `Playback speed, ${this.cfg.label ?? "run"}` });
     for (const s of [0.5, 1, 2, 4]) this.speedSel.append(el("option", { value: s, text: `${s}×` }));
     this.speedSel.value = "1";
     this.speedSel.addEventListener("change", () => { this.speed = +this.speedSel.value; });
-    this.range = el("input", { type: "range", min: this.tStart, step: "0.2", value: this.time, "aria-label": "Time cursor" });
+    this.range = el("input", { type: "range", min: this.tStart, step: "0.2", value: this.time, "aria-label": `Time cursor, ${this.cfg.label ?? "run"}` });
     this.range.addEventListener("input", () => { this.pause(); this.setTime(+this.range.value); });
     this.readout = el("span", { class: "time", "aria-hidden": "true" });
     const scrub = el("div", { class: "scrub" }, this.range, this.readout);
@@ -88,7 +88,7 @@ export class RunView {
     flag("collision", "collision_time_s", "Collision (bumper gap ≤ 0)");
     flag("close_gap_flag", "close_gap_time_s", `Closer than ${this.cfg.minGap} m`);
     t.append(tb);
-    const wrap = el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Metrics table" });
+    const wrap = el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": this.cfg.tableCaption ?? "Metrics table" });
     wrap.append(t);
     this.tableBox.append(wrap);
   }
@@ -96,7 +96,6 @@ export class RunView {
     this.time = Math.min(Math.max(t, this.tStart), this.tEnd);
     this.range.value = this.time;
     this.readout.textContent = `${fmt(this.time, 1)} s`;
-    const gaps = this.ids?.map((i, k) => `${SERIES[i].name.split(" (")[0]} gap ${fmt(this.lanes[k]?.t !== undefined ? null : null, 1)}`);
     this.range.setAttribute("aria-valuetext", `${fmt(this.time, 1)} seconds`);
     this.lanes.forEach(l => l.draw(this.time));
     this.charts.forEach(c => c.setCursor(this.time));

@@ -10,8 +10,10 @@ function niceTicks(lo, hi, n = 5) {
   return out;
 }
 
+let CHART_N = 0;
 export class LineChart {
   constructor(parent, { title, ylabel, series, refs = [], dt, tMax, onTime, summary }) {
+    this.n = ++CHART_N;
     Object.assign(this, { dt, tMax, series, refs, onTime, ylabel, title });
     this.root = el("figure", { class: "chart", style: "margin:0" });
     this.root.append(el("h3", { text: title }));
@@ -58,7 +60,7 @@ export class LineChart {
       tb.append(tr);
     }
     table.append(tb);
-    const wrap = el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": `${this.title} data table` });
+    const wrap = el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": `${this.title} data table ${this.n}` });
     wrap.append(table);
     this.details.append(wrap);
   }

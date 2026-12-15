@@ -46,7 +46,7 @@ nav[aria-label="Main"] a[aria-current="page"]{font-weight:700;box-shadow:inset 0
 .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-size:1.05rem;padding:0 26px;min-height:52px}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn[aria-pressed="true"]{background:var(--chip);border-color:var(--accent)}
-main{padding:28px 0 8px}
+main.wrap{padding-top:28px;padding-bottom:8px}
 h1{font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.12;margin:0 0 12px;letter-spacing:-.01em}
 h2{font-size:1.35rem;margin:0 0 10px}
 h3{font-size:1.05rem;margin:0 0 6px}
@@ -71,7 +71,7 @@ section{margin:0 0 34px}
 .lane-head .read{font-variant-numeric:tabular-nums}
 .lane-head .status{font-weight:700}
 .status.bad{color:var(--bad)} .status.warn{color:var(--warn)} .status.good{color:var(--good)}
-.lane-stage{position:relative;height:108px}
+.lane-stage{position:relative;height:122px}
 .lane-stage svg{display:block;width:100%;height:100%}
 .lane-stage .scale{position:absolute;bottom:2px;font-size:.75rem;color:var(--ink-2);transform:translateX(0)}
 .lane-stage .off{position:absolute;right:8px;top:30px;font-size:.8125rem;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
@@ -129,3 +129,10 @@ noscript .card{border-color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.car-follower,.car-leader{stroke:CanvasText}.btn.primary{border:2px solid ButtonText}}
 @media print{header.site nav,.controls,.theme-btn{display:none}}
+select{max-width:100%;min-width:0}
+.controls label{max-width:100%;flex-wrap:wrap}
+@media (max-width:600px){.controls>label{width:100%}.controls>label select{flex:1;min-width:0}.lane-head{font-size:.85rem}}
+.controls label{min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+@media (max-width:600px){.inset{flex-wrap:wrap}.inset svg{flex:1 0 100%;order:3;max-width:none}}
+@media (max-width:600px){nav[aria-label="Main"]{order:3;flex-basis:100%}.theme-btn{margin-left:auto}}

@@ -24,7 +24,7 @@ export class LaneRow {
     this.inset = el("div", { class: "inset" });
     this.insetLbl = el("span", { class: "lbl" });
     this.insetSvg = svgEl("svg", { "aria-hidden": "true", focusable: "false", viewBox: "0 0 400 30", preserveAspectRatio: "none" });
-    this.inset.append(el("span", { text: "Error e (magnified):" }), this.insetSvg, this.insetLbl);
+    this.inset.append(el("span", { text: `Error e, magnified (\u00B1${eScale} m across):` }), this.insetSvg, this.insetLbl);
     this.root.append(this.head, this.stage, this.inset);
     parent.append(this.root);
     this.build();
@@ -39,13 +39,12 @@ export class LaneRow {
     this.ahead = Math.max(32, 1.5 * (gapM + this.L));       // metres shown ahead of the follower's front bumper
     this.back = Math.max(6, 0.18 * this.ahead);
     this.s = w / (this.ahead + this.back);                   // px per metre
-    this.svg.setAttribute("viewBox", `0 0 ${w} 108`);
+    this.svg.setAttribute("viewBox", `0 0 ${w} 122`);
     // scale bar: nice length close to 130 px
     const target = 130 / this.s;
     this.barM = NICE.reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
     this.scale.textContent = `${this.barM} m`;
-    this.scale.style.left = `${8 + this.barM * this.s / 2 - 12}px`;
-    this.scale.style.transform = "translateX(-30%)";
+    this.scale.style.left = `${8 + this.barM * this.s + 8}px`;
     this.rebuiltEdge = true;
   }
   car(x, y, len, cls, fill) {
@@ -67,7 +66,7 @@ export class LaneRow {
     const gap = interp(t, d.bumper_gap, dt), e = interp(t, d.e, dt);
     const svg = this.svg;
     svg.replaceChildren();
-    svg.append(svgEl("rect", { x: 0, y: 0, width: this.w, height: 108, class: "lane-sky" }),
+    svg.append(svgEl("rect", { x: 0, y: 0, width: this.w, height: 122, class: "lane-sky" }),
                svgEl("rect", { x: 0, y: ground - 4, width: this.w, height: 28, class: "lane-road" }));
     // moving lane marks every 10 m in world coordinates
     const k0 = Math.floor((xB - this.back) / 10), k1 = Math.ceil((xB + this.ahead) / 10);
@@ -76,9 +75,9 @@ export class LaneRow {
       svg.append(svgEl("rect", { x: px - 1, y: ground + 8, width: Math.max(4, 3 * s * 0.5), height: 3, class: "lane-mark" }));
     }
     // scale bar
-    svg.append(svgEl("line", { x1: 8, x2: 8 + this.barM * s, y1: 100, y2: 100, stroke: "var(--ink-2)", "stroke-width": 2 }),
-               svgEl("line", { x1: 8, x2: 8, y1: 95, y2: 105, stroke: "var(--ink-2)", "stroke-width": 2 }),
-               svgEl("line", { x1: 8 + this.barM * s, x2: 8 + this.barM * s, y1: 95, y2: 105, stroke: "var(--ink-2)", "stroke-width": 2 }));
+    svg.append(svgEl("line", { x1: 8, x2: 8 + this.barM * s, y1: 112, y2: 112, stroke: "var(--ink-2)", "stroke-width": 2 }),
+               svgEl("line", { x1: 8, x2: 8, y1: 107, y2: 117, stroke: "var(--ink-2)", "stroke-width": 2 }),
+               svgEl("line", { x1: 8 + this.barM * s, x2: 8 + this.barM * s, y1: 107, y2: 117, stroke: "var(--ink-2)", "stroke-width": 2 }));
     const minLen = 24, len = Math.max(this.L * s, minLen);
     const leaderFront = X0 + (xA - xB) * s;
     // leader (hollow) and follower (filled with the series colour)
