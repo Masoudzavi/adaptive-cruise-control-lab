@@ -7,10 +7,10 @@ name = "acc-lab"
 version = "0.1.0"
 description = "Adaptive cruise control lab: simulation-only educational project (not ADAS software)"
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "control", "matplotlib", "pyyaml"]
+dependencies = ["numpy", "scipy", "control", "matplotlib", "pyyaml", "sympy"]
 
 [project.optional-dependencies]
-test = ["pytest", "sympy"]
+test = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
