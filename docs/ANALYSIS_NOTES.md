@@ -50,9 +50,15 @@ tracks them. The realistic profiles (leader at most 30 m/s) stay below it.
 
 ## Observer bias at standstill (found while writing lesson 6)
 The shared observer (poles -2, -6) is built on the linear model and assumes the leader does not accelerate. On the
-realistic stop its estimate of the spacing rate is within 0.28 m/s while cruising, up to about 2.5 m/s while the
-leader brakes, and about 3.7 m/s **after both vehicles have stopped** (true rate 0), because the real plant cannot
-respond to the braking command at standstill (no reverse) while the linear model expects it to. Both matched
-controllers use this estimate, so the final stopped state is governed by a biased rate estimate. Not a coding error:
-a model mismatch of the matched design (cf. errata E11). Numbers: `lessons/lesson_06.py`. Open for the author: whether to add
-a standstill/anti-windup treatment for the observer in a later study (not done; would change the matched design).
+realistic stop (nonlinear plant, 15 m) its estimate of the spacing rate is within 0.28 m/s while cruising, up to
+about 2.4 m/s while the leader brakes, and 3.73 m/s **after both vehicles have stopped**, when the true rate is
+exactly 0. It drifts while the input is held at its lower limit (-1.2) and nothing moves. Both matched controllers
+use this estimate. Likely cause (a reading, not proven): the observer's model expects the follower to respond to the
+commanded braking and a stopped car does not. The linear_full run shows the same 3.73 m/s, so it is not specific to
+the nonlinear no-reverse constraint. Numbers: `lessons/lesson_06.py`, `site/data/observer.json`. Open for the author:
+whether to add a standstill treatment in a later study (not done; it would change the matched design).
+
+## Time at input limit (checked)
+Yes: in the realistic stop all of the time at an input limit happens while the follower stands still (moving: 0.0 s,
+standing: 2.85 s PID and 4.18 s LQR on the nonlinear plant). `time_at_saturation_s` is kept and split into
+`time_at_saturation_moving_s` and `time_at_saturation_standing_s` (standstill speed 0.1 m/s, assumed, `configs/study.yaml`).

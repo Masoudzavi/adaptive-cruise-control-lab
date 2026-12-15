@@ -5,7 +5,7 @@ import { LineChart } from "./chart.js";
 
 const METRICS = [
   ["min_bumper_gap_m", "Minimum bumper gap [m]", 2], ["max_abs_e_m", "Max |e| [m]", 2], ["iae_m_s", "IAE [m·s]", 1],
-  ["peak_decel_mps2", "Peak braking [m/s²]", 2], ["time_at_saturation_s", "Time at input limit [s]", 1],
+  ["peak_decel_mps2", "Peak braking [m/s²]", 2], ["time_at_saturation_moving_s", "Time at input limit while moving [s]", 1], ["time_at_saturation_standing_s", "Time at input limit while standing still [s]", 1],
 ];
 
 export class RunView {

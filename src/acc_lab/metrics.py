@@ -18,6 +18,12 @@ def time_at_saturation(t, saturated) -> float:
     return float(np.sum(dt[np.asarray(saturated)[1:]]))
 
 
+def time_at_saturation_masked(t, saturated, mask) -> float:
+    """Time at an input limit restricted to samples where `mask` is true (e.g. the follower is moving)."""
+    dt = np.diff(t)
+    return float(np.sum(dt[np.asarray(saturated)[1:] & np.asarray(mask)[1:]]))
+
+
 def min_speed(v) -> float:
     return float(np.min(v))
 

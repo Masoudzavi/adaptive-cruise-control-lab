@@ -66,7 +66,8 @@ def main():
                     "worst_max_abs_e_m": max(r["max_abs_e_m"] for r in rs),
                     "mean_iae_m_s": float(np.mean([r["iae_m_s"] for r in rs])),
                     "worst_peak_decel_mps2": max(r["peak_decel_mps2"] for r in rs),
-                    "mean_time_at_saturation_s": float(np.mean([r["time_at_saturation_s"] for r in rs]))})
+                    "mean_time_at_saturation_s": float(np.mean([r["time_at_saturation_s"] for r in rs])),
+                    "mean_time_at_saturation_moving_s": float(np.mean([r["time_at_saturation_moving_s"] for r in rs]))})
     write_csv(OUT / "robustness_aggregate.csv", agg)
 
     fr, margins = ex.gang_of_four(ctx)

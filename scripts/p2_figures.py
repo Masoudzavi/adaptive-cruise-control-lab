@@ -13,9 +13,9 @@ FIG.mkdir(exist_ok=True)
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 # validated default palette, slots 1-3 (blue, orange, aqua); line style is the secondary encoding
 STYLE = {"pid_obs": ("#257de0", "-", "PID (gap only, observer rate)"),
-         "lqr_obs": ("#f47230", "--", "LQR + observer (gap only)"),
-         "pid_radar": ("#00b894", ":", "PID (radar rate, as in source)"),
-         "pid_ideal_rate": ("#00b894", ":", "PID (ideal derivative)")}
+         "lqr_obs": ("#d9570f", "--", "LQR + observer (gap only)"),
+         "pid_radar": ("#00977a", ":", "PID (radar rate, as in source)"),
+         "pid_ideal_rate": ("#00977a", ":", "PID (ideal derivative)")}
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
                      "ytick.color": MUTED, "text.color": INK, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
                      "axes.spines.top": False, "axes.spines.right": False, "figure.facecolor": "white", "axes.facecolor": "white"})

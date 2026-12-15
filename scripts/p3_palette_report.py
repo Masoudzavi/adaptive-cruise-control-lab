@@ -46,6 +46,8 @@ for name, fg, bg in (("primary ink on surface", "ink", "surface"), ("secondary i
                      ("series 1 (graphics) on surface", "s1", "surface"), ("series 2 (graphics) on surface", "s2", "surface"), ("series 3 (graphics) on surface", "s3", "surface"),
                      ("leader line (secondary ink) on surface", "leader", "surface"), ("good text on surface", "good", "surface"), ("bad text on surface", "bad", "surface"), ("warn text on surface", "warn", "surface")):
     out.append(f"| {name} | {ratio(light[fg], light[bg]):.2f} | {ratio(dark[fg], dark[bg]):.2f} |")
-out += ["", "Series 2 and 3 on the light surface are below 3:1 as graphics; the validator marks this WARN and requires visible labels or a table view, which every chart has (legend text, direct values on hover, data table)."]
+bad = [(n, ratio(tok[k], tok["surface"])) for n, tok in (("light", light), ("dark", dark)) for k in ("s1", "s2", "s3") if ratio(tok[k], tok["surface"]) < 3.0]
+out += ["", "Every series colour reaches at least 3:1 against its chart surface in both themes." if not bad else f"BELOW 3:1: {bad}"]
+assert not bad, bad
 (ROOT / "docs" / "generated" / "palette_validation.md").write_text("\n".join(out) + "\n", encoding="utf8")
 print("\n".join(out))

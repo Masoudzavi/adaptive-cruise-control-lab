@@ -6,6 +6,7 @@ re-simulated metrics with results/*.csv), positions are exported so the browser 
 from __future__ import annotations
 
 import json
+import re
 import pathlib
 import subprocess
 
@@ -96,7 +97,7 @@ def build_lab(ctx: ex.Context, out: pathlib.Path) -> dict:
                                    "t_end": float(t_ref[-1])})
     index = {
         "dt_out_s": DT_OUT, "vehicle_length_m": ctx.vehicle_length, "min_gap_m": ctx.min_gap,
-        "u_limits": list(ctx.u_lim), "top_speed_mps": round(ctx.veh.top_speed(1.0), 3),
+        "u_limits": list(ctx.u_lim), "standstill_speed_mps": ctx.m("standstill_speed"), "top_speed_mps": round(ctx.veh.top_speed(1.0), 3),
         "plants": PLANT_LABELS, "controllers": CONTROLLER_LABELS,
         "scenarios": {k: v[1] for k, v in scenarios.items()},
         "gaps": ctx.gaps, "runs": index_runs,
@@ -292,8 +293,9 @@ def build_replay(ctx: ex.Context, out: pathlib.Path, root: pathlib.Path) -> dict
 def build_errata(root: pathlib.Path, out: pathlib.Path) -> list:
     rows = []
     for line in (root / "docs" / "ERRATA.md").read_text(encoding="utf8").splitlines():
-        if line.startswith("| E") and line.count("|") >= 6:
-            c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if line.startswith("| E") and len(re.split(r"(?<!\\)\|", line)) >= 7:
+            # markdown table row: split on unescaped pipes only, then unescape "\\|" inside cells (e.g. |e|, |u|)
+            c = [x.replace("\\|", "|").strip() for x in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
             rows.append({"id": c[0], "where": _tidy_source(c[1].replace("`", "")), "finding": _tidy_source(c[2].replace("`", "").replace("**", "")),
                          "effect": _tidy_source(c[3].replace("`", "").replace("**", "")), "status": c[4].replace("**", "")})
     (out / "errata.json").write_text(json.dumps(rows, indent=1), encoding="utf8")
@@ -331,13 +333,41 @@ def build_robustness(root: pathlib.Path, out: pathlib.Path) -> list:
     import csv
     rows = []
     for r in csv.DictReader(open(root / "results" / "robustness_aggregate.csv", encoding="utf8")):
-        for k in ("value", "worst_min_bumper_gap_m", "worst_max_abs_e_m", "mean_iae_m_s", "worst_peak_decel_mps2", "mean_time_at_saturation_s"):
+        for k in ("value", "worst_min_bumper_gap_m", "worst_max_abs_e_m", "mean_iae_m_s", "worst_peak_decel_mps2", "mean_time_at_saturation_s", "mean_time_at_saturation_moving_s"):
             r[k] = round(float(r[k]), 5)
         for k in ("n_runs", "collisions", "close_gap_runs"):
             r[k] = int(r[k])
         rows.append(r)
     (out / "robustness.json").write_text(json.dumps(rows, separators=(",", ":")), encoding="utf8")
     return rows
+
+
+OBS_WINDOWS = (("cruise, leader at constant speed", 30.0, 44.0), ("leader braking", 45.0, 55.0), ("after the leader has stopped", 60.0, 70.0))
+
+
+def observer_estimate(ctx: ex.Context, res: SimResult) -> np.ndarray:
+    """Rate estimate of the shared observer, replayed on a finished run (it is fed the previous applied input, as in the controllers)."""
+    from .observer import Observer
+    obs = Observer(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.obs_poles)
+    return np.array([obs.step(res.dt, res.e[k], res.u[k - 1] if k else 0.0)[1] for k in range(len(res.t))])
+
+
+def build_observer(ctx: ex.Context, out: pathlib.Path) -> dict:
+    """Observer rate estimate against the true spacing rate on the realistic stop (nonlinear plant, 15 m), per controller."""
+    body = {"scenario": "realistic_stop", "gap": "gap15", "plant": "nonlinear", "windows": [], "series": {}}
+    step = None
+    for c in ("pid_obs", "lqr_obs"):
+        res, _ = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))
+        step = step or max(1, int(round(DT_OUT / res.dt)))
+        est = observer_estimate(ctx, res)
+        err = est - res.edot
+        body["series"][c] = {"estimate": _r(est[::step], 4), "true_rate": _r(res.edot[::step], 4), "u": _r(res.u[::step], 4), "vB": _r(res.vB[::step], 4)}
+        body.setdefault("t", _r(res.t[::step], 3))
+        for name, a, b in OBS_WINDOWS:
+            w = (res.t >= a) & (res.t < b)
+            body["windows"].append({"controller": c, "name": name, "t0": a, "t1": b, "max_abs_error_mps": round(float(np.abs(err[w]).max()), 3), "max_abs_true_rate_mps": round(float(np.abs(res.edot[w]).max()), 3)})
+    (out / "observer.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+    return body
 
 
 def build_pages_data(ctx: ex.Context, root: pathlib.Path, out: pathlib.Path) -> None:
@@ -347,4 +377,5 @@ def build_pages_data(ctx: ex.Context, root: pathlib.Path, out: pathlib.Path) -> 
     build_params(ctx, out)
     build_tests(root, out)
     build_robustness(root, out)
+    build_observer(ctx, out)
     (out / "margins.json").write_text((root / "results" / "margins.json").read_text(encoding="utf8"), encoding="utf8")

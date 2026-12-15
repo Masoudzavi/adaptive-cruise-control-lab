@@ -187,3 +187,76 @@ def test_lesson_scripts_run_and_print_something():
     # negative: lesson 4's anti-windup claim is only valid if the output shows a difference
     out = subprocess.run([sys.executable, "-W", "ignore", str(ROOT / "lessons" / "lesson_04.py")], capture_output=True, text=True, cwd=ROOT).stdout.splitlines()
     assert out[0] != out[1]
+
+
+# ---------------------------------------------------------------- review round 2
+def _lessons():
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from lessons_content import LESSONS
+    return LESSONS
+
+
+@needs
+def test_errata_cells_are_complete_and_every_lesson_box_is_complete_and_on_topic():
+    import html as H
+    E = {e["id"]: e for e in json.loads((DATA / "errata.json").read_text(encoding="utf8"))}
+    for e in E.values():
+        for k in ("finding", "effect"):
+            t = e[k]
+            assert t and "\\" not in t and not t.endswith(("(", ",", "|", " ", ":")), (e["id"], k, t[-30:])   # not cut at an escaped pipe
+    seen = set()
+    for l in _lessons():
+        e = E[l["errata"]]
+        assert l["topic"].lower() in e["finding"].lower(), (l["n"], l["topic"], e["id"])      # erratum matches the lesson topic
+        page = (ROOT / "site" / "lessons" / f"lesson-{l['n']:02d}.html").read_text(encoding="utf8")
+        assert H.escape(e["finding"]) in page and H.escape(e["effect"]) in page, l["n"]      # the whole text is on the page
+        seen.add(l["errata"])
+    assert len(seen) == 10                                                                   # no erratum reused for two lessons
+    assert "no-reverse" not in next(l for l in _lessons() if l["n"] == 4)["topic"]
+    assert _lessons()[3]["errata"] != "E8"                                                   # negative: the old wrong mapping
+
+
+def test_errata_parser_keeps_escaped_pipes(tmp_path):
+    from acc_lab.site_data import build_errata
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "ERRATA.md").write_text("| ID | Where | Finding | Effect | Status |\n| --- | --- | --- | --- | --- |\n| E1 | x | max \\|e\\| is 4.9 m. | Effect text. | ok |\n", encoding="utf8")
+    r = build_errata(tmp_path, tmp_path)
+    assert r[0]["finding"] == "max |e| is 4.9 m." and r[0]["effect"] == "Effect text."
+
+
+@needs
+def test_time_at_limit_split_adds_up_and_the_stop_saturation_is_standing_still():
+    idx = json.loads((DATA / "runs" / "index.json").read_text(encoding="utf8"))
+    assert idx["standstill_speed_mps"] > 0
+    stop = json.loads((DATA / "runs" / "nonlinear__realistic_stop__gap15.json").read_text(encoding="utf8"))
+    for c in stop["controllers"].values():
+        m = c["metrics"]
+        assert m["time_at_saturation_moving_s"] + m["time_at_saturation_standing_s"] == pytest.approx(m["time_at_saturation_s"], abs=1e-3)
+        assert m["time_at_saturation_standing_s"] > 1.0 and m["time_at_saturation_moving_s"] < 0.1
+    roll = json.loads((DATA / "runs" / "linear_full__q2_rolling__gap100.json").read_text(encoding="utf8"))
+    assert roll["controllers"]["pid_obs"]["metrics"]["time_at_saturation_moving_s"] > 1.0   # negative: saturation while moving exists and is counted as moving
+
+
+@needs
+def test_observer_bias_after_standstill_is_in_the_data():
+    O = json.loads((DATA / "observer.json").read_text(encoding="utf8"))
+    for c in ("pid_obs", "lqr_obs"):
+        w = {x["name"].split(",")[0].split(" ")[0]: x for x in O["windows"] if x["controller"] == c}
+        assert w["cruise"]["max_abs_error_mps"] < 0.5
+        assert w["after"]["max_abs_true_rate_mps"] < 0.01 and w["after"]["max_abs_error_mps"] > 3.0
+
+
+def test_light_theme_series_colours_reach_3_to_1_on_the_surface():
+    import re
+    css = (ROOT / "site" / "assets" / "style.css").read_text(encoding="utf8")
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    block = css[css.index(":root{"):]
+    block = block[:block.index("}")]
+    tok = dict(re.findall(r"--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})", block))
+    for k in ("s1", "s2", "s3"):
+        a, b = sorted((lum(tok[k]), lum(tok["surface"])), reverse=True)
+        assert (a + 0.05) / (b + 0.05) >= 3.0, k

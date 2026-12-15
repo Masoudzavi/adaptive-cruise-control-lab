@@ -35,9 +35,13 @@ const view = new RunView($("#lab-view"), {
       const fin = view.ids.map(i => `${SERIES[i].name.split(" (")[0]} ${fmt(d.controllers[i].e[d.controllers[i].e.length - 1], 2)} m`).join(", ");
       eNote = `Both vehicles end at rest. The follower cannot reverse (the nonlinear plant forbids it), so a final error remains: ${fin}. Negative means closer than the desired spacing.`;
     }
+    const sat = view.ids.map(i => { const m = d.controllers[i].metrics; return `${SERIES[i].name.split(" (")[0]}: ${fmt(m.time_at_saturation_moving_s, 1)} s moving, ${fmt(m.time_at_saturation_standing_s, 1)} s standing still`; }).join("; ");
+    const uNote = `Time at an input limit is split by whether the follower moves (speed above ${idx.standstill_speed_mps} m/s). ${sat}. ` + (d.scenario.endsWith("stop")
+      ? "After the vehicles stop, the error is not zero (the follower cannot reverse), so the controller keeps demanding braking and the input sits at its lower limit. That is standstill braking against the brake or the road, not control effort while driving."
+      : "");
     return [
       { title: "Spacing error e(t)", ylabel: "e [m]", series: ser("e"), note: eNote, summary: "Spacing error over time for the selected controllers. Positive means farther than desired." },
-      { title: "Input u(t)", ylabel: "u (increment)", series: ser("u"), refs: [{ y: idx.u_limits[0], label: `lower limit ${idx.u_limits[0]}` }, { y: idx.u_limits[1], label: `upper limit ${idx.u_limits[1]}` }], summary: "Applied control input over time with its limits." },
+      { title: "Input u(t)", ylabel: "u (increment)", series: ser("u"), note: uNote, refs: [{ y: idx.u_limits[0], label: `lower limit ${idx.u_limits[0]}` }, { y: idx.u_limits[1], label: `upper limit ${idx.u_limits[1]}` }], summary: "Applied control input over time with its limits." },
       { title: "Speeds", ylabel: "speed [m/s]", series: [{ name: "Leader", color: SERIES.leader.color, dash: SERIES.leader.dash, width: 2, y: d.leader.vA }, ...ser("vB").map(s => ({ ...s, name: s.name + ", follower" }))],
         refs: nl ? [{ y: top, label: `follower top speed ${fmt(top, 1)} m/s (2nd gear, full throttle)` }] : [], summary: "Leader and follower speeds over time." },
       { title: "Bumper gap", ylabel: "gap [m]", series: ser("bumper_gap"), refs: [{ y: 0, label: "0 m: collision" }, { y: idx.min_gap_m, label: `${idx.min_gap_m} m: close-gap flag` }], summary: "Bumper gap over time." },

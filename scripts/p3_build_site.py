@@ -168,6 +168,8 @@ def main():
     F = json.loads((data / "findings.json").read_text(encoding="utf8"))
     rob = json.loads((data / "robustness.json").read_text(encoding="utf8"))
     errata = {e["id"]: e for e in json.loads((data / "errata.json").read_text(encoding="utf8"))}
+    O = json.loads((data / "observer.json").read_text(encoding="utf8"))
+    bias = f'{max(w["max_abs_error_mps"] for w in O["windows"] if w["controller"] == "lqr_obs" and w["name"].startswith("after")):.1f}'
     outs = {l["n"]: run_lesson(l["n"])[1] for l in LESSONS}
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
@@ -184,7 +186,7 @@ def main():
         script = (f'<pre class="code" tabindex="0" aria-label="Code of lesson {l["n"]}"><code>{html.escape(code)}</code></pre>'
                   f'<p class="small muted">Run it yourself: <code>python lessons/lesson_{l["n"]:02d}.py</code>. Output captured by the site build:</p>'
                   f'<pre class="out" tabindex="0" aria-label="Output of lesson {l["n"]}">{html.escape(out)}</pre>')
-        b = l["body"].replace("{script}", script).replace("{threshold}", html.escape(F["brake_threshold"]["text"]))
+        b = l["body"].replace("{script}", script).replace("{threshold}", html.escape(F["brake_threshold"]["text"])).replace("{bias}", bias)
         fig = f'<div id="figure" data-figure="{l["figure"]}"></div>' if l["figure"] else '<p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p>'
         qa = "".join(f"<details class=\"errata\"><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in l["qa"])
         prev = f'<a class="btn" href="lesson-{l["n"] - 1:02d}.html">← Lesson {l["n"] - 1}</a>' if l["n"] > 1 else '<a class="btn" href="index.html">All lessons</a>'

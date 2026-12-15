@@ -23,6 +23,13 @@ if (slot) {
       return { name: SERIES[c].name, color: SERIES[c].color, dash: SERIES[c].dash, marker: k ? "square" : "circle", x: pts.map(p => p.x), y: pts.map(p => p.y), flags: pts.map(p => p.f) };
     });
     new XYChart(host, { title: "Minimum bumper gap against braking authority (realistic stop, 15 m spacing)", xlabel: "brake gain scale (1 = default)", ylabel: "min bumper gap [m]", series: ser, hlines: [{ y: 0, label: "0 m: collision" }], summary: "Minimum bumper gap against the brake gain scale; crosses mark collisions." }).render();
+  } else if (kind === "observer") {
+    const O = await getJSON("../data/observer.json"), c = "lqr_obs", S = O.series[c];
+    const after = O.windows.find(w => w.controller === c && w.name.startsWith("after"));
+    new XYChart(host, { title: "Observer estimate against true spacing rate (LQR + observer, realistic stop, 15 m, nonlinear model)", xlabel: "time [s]", ylabel: "spacing rate [m/s]", xfmt: v => fmt(v, 0),
+      hlines: [{ y: 0, label: "0: true rate at rest" }], vlines: [{ x: after.t0, label: "follower standing still" }],
+      series: [{ name: "true rate", color: SERIES.leader.color, dash: SERIES.leader.dash, x: O.t, y: S.true_rate }, { name: "observer estimate", color: SERIES.lqr_obs.color, dash: SERIES.lqr_obs.dash, x: O.t, y: S.estimate }],
+      note: `After the cars stop the true rate is 0 and the estimate reaches ${fmt(after.max_abs_error_mps, 1)} m/s.`, summary: "True spacing rate and the observer's estimate against time; the estimate drifts away from zero after standstill." }).render();
   } else if (kind === "replay") {
     const R = await getJSON("../data/replay.json");
     new XYChart(host, { title: "Leader and follower speed, PID standard profile as written", xlabel: "time [s]", ylabel: "speed [m/s]", xfmt: v => fmt(v, 0), hlines: [{ y: 0, label: "zero speed" }],
