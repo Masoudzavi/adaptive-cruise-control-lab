@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lessons | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<h1>Lessons</h1>
+<p class="lead">Ten short lessons, about 15 minutes each. Every lesson has a runnable script in <code>lessons/</code>; its printed output is captured below the code by the site build. Each ends with a common mistake taken from the errata.</p>
+<ol class="findings" style="list-style:none;padding:0">
+<li class="card"><h2><a href="lesson-01.html">1. Following at a constant distance</a></h2><p>Define spacing, bumper gap and the error e, and read their signs.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-02.html">2. From force to a linear model</a></h2><p>See where u_ref, F_L and G_L come from and why the linear model is only valid near 20 m/s.</p><span class="chip">Level 2 and 3</span></li>
+<li class="card"><h2><a href="lesson-03.html">3. PID by pole placement</a></h2><p>Compute PID gains from a target pole pattern and check the poles.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-04.html">4. Saturation and anti-windup</a></h2><p>See what the integrator does while the input is at a limit.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-05.html">5. LQR with integral action</a></h2><p>Read the LQR gain and poles, and check the claim of equal real poles.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-06.html">6. An observer from the gap alone</a></h2><p>See how a rate estimate is built from the gap and where it is wrong.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-07.html">7. Frequency domain and margins</a></h2><p>Read margins, understand the lower gain margin and the delay margin.</p><span class="chip">Level 2</span></li>
+<li class="card"><h2><a href="lesson-08.html">8. A fair comparison</a></h2><p>Compare PID and LQR on equal terms.</p><span class="chip">Level 3</span></li>
+<li class="card"><h2><a href="lesson-09.html">9. Robustness</a></h2><p>See how weaker braking, delay and noise change the outcome, and where collisions start.</p><span class="chip">Level 3</span></li>
+<li class="card"><h2><a href="lesson-10.html">10. Replay, errata and testing control code</a></h2><p>Reproduce a bug as written, and see what makes a test worth trusting.</p><span class="chip">Level 1</span></li>
+</ol></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/stub.js"></script>
+</body></html>

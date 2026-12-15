@@ -49,7 +49,7 @@ def _step(ctx: ex.Context, res: SimResult) -> int:
 def _git_commit(root: pathlib.Path) -> tuple[str, bool]:
     def run(*a):
         return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
-    return run("rev-parse", "HEAD"), bool(run("status", "--porcelain", "--", ".", ":!site/data"))
+    return run("rev-parse", "HEAD"), bool(run("status", "--porcelain", "--", ".", ":!site/data", ":!results", ":!docs/generated"))
 
 
 def run_case(ctx: ex.Context, plant_kind: str, scenario: str, gap: str, controller: str, *, mass_scale=1.0,
@@ -164,6 +164,16 @@ def brake_threshold(ctx: ex.Context, controller: str, scenario="realistic_stop",
     return {"collides_up_to": a, "no_collision_from": b, "tolerance": tol}
 
 
+def threshold_text(thr: dict) -> str:
+    """The one sentence used on the site and in results/summary.md."""
+    parts = []
+    for c, label in (("pid_obs", "PID"), ("lqr_obs", "LQR + observer")):
+        b = thr[c]
+        parts.append(f"{label}: collides at brake-gain scale {b['collides_up_to']:.4f}, no collision at {b['no_collision_from']:.4f}")
+    return ("Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width "
+            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default braking, -5617 N at the lowest command). " + "; ".join(parts) + ".")
+
+
 def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path) -> dict:
     import csv
     rows = list(csv.DictReader(open(results_dir / "matrix_summary.csv", encoding="utf8")))
@@ -172,7 +182,7 @@ def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path
     f1["collision"] = {c: pick[c]["collision"] == "True" for c in ex.MATCHED}
     f1["note"] = "nonlinear plant, realistic stop, 15 m desired gap, default brake gain, no noise or delay"
     thr = {c: brake_threshold(ctx, c, lo=0.3, hi=0.7) for c in ex.MATCHED}
-    f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"],
+    f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"], "text": threshold_text(thr),
           "note": "bisection on the brake-gain scale (1 = default G_L, braking force -5617 N at the lowest command); "
                   "below the first value the run collides, from the second value it does not"}
     # historical replay: the PID standard profile as written (errata E1)
@@ -190,7 +200,10 @@ def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path
     return body
 
 
-def export_all(root: pathlib.Path) -> None:
+def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
+    commit, dirty = _git_commit(root)
+    if dirty and not allow_dirty:
+        raise SystemExit("working tree has uncommitted changes outside site/data and results/: commit first (or --allow-dirty for a throwaway run)")
     ctx = ex.Context.load()
     out = root / "site" / "data"
     out.mkdir(parents=True, exist_ok=True)
@@ -199,6 +212,139 @@ def export_all(root: pathlib.Path) -> None:
     build_whatif(ctx, out)
     build_findings(ctx, out, res)
     (out / "top_speed.json").write_text((res / "top_speed.json").read_text(encoding="utf8"), encoding="utf8")
-    commit, dirty = _git_commit(root)
+    build_pages_data(ctx, root, out)
     (out / "manifest.json").write_text(json.dumps({"git_commit": commit, "git_dirty": dirty,
                                                   "source": "scripts/p3_export_site_data.py"}, indent=1), encoding="utf8")
+
+
+# ------------------------------------------------------------------------------------------------ remaining pages
+def _tidy_source(src: str) -> str:
+    import re
+    src = re.sub(r";?\s*HW8 report p\.[0-9]+(?:-[0-9]+)?", "", src)
+    return re.sub(r"HW8 report p\.[0-9]+", "HW8 report (author's copy)", src).strip("; ")
+
+
+def _flatten(d, prefix=""):
+    rows = []
+    if isinstance(d, dict):
+        if "source" in d and ("value" in d):
+            rows.append({"name": prefix.rstrip("."), "value": d["value"], "unit": d.get("unit", ""), "source": _tidy_source(str(d["source"])),
+                         "note": d.get("note", "")})
+        else:
+            for k, v in d.items():
+                if k in ("schema",):
+                    continue
+                rows += _flatten(v, f"{prefix}{k}.")
+    return rows
+
+
+def build_frequency(ctx: ex.Context, out: pathlib.Path) -> dict:
+    import control as ct
+    from . import analysis as an
+    lin, m = ctx.lin, ctx.veh.m
+    P = an.plant_tf(lin.F_L, lin.G_L, m)
+    ctrls = {"pid_ideal_rate": an.pid_tf(ctx.gains),
+             "pid_obs": an.pid_observer_controller(ctx.gains, lin.F_L, lin.G_L, m, ctx.obs_poles),
+             "lqr_obs": an.lqr_observer_controller(ctx.design, lin.F_L, lin.G_L, m, ctx.obs_poles)}
+    _, margins = ex.gang_of_four(ctx)
+    w = np.logspace(-2, 2, 240)
+    res = {"omega": _r(w, 5), "controllers": {}, "margins": margins}
+    for name, C in ctrls.items():
+        g = an.gang_of_four(P, C)
+        rr = {k: np.asarray(g[k](1j * w)).squeeze() for k in ("S", "T", "PS", "CS", "L")}
+        poles = an.closed_loop_poles(P, C)
+        ph = np.degrees(np.unwrap(np.angle(rr["L"])))
+        ph_gc = float(np.interp(margins[name]["w_gc"], w, ph))
+        ph = ph - 360.0 * np.ceil(ph_gc / 360.0)      # report the phase branch that is <= 0 at gain crossover (phase margin = 180 + phase there)
+        res["controllers"][name] = {
+            "abs_S": _r(abs(rr["S"]), 6), "abs_T": _r(abs(rr["T"]), 6), "abs_PS": _r(abs(rr["PS"]), 6), "abs_CS": _r(abs(rr["CS"]), 6),
+            "L_db": _r(20 * np.log10(abs(rr["L"])), 3), "L_phase_deg": _r(ph, 3),
+            "poles": [{"re": round(float(p.real), 5), "im": round(float(p.imag), 5)} for p in poles]}
+    # as-coded (wrong sign) loops from the source scripts: reproduced only to explain the errata
+    Lp = an.pid_loop_as_coded(ctx.gains, lin.F_L, lin.G_L, m)
+    pp = ct.poles(ct.feedback(1, Lp))
+    Lq = an.q2_loop_as_coded(ctx.design, lin.F_L, lin.G_L, m, ctx.obs_poles)
+    pq = ct.poles(ct.feedback(1, Lq)) if hasattr(Lq, "A") else ct.poles(ct.feedback(1, Lq))
+    res["as_coded_poles"] = {"pid": [{"re": round(float(p.real), 4), "im": round(float(p.imag), 4)} for p in pp],
+                             "q2": [{"re": round(float(p.real), 4), "im": round(float(p.imag), 4)} for p in pq]}
+    res["lqr_design"] = {"poles": [{"re": round(float(p.real), 5), "im": round(float(p.imag), 5)} for p in np.linalg.eigvals(ctx.design.A - ctx.design.B @ ctx.design.K)]
+                         if hasattr(ctx.design, "K") else None}
+    (out / "frequency.json").write_text(json.dumps(res, separators=(",", ":")), encoding="utf8")
+    return res
+
+
+def build_replay(ctx: ex.Context, out: pathlib.Path, root: pathlib.Path) -> dict:
+    from .controllers import pid_gains_from_config
+    gains = pid_gains_from_config(ctx.lin, ctx.veh.m)
+    body = {}
+    t = np.arange(0.0, 100.0 + 1e-9, 0.25)
+    for key, scn in (("as_written", S.pid_standard(True)), ("intended", S.pid_standard(False))):
+        r = replay_pid(scn, gains, ctx.lin, ctx.veh.m, 1.2, 0.1)
+        body[key] = {"vA": _r(np.interp(t, r.t, r.vA), 3), "vB": _r(np.interp(t, r.t, r.vB), 3), "e": _r(np.interp(t, r.t, r.e), 4),
+                     "leader_min": round(float(r.vA.min()), 4), "follower_min": round(float(r.vB.min()), 4)}
+    body["t"] = _r(t, 2)
+    gates = root / "docs" / "generated" / "p1_gates.json"
+    body["gates"] = json.loads(gates.read_text(encoding="utf8")) if gates.exists() else []
+    (out / "replay.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+    return body
+
+
+def build_errata(root: pathlib.Path, out: pathlib.Path) -> list:
+    rows = []
+    for line in (root / "docs" / "ERRATA.md").read_text(encoding="utf8").splitlines():
+        if line.startswith("| E") and line.count("|") >= 6:
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            rows.append({"id": c[0], "where": _tidy_source(c[1].replace("`", "")), "finding": _tidy_source(c[2].replace("`", "").replace("**", "")),
+                         "effect": _tidy_source(c[3].replace("`", "").replace("**", "")), "status": c[4].replace("**", "")})
+    (out / "errata.json").write_text(json.dumps(rows, indent=1), encoding="utf8")
+    return rows
+
+
+def build_params(ctx: ex.Context, out: pathlib.Path) -> list:
+    from .config import load_config
+    rows = []
+    for fname in ("vehicle.yaml", "controllers.yaml", "scenarios.yaml", "study.yaml"):
+        for r in _flatten(load_config(fname)):
+            if r["value"] is None:
+                continue
+            rows.append({"file": fname, **r})
+    (out / "params.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf8")
+    return rows
+
+
+def build_tests(root: pathlib.Path, out: pathlib.Path) -> dict:
+    import sys
+    cp = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-W", "ignore::DeprecationWarning"], cwd=root, capture_output=True, text=True)
+    per = {}
+    for line in cp.stdout.splitlines():
+        if "::" in line:
+            f = line.split("::")[0].replace("tests/", "").replace("tests\\", "")
+            per[f] = per.get(f, 0) + 1
+    neg = sum(1 for line in cp.stdout.splitlines() if any(k in line for k in ("negative", "mutat", "_fail", "raises", "wrong", "not_", "bogus", "survive", "differ")))
+    body = {"total": sum(per.values()), "per_file": per, "names_suggesting_a_negative_case": neg,
+            "note": "counted from pytest --collect-only; the negative-case count is a name heuristic, not a proof"}
+    (out / "tests.json").write_text(json.dumps(body, indent=1), encoding="utf8")
+    return body
+
+
+def build_robustness(root: pathlib.Path, out: pathlib.Path) -> list:
+    import csv
+    rows = []
+    for r in csv.DictReader(open(root / "results" / "robustness_aggregate.csv", encoding="utf8")):
+        for k in ("value", "worst_min_bumper_gap_m", "worst_max_abs_e_m", "mean_iae_m_s", "worst_peak_decel_mps2", "mean_time_at_saturation_s"):
+            r[k] = round(float(r[k]), 5)
+        for k in ("n_runs", "collisions", "close_gap_runs"):
+            r[k] = int(r[k])
+        rows.append(r)
+    (out / "robustness.json").write_text(json.dumps(rows, separators=(",", ":")), encoding="utf8")
+    return rows
+
+
+def build_pages_data(ctx: ex.Context, root: pathlib.Path, out: pathlib.Path) -> None:
+    build_frequency(ctx, out)
+    build_replay(ctx, out, root)
+    build_errata(root, out)
+    build_params(ctx, out)
+    build_tests(root, out)
+    build_robustness(root, out)
+    (out / "margins.json").write_text((root / "results" / "margins.json").read_text(encoding="utf8"), encoding="utf8")

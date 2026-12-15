@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 3 of 10 · about 15 minutes · <span class="chip">Level 2</span></p><h1>PID by pole placement</h1><p class="lead"><strong>Goal:</strong> Compute PID gains from a target pole pattern and check the poles.</p><p class="glossary" id="gap-def"></p><h2>Design by pole placement</h2>
+<p>The gains follow from the damping ratio, natural frequency and extra pole in <code>configs/controllers.yaml</code> via the mapping stated there. With the ideal derivative term the closed loop has three real poles, and the slowest sets the dominant time constant.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 3"><code>&quot;&quot;&quot;Lesson 3: PID by pole placement.&quot;&quot;&quot;
+import numpy as np
+from acc_lab import analysis as an, experiments as ex
+
+ctx = ex.Context.load()
+g, lin, m = ctx.gains, ctx.lin, ctx.veh.m
+print(f&quot;kP = {g.kP:.8f}  kI = {g.kI:.8f}  kD = {g.kD:.8f}&quot;)
+poles = np.sort(an.closed_loop_poles(an.plant_tf(lin.F_L, lin.G_L, m), an.pid_tf(g)).real)
+print(&quot;closed-loop poles of the ideal-derivative loop:&quot;, np.round(poles, 5))
+print(f&quot;slowest pole {poles.max():.5f} 1/s -&gt; dominant time constant {-1 / poles.max():.2f} s&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_03.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 3">kP = 0.44434326  kI = 0.06836050  kD = 0.62748345
+closed-loop poles of the ideal-derivative loop: [-2.      -0.74533 -0.21467]
+slowest pole -0.21467 1/s -&gt; dominant time constant 4.66 s
+</pre>
+<p>In the matched study the derivative term is replaced by an observer estimate (lesson 6), which changes the margins slightly (lesson 7).</p><p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p><div class="mistake"><h3>Common mistake (E3, from the errata)</h3><p>Header comment gives kD = ((2 zeta wn tau0) m - F_L)/G_L; code uses ((2 zeta wn + tau0) m - F_L)/G_L. Only the code reproduces the printed gains.</p><p class="small muted">Effect: Documentation inconsistency.</p></div><h2>Check yourself</h2><details class="errata"><summary>Which pole sets the dominant time constant?</summary><p>The slowest (closest to zero).</p></details><details class="errata"><summary>Why is the check of the printed poles worth running?</summary><p>A wrong gain mapping would still give a stable-looking design; the poles show whether the design matches the target.</p></details><div class="lesson-nav"><a class="btn" href="lesson-02.html">← Lesson 2</a><a class="btn primary" href="lesson-04.html">Lesson 4 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

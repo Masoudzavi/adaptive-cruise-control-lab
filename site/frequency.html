@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequency | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="index.html">Home</a>
+<a href="lab.html">Lab</a>
+<a href="frequency.html" aria-current="page">Frequency</a>
+<a href="replay.html">Replay and errata</a>
+<a href="robustness.html">Robustness</a>
+<a href="lessons/index.html">Lessons</a>
+<a href="method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<noscript><div class="card"><p>The charts, animations and numbers on this page are drawn by JavaScript from the generated files in <code>data/</code>.</p></div></noscript>
+<h1>Frequency domain</h1>
+<div class="banner"><span>LEVEL 2 · LINEAR MODEL AT 20 m/s</span><span class="sub">Correct feedback sign. The original scripts used the wrong sign (errata E4, E5).</span></div>
+<p class="muted">Three loops: the matched PID with an observer-estimated rate, the LQR with the same observer, and the PID with an ideal derivative (a reference that no matched controller can implement).</p>
+<div class="card"><h2>Conditional stability</h2><p>All three loops have a <strong>lower</strong> gain margin only: they are stable for every loop gain above k_min and unstable below it, with no upper limit in the linear model. For the ideal PID, k_min follows from the Routh condition <code>(m kI/kP − F_L)/(G_L kD)</code>; the LQR value follows from Hurwitz minors. Both are tested against python-control.</p></div>
+<section aria-labelledby="mt"><h2 id="mt">Margins</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Margins table"><table id="margins-table"></table></div>
+<p class="note">The delay margin is the phase margin divided by the gain-crossover frequency.</p></section>
+<section aria-labelledby="g4"><h2 id="g4">Gang of Four</h2><div class="charts" id="gof"></div></section>
+<section aria-labelledby="bd"><h2 id="bd">Loop Bode</h2><div class="charts" id="bode"></div></section>
+<section aria-labelledby="pm"><h2 id="pm">Poles</h2><div id="poles"></div><p id="lqrpoles" class="note"></p></section>
+<section aria-labelledby="ac"><h2 id="ac">What the original plotted</h2><p id="ascoded"></p></section>
+</main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="assets/js/frequency.js"></script>
+</body></html>

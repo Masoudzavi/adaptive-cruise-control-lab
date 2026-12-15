@@ -47,3 +47,12 @@ alpha v = 1016 rad/s against the map peak at 420 rad/s) and there is no gear shi
 model. The source-style profiles (leader 32.7-101.75 m/s) exceed it, so the nonlinear follower saturates at 40.64 m/s
 and falls 1.5-2.5 km behind (max |e| 1475-2501 m, `results/top_speed.json`), whereas the unbounded linear plant
 tracks them. The realistic profiles (leader at most 30 m/s) stay below it.
+
+## Observer bias at standstill (found while writing lesson 6)
+The shared observer (poles -2, -6) is built on the linear model and assumes the leader does not accelerate. On the
+realistic stop its estimate of the spacing rate is within 0.28 m/s while cruising, up to about 2.5 m/s while the
+leader brakes, and about 3.7 m/s **after both vehicles have stopped** (true rate 0), because the real plant cannot
+respond to the braking command at standstill (no reverse) while the linear model expects it to. Both matched
+controllers use this estimate, so the final stopped state is governed by a biased rate estimate. Not a coding error:
+a model mismatch of the matched design (cf. errata E11). Numbers: `lessons/lesson_06.py`. Open for the author: whether to add
+a standstill/anti-windup treatment for the observer in a later study (not done; would change the matched design).

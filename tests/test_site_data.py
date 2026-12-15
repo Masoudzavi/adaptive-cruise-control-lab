@@ -106,3 +106,84 @@ def test_site_contains_no_private_material():
             assert p.suffix.lower() not in {".mlx", ".docx", ".pdf", ".m"}, p
             text = p.read_text(encoding="utf8", errors="ignore")
             assert not any(b in text for b in banned), p
+
+
+# ---------------------------------------------------------------- P3b pages: data consistency and builder checks
+@needs
+def test_frequency_margins_equal_results_margins():
+    m = json.loads((ROOT / "results" / "margins.json").read_text(encoding="utf8"))
+    f = json.loads((DATA / "frequency.json").read_text(encoding="utf8"))
+    s = json.loads((DATA / "margins.json").read_text(encoding="utf8"))
+    for c in ("pid_obs", "lqr_obs", "pid_ideal_rate"):
+        assert s[c]["gain_margin"] == m[c]["gain_margin"] and 0 < m[c]["gain_margin"] < 1
+        assert len(f["controllers"][c]["abs_S"]) == len(f["omega"])
+        assert all(p["re"] < 0 for p in f["controllers"][c]["poles"])          # corrected loops are stable
+    assert any(p["re"] > 0 for p in f["as_coded_poles"]["pid"])      # the original (wrong sign) loop is unstable: negative case for the check above
+
+
+@needs
+def test_loop_phase_branch_gives_the_reported_phase_margin():
+    f = json.loads((DATA / "frequency.json").read_text(encoding="utf8"))
+    m = json.loads((DATA / "margins.json").read_text(encoding="utf8"))
+    for c in ("pid_obs", "lqr_obs", "pid_ideal_rate"):
+        ph = f["controllers"][c]["L_phase_deg"]
+        w = f["omega"]
+        at_gc = float(np.interp(m[c]["w_gc"], w, ph))
+        assert 180.0 + at_gc == pytest.approx(m[c]["phase_margin_deg"], abs=0.5)      # would fail on the wrong 360-degree branch
+
+
+@needs
+def test_robustness_rows_equal_aggregate_csv():
+    agg = list(csv.DictReader(open(ROOT / "results" / "robustness_aggregate.csv", encoding="utf8")))
+    rb = json.loads((DATA / "robustness.json").read_text(encoding="utf8"))
+    assert len(rb) == len(agg)
+    assert sum(r["collisions"] for r in rb) == sum(int(a["collisions"]) for a in agg)
+    assert not any(r["collisions"] for r in rb if r["category"] in ("mass_scale", "Cd_scale", "gap_sigma_m", "sensor_delay_s", "actuator_delay_s") and r["scenario"] == "realistic_stop")
+
+
+@needs
+def test_replay_and_errata_data():
+    R = json.loads((DATA / "replay.json").read_text(encoding="utf8"))
+    assert min(R["as_written"]["vA"]) == pytest.approx(-39.24, abs=5e-3)
+    assert min(R["intended"]["vA"]) > -0.5              # the intended profile never reverses the leader
+    E = json.loads((DATA / "errata.json").read_text(encoding="utf8"))
+    assert {e["id"] for e in E} >= {f"E{i}" for i in range(1, 14)}
+
+
+@needs
+def test_no_page_numbers_of_the_report_anywhere_on_the_site():
+    import re
+    for p in (ROOT / "site").rglob("*"):
+        if p.suffix in {".html", ".json", ".js"}:
+            assert not re.search(r"HW8 report p\.\s*\d", p.read_text(encoding="utf8", errors="ignore")), p
+
+
+def test_export_refuses_a_dirty_tree(tmp_path, monkeypatch):
+    from acc_lab import site_data
+    monkeypatch.setattr(site_data, "_git_commit", lambda root: ("abc1234", True))
+    monkeypatch.setattr(site_data, "_dirty_paths", lambda root: ["src/x.py"], raising=False)
+    with pytest.raises(SystemExit):
+        site_data.export_all(tmp_path)
+
+
+def test_every_id_used_by_page_scripts_exists_in_its_page():
+    import re
+    pages = {"home.js": "index.html", "lab.js": "lab.html", "frequency.js": "frequency.html", "replay.js": "replay.html", "robustness.js": "robustness.html", "method.js": "method.html"}
+    for js, page in pages.items():
+        src = (ROOT / "site" / "assets" / "js" / js).read_text(encoding="utf8")
+        html = (ROOT / "site" / page).read_text(encoding="utf8")
+        used = set(re.findall(r'\$\("#([A-Za-z0-9_-]+)"\)', src)) | set(re.findall(r'getElementById\("([A-Za-z0-9_-]+)"\)', src))
+        missing = [i for i in used if f'id="{i}"' not in html and f"id='{i}'" not in html]
+        # ids created by the script itself are allowed
+        created = [i for i in missing if f'id: "{i}"' in src or f'id="{i}"' in src or f"id: '{i}'" in src]
+        assert [i for i in missing if i not in created] == [], (js, missing)
+
+
+def test_lesson_scripts_run_and_print_something():
+    import subprocess, sys
+    for n in (1, 4, 10):
+        r = subprocess.run([sys.executable, "-W", "ignore", str(ROOT / "lessons" / f"lesson_{n:02d}.py")], capture_output=True, text=True, cwd=ROOT)
+        assert r.returncode == 0 and r.stdout.strip(), (n, r.stderr[-300:])
+    # negative: lesson 4's anti-windup claim is only valid if the output shows a difference
+    out = subprocess.run([sys.executable, "-W", "ignore", str(ROOT / "lessons" / "lesson_04.py")], capture_output=True, text=True, cwd=ROOT).stdout.splitlines()
+    assert out[0] != out[1]

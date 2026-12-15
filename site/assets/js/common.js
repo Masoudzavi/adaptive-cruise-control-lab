@@ -61,3 +61,7 @@ export function interp(t, arr, dt) {
   const x = Math.min(Math.max(t / dt, 0), arr.length - 1), i = Math.floor(x), f = x - i;
   return i >= arr.length - 1 ? arr[arr.length - 1] : arr[i] * (1 - f) + arr[i + 1] * f;
 }
+
+// One site-wide definition of the distances (used on every page that shows a gap).
+export const GAP_DEF = "Spacing is measured front bumper to front bumper. The bumper gap is the free distance from the leader's rear bumper to the follower's front bumper: bumper gap = spacing \u2212 4.5 m vehicle length (assumed). The controllers regulate the spacing; the error is e = spacing \u2212 desired spacing (positive: farther than desired).";
+export const spacingText = (spacing, L) => `${fmt(spacing, 0)} m spacing (${fmt(spacing - L, 1)} m bumper gap)`;

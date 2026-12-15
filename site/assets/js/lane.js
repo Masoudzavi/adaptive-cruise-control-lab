@@ -24,7 +24,7 @@ export class LaneRow {
     this.inset = el("div", { class: "inset" });
     this.insetLbl = el("span", { class: "lbl" });
     this.insetSvg = svgEl("svg", { "aria-hidden": "true", focusable: "false", viewBox: "0 0 400 30", preserveAspectRatio: "none" });
-    this.inset.append(el("span", { text: `Error e, magnified (\u00B1${eScale} m across):` }), this.insetSvg, this.insetLbl);
+    this.inset.append(el("span", { text: `Spacing error e, magnified (\u00B1${eScale} m across):` }), this.insetSvg, this.insetLbl);
     this.root.append(this.head, this.stage, this.inset);
     parent.append(this.root);
     this.build();
@@ -86,7 +86,14 @@ export class LaneRow {
     this.off.hidden = onScreen;
     if (!onScreen) this.off.textContent = `Leader ${fmt(xA - xB - this.L, 0)} m ahead →`;
     svg.append(this.car(X0, ground, len, "car-follower", SERIES[this.id].color));
-    this.read.textContent = `gap ${fmt(gap, 2)} m (desired ${fmt(this.desired, 2)} m)`;
+    const tx = (x, y, txt, anchor = "middle") => { const t = svgEl("text", { x, y, "text-anchor": anchor, fill: "var(--ink)", "font-size": 12, "font-weight": 600 }); t.textContent = txt; return t; };
+    svg.append(tx(X0 - len / 2, ground - 38, "Follower"));
+    if (onScreen && leaderFront - len / 2 < this.w - 30) svg.append(tx(leaderFront - len / 2, ground - 38, "Leader"));
+    // direction of travel
+    svg.append(svgEl("line", { x1: this.w - 112, x2: this.w - 22, y1: 12, y2: 12, stroke: "var(--ink-2)", "stroke-width": 2 }),
+               svgEl("path", { d: `M${this.w - 22} 12 l-7 -4 v8 z`, fill: "var(--ink-2)" }));
+    svg.append(tx(this.w - 117, 16, "travel", "end"));
+    this.read.textContent = `bumper gap ${fmt(gap, 2)} m (desired ${fmt(this.desired, 2)} m = ${fmt(this.view.gap_m, 0)} m spacing)`;
     let st = "", cls = "status";
     if (gap <= 0) { st = "✖ collision (gap ≤ 0)"; cls += " bad"; }
     else if (gap < this.minGap) { st = `▲ closer than ${this.minGap} m`; cls += " warn"; }

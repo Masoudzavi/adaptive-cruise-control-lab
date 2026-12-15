@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 9 of 10 · about 15 minutes · <span class="chip">Level 3</span></p><h1>Robustness</h1><p class="lead"><strong>Goal:</strong> See how weaker braking, delay and noise change the outcome, and where collisions start.</p><p class="glossary" id="gap-def"></p><h2>Sweeps</h2>
+<p>The robustness study changes one parameter at a time on the nonlinear plant (grids are assumed). Mass, drag, noise and delay never caused a collision in the realistic cases; weak braking does.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 9"><code>&quot;&quot;&quot;Lesson 9: robustness to weaker braking.&quot;&quot;&quot;
+from acc_lab import experiments as ex
+from acc_lab.site_data import run_case
+
+ctx = ex.Context.load()
+for scale in (1.0, 0.7, 0.5, 0.35):
+    for c in (&quot;pid_obs&quot;, &quot;lqr_obs&quot;):
+        m = run_case(ctx, &quot;nonlinear&quot;, &quot;realistic_stop&quot;, &quot;gap15&quot;, c, brake_scale=scale, T_end=70.0)[1]
+        print(f&quot;brake scale {scale:4.2f}  {c:8s} min bumper gap {m[&#x27;min_bumper_gap_m&#x27;]:6.2f} m  collision: {m[&#x27;collision&#x27;]}&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_09.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 9">brake scale 1.00  pid_obs  min bumper gap   6.69 m  collision: False
+brake scale 1.00  lqr_obs  min bumper gap   7.35 m  collision: False
+brake scale 0.70  pid_obs  min bumper gap   5.03 m  collision: False
+brake scale 0.70  lqr_obs  min bumper gap   6.07 m  collision: False
+brake scale 0.50  pid_obs  min bumper gap  -0.02 m  collision: True
+brake scale 0.50  lqr_obs  min bumper gap  -0.00 m  collision: True
+brake scale 0.35  pid_obs  min bumper gap  -0.01 m  collision: True
+brake scale 0.35  lqr_obs  min bumper gap  -0.01 m  collision: True
+</pre>
+<p>Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width 0.0005; scale 1 = default braking, -5617 N at the lowest command). PID: collides at brake-gain scale 0.5844, no collision at 0.5848; LQR + observer: collides at brake-gain scale 0.5582, no collision at 0.5586.</p>
+<p>Sensor delay and actuator delay give identical runs here because the observer is fed the commanded input; an observer fed the applied input would differ.</p><div id="figure" data-figure="braking"></div><div class="mistake"><h3>Common mistake (E13, from the errata)</h3><p>&quot;Rolling traffic&quot; is not realistic: leader peaks 32.7 m/s (PID standard), 81.75 m/s (PID rolling/stop, Q2 stop), 101.75 m/s (Q2 rolling, starts at 20 m/s and accelerates 25 s). The PID rolling target v_target = 30 is applied to a leader starting at rest, so braking stops at 30 m/s after reaching 81.75 m/s.</p><p class="small muted">Effect: Historical replay keeps these; corrected study adds realistic-speed cases as separate labelled cases.</p></div><h2>Check yourself</h2><details class="errata"><summary>What does a brake scale of 0.5 mean?</summary><p>The braking force per unit command is half the default.</p></details><details class="errata"><summary>Why is the unrealistic source-style profile not used for robustness?</summary><p>Its leader speeds exceed what the vehicle can follow; the study uses the realistic profiles.</p></details><div class="lesson-nav"><a class="btn" href="lesson-08.html">← Lesson 8</a><a class="btn primary" href="lesson-10.html">Lesson 10 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

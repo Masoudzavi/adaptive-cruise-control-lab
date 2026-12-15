@@ -16,19 +16,40 @@
 <nav aria-label="Main">
 <a href="../index.html">Home</a>
 <a href="../lab.html">Lab</a>
-<a href="../lessons/lesson-01.html" aria-current="page">Lessons</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap">
-<h1>Lesson 1: Following at a constant distance</h1>
-<p class="lead">This lesson is not written yet. The lessons come after the Home and Lab review.</p>
-<p><a class="btn" href="../lab.html">Open the Lab meanwhile</a></p>
-</main>
+<p class="muted small">Lesson 1 of 10 · about 15 minutes · <span class="chip">Level 2</span></p><h1>Following at a constant distance</h1><p class="lead"><strong>Goal:</strong> Define spacing, bumper gap and the error e, and read their signs.</p><p class="glossary" id="gap-def"></p><h2>The picture</h2>
+<p>A leader drives ahead; a follower must keep a set distance behind it, measuring only the gap. The controller regulates the <strong>spacing</strong>, measured front bumper to front bumper. The free distance between the cars, the <strong>bumper gap</strong>, is the spacing minus the vehicle length (4.5 m, assumed).</p>
+<p>The error is <math><mrow><mi>e</mi><mo>=</mo><mi>spacing</mi><mo>&#x2212;</mo><mi>desired spacing</mi></mrow></math>. If e is positive the follower is farther away than desired and must speed up; if negative, it is too close.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 1"><code>&quot;&quot;&quot;Lesson 1: spacing, bumper gap and the error variable e.&quot;&quot;&quot;
+from acc_lab import experiments as ex
+
+ctx = ex.Context.load()
+L = ctx.vehicle_length
+for name, spacing in ctx.gaps.items():
+    print(f&quot;desired spacing {spacing:5.1f} m (front bumper to front bumper)  -&gt;  desired bumper gap {spacing - L:5.1f} m&quot;)
+# e = spacing - desired spacing: positive means farther than desired
+for spacing_now in (20.0, 15.0, 10.0):
+    print(f&quot;measured spacing {spacing_now:4.1f} m, desired 15 m -&gt; e = {spacing_now - 15.0:+.1f} m&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_01.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 1">desired spacing 100.0 m (front bumper to front bumper)  -&gt;  desired bumper gap  95.5 m
+desired spacing  15.0 m (front bumper to front bumper)  -&gt;  desired bumper gap  10.5 m
+measured spacing 20.0 m, desired 15 m -&gt; e = +5.0 m
+measured spacing 15.0 m, desired 15 m -&gt; e = +0.0 m
+measured spacing 10.0 m, desired 15 m -&gt; e = -5.0 m
+</pre>
+<p>Both desired spacings, 100 m and 15 m, are used in this project; they correspond to the two bumper gaps printed above. See the replay in the <a href="../lab.html">Lab</a> (lane view shows the bumper gap, the desired spacing and the error).</p><p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p><div class="mistake"><h3>Common mistake (E6, from the errata)</h3><p>Gap is 15 m in the PID code, 100 m in the report text, Delta = 180 in Q2 (declared, never used).</p><p class="small muted">Effect: Three different numbers for one quantity; none affects e-dynamics, but physical clearance/collision statements depend on it.</p></div><h2>Check yourself</h2><details class="errata"><summary>Is a bumper gap of 10.5 m the same as a spacing of 10.5 m?</summary><p>No. Spacing is front bumper to front bumper, so it is the bumper gap plus the vehicle length.</p></details><details class="errata"><summary>The follower is 3 m too close. What sign does e have?</summary><p>Negative.</p></details><div class="lesson-nav"><a class="btn" href="index.html">All lessons</a><a class="btn primary" href="lesson-02.html">Lesson 2 →</a></div></main>
 <footer class="site"><div class="wrap">
-<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out.</p>
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
 <p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
 <p id="provenance"></p>
 </div></footer>
-<script type="module" src="../assets/js/stub.js"></script>
+<script type="module" src="../assets/js/lesson.js"></script>
 </body></html>

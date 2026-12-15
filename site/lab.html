@@ -16,38 +16,43 @@
 <nav aria-label="Main">
 <a href="index.html">Home</a>
 <a href="lab.html" aria-current="page">Lab</a>
-<a href="lessons/lesson-01.html">Lessons</a>
+<a href="frequency.html">Frequency</a>
+<a href="replay.html">Replay and errata</a>
+<a href="robustness.html">Robustness</a>
+<a href="lessons/index.html">Lessons</a>
+<a href="method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap">
+<noscript><div class="card"><p>The charts, animations and numbers on this page are drawn by JavaScript from the generated files in <code>data/</code>.</p></div></noscript>
 <h1>Lab</h1>
-<noscript><div class="card"><p>The Lab needs JavaScript: it replays precomputed runs from <code>data/runs/</code>.</p></div></noscript>
 <div id="banner" class="banner" role="status"></div>
+<p class="glossary" id="gap-def"></p>
 <section aria-labelledby="sel">
 <h2 id="sel">Choose a run</h2>
 <div class="controls">
 <label>Scenario <select id="sel-scn"></select></label>
 <label>Model <select id="sel-plant"></select></label>
-<label>Desired gap <select id="sel-gap"></select></label>
+<label>Desired spacing <select id="sel-gap"></select></label>
 </div>
 <fieldset class="controls" style="border:0;padding:0"><legend class="small muted">Controllers</legend>
 <label><input type="checkbox" id="c-pid_obs" checked> PID (gap only)</label>
 <label><input type="checkbox" id="c-lqr_obs" checked> LQR + observer (gap only)</label>
 <label><input type="checkbox" id="c-pid_radar"> PID (radar rate, reference only)</label></fieldset>
-<p class="note">Runs are precomputed by the project's Python simulator and replayed here. Cars are schematic: distances follow the scale bar, car height and shape do not.</p>
+<p class="note">Runs are precomputed by the project's Python simulator and replayed here. Cars are schematic: distances follow the scale bar; car height and shape do not.</p>
 </section>
-<section aria-label="Run replay"><div id="lab-view"></div></section>
 <section aria-labelledby="wi">
 <h2 id="wi">What if? <span class="chip">precomputed</span></h2>
-<p class="muted">Realistic stop, 15 m desired gap, nonlinear model. Each slider moves along a grid of runs that were already simulated; moving one slider resets the other two to nominal, because the grid changes one parameter at a time.</p>
+<p class="muted">Each slider moves along a grid of runs that were already simulated (realistic stop, 15 m spacing, nonlinear model) and shows the result in the view below. One parameter changes at a time; the other sliders reset.</p>
 <div class="whatif" id="whatif-controls"></div>
+<div class="controls"><button class="btn" type="button" id="whatif-reset" disabled>Reset what-if</button></div>
 <p id="whatif-msg" class="note" role="status"></p>
-<div id="whatif-view"></div>
 </section>
+<section aria-label="Run replay"><div id="lab-view"></div></section>
 </main>
 <footer class="site"><div class="wrap">
-<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out.</p>
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
 <p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
 <p id="provenance"></p>
 </div></footer>

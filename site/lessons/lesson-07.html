@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 7 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 7 of 10 · about 15 minutes · <span class="chip">Level 2</span></p><h1>Frequency domain and margins</h1><p class="lead"><strong>Goal:</strong> Read margins, understand the lower gain margin and the delay margin.</p><p class="glossary" id="gap-def"></p><h2>Loops, sensitivities, margins</h2>
+<p>With the correct feedback sign, the loop is stable. The gain margin reported here is a <em>lower</em> margin: the loops are conditionally stable, they stay stable for every gain above k_min, with no upper limit in the linear model. The delay margin is the phase margin divided by the crossover frequency.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 7"><code>&quot;&quot;&quot;Lesson 7: frequency domain, margins, conditional stability.&quot;&quot;&quot;
+import json, pathlib
+m = json.loads((pathlib.Path(__file__).resolve().parents[1] / &quot;results&quot; / &quot;margins.json&quot;).read_text())
+for k, v in m.items():
+    print(f&quot;{k:15s} Ms {v[&#x27;Ms&#x27;]:.3f}  Mt {v[&#x27;Mt&#x27;]:.3f}  k_min {v[&#x27;gain_margin&#x27;]:.4f}  PM {v[&#x27;phase_margin_deg&#x27;]:.1f} deg  delay margin {v[&#x27;delay_margin_s&#x27;]:.3f} s&quot;)
+print(&quot;k_min is a LOWER gain margin: the loops stay stable for every gain above it (no upper limit in the linear model)&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_07.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 7">pid_ideal_rate  Ms 1.000  Mt 1.174  k_min 0.0446  PM 76.9 deg  delay margin 0.450 s
+pid_obs         Ms 1.434  Mt 1.415  k_min 0.0969  PM 47.7 deg  delay margin 0.586 s
+lqr_obs         Ms 1.179  Mt 1.238  k_min 0.1040  PM 64.5 deg  delay margin 0.621 s
+k_min is a LOWER gain margin: the loops stay stable for every gain above it (no upper limit in the linear model)
+</pre>
+<p>See all four sensitivity functions and the pole map on the <a href="../frequency.html">Frequency page</a>.</p><div id="figure" data-figure="bode"></div><div class="mistake"><h3>Common mistake (E4, from the errata)</h3><p>P = -G_L/(m s^2+F_L s) combined with C = +PID, then S = 1/(1+L): positive feedback. As coded, characteristic roots 3.5296 (RHP), -0.3699, -0.2451.</p><p class="small muted">Effect: Gang-of-Four plots are of an unstable loop.</p></div><h2>Check yourself</h2><details class="errata"><summary>What happens if the loop gain falls below k_min?</summary><p>The loop becomes unstable.</p></details><details class="errata"><summary>Can the gain be raised without bound in the linear model?</summary><p>Yes; there is no upper gain limit (delays and saturation, not modelled here, would change that).</p></details><div class="lesson-nav"><a class="btn" href="lesson-06.html">← Lesson 6</a><a class="btn primary" href="lesson-08.html">Lesson 8 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

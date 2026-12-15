@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 8 of 10 · about 15 minutes · <span class="chip">Level 3</span></p><h1>A fair comparison</h1><p class="lead"><strong>Goal:</strong> Compare PID and LQR on equal terms.</p><p class="glossary" id="gap-def"></p><h2>Matching the study</h2>
+<p>A comparison is fair only if the plant, the input limits, the leader profile, the integration step and the sensing are the same. The matched study uses the same observer poles and limits for both; the radar-rate PID uses a sensor the others do not have, so it is shown only as a reference.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 8"><code>&quot;&quot;&quot;Lesson 8: a fair comparison.&quot;&quot;&quot;
+import csv, pathlib
+rows = [r for r in csv.DictReader(open(pathlib.Path(__file__).resolve().parents[1] / &quot;results&quot; / &quot;matrix_summary.csv&quot;))
+        if r[&quot;plant&quot;] == &quot;nonlinear&quot; and r[&quot;scenario&quot;] == &quot;realistic_stop&quot; and r[&quot;gap&quot;] == &quot;gap15&quot;]
+print(&quot;same plant, same input limits [-1.2, 1.0], same leader profile, same step, same observer poles:&quot;)
+for r in rows:
+    print(f&quot;{r[&#x27;controller&#x27;]:10s} min bumper gap {float(r[&#x27;min_bumper_gap_m&#x27;]):5.2f} m   max |e| {float(r[&#x27;max_abs_e_m&#x27;]):5.2f} m   IAE {float(r[&#x27;iae_m_s&#x27;]):6.1f}&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_08.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 8">same plant, same input limits [-1.2, 1.0], same leader profile, same step, same observer poles:
+pid_obs    min bumper gap  6.69 m   max |e|  3.81 m   IAE   66.3
+lqr_obs    min bumper gap  7.35 m   max |e|  3.15 m   IAE   51.4
+pid_radar  min bumper gap  9.18 m   max |e|  1.32 m   IAE   22.1
+</pre>
+<p>The matched pair differs only in the control law. The reference row differs in sensing, so differences to it say nothing about PID versus LQR.</p><p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p><div class="mistake"><h3>Common mistake (E7, from the errata)</h3><p>Q2 clamps leader speed at 0 (if vA&lt;0, vA=0); the PID script does not.</p><p class="small muted">Effect: Different leader physics between the two controllers; they were never compared on identical scenarios.</p></div><h2>Check yourself</h2><details class="errata"><summary>Why is the radar-rate PID not part of the matched comparison?</summary><p>It measures the rate directly, which the other two do not.</p></details><details class="errata"><summary>Which matched controller keeps more room here?</summary><p>The one with the larger minimum bumper gap in the printed table.</p></details><div class="lesson-nav"><a class="btn" href="lesson-07.html">← Lesson 7</a><a class="btn primary" href="lesson-09.html">Lesson 9 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

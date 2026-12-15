@@ -104,7 +104,8 @@ input[type=range]{flex:1;min-height:44px;accent-color:var(--accent);margin:0}
 .legend svg{width:34px;height:10px}
 details.data{margin-top:6px;font-size:.875rem}
 details.data summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.table-scroll{overflow:auto;max-height:260px;border:1px solid var(--border);border-radius:8px}
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.chart .table-scroll{overflow:auto;max-height:260px}
 table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
 th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
@@ -136,3 +137,17 @@ select{max-width:100%;min-width:0}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 @media (max-width:600px){.inset{flex-wrap:wrap}.inset svg{flex:1 0 100%;order:3;max-width:none}}
 @media (max-width:600px){nav[aria-label="Main"]{order:3;flex-basis:100%}.theme-btn{margin-left:auto}}
+
+.finding .legendline{display:flex;gap:14px;flex-wrap:wrap;font-size:.8125rem;margin-top:6px}
+.glossary{border-left:4px solid var(--accent);padding:6px 14px;margin:10px 0;background:var(--surface);border-radius:0 10px 10px 0}
+.mistake{border:1.5px solid var(--warn);border-radius:12px;padding:10px 16px;margin:18px 0;background:var(--surface)}
+.mistake h3::before{content:"\26A0\FE0E  "}
+pre.out{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow:auto;font:.85rem/1.45 ui-monospace,Consolas,monospace}
+pre.code{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow:auto;font:.85rem/1.45 ui-monospace,Consolas,monospace}
+.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin:26px 0}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.pill-pass{color:var(--good);font-weight:700}.pill-fail{color:var(--bad);font-weight:700}
+details.errata{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:8px 0;padding:0 14px}
+details.errata summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;margin:10px 0}

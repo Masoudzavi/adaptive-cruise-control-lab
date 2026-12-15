@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 10 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 10 of 10 · about 15 minutes · <span class="chip">Level 1</span></p><h1>Replay, errata and testing control code</h1><p class="lead"><strong>Goal:</strong> Reproduce a bug as written, and see what makes a test worth trusting.</p><p class="glossary" id="gap-def"></p><h2>Replaying the original</h2>
+<p>The historical replay runs the original equations as written. Two overlapping profile masks make the leader reverse; the "intended" profile does not. The saved results of the original belong to the profile as written.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 10"><code>&quot;&quot;&quot;Lesson 10: replay the original profile as written, and what a test of it looks like.&quot;&quot;&quot;
+from acc_lab import experiments as ex, scenarios as S
+from acc_lab.replay import replay_pid
+
+ctx = ex.Context.load()
+for as_written in (True, False):
+    r = replay_pid(S.pid_standard(as_written), ctx.gains, ctx.lin, ctx.veh.m, 1.2, 0.1)
+    print(f&quot;{&#x27;as written&#x27; if as_written else &#x27;intended  &#x27;}: leader min speed {r.vA.min():8.3f} m/s, follower min speed {r.vB.min():8.3f} m/s&quot;)
+# a negative case: the test must be able to fail
+ok_as_written = abs(replay_pid(S.pid_standard(False), ctx.gains, ctx.lin, ctx.veh.m, 1.2, 0.1).vA.min() - (-39.24)) &lt; 5e-3
+print(&quot;the intended profile does NOT reproduce the saved leader minimum:&quot;, not ok_as_written)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_10.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 10">as written: leader min speed  -39.240 m/s, follower min speed  -40.066 m/s
+intended  : leader min speed   -0.000 m/s, follower min speed   -0.894 m/s
+the intended profile does NOT reproduce the saved leader minimum: True
+</pre>
+<p>The last line is a negative case: a test that cannot fail proves nothing. Each gate on the <a href="../method.html">Method page</a> has a reference value, a tolerance and, where it matters, a case that must fail.</p><div id="figure" data-figure="replay"></div><div class="mistake"><h3>Common mistake (E1, from the errata)</h3><p>Overlapping masks. The brake term (t&gt;=t_acc &amp; t&lt;t_acc+t_cruise+t_dec).*a_dec starts at t = 10 s, not 22 s, so the cruise phase is overwritten. Leader brakes from 32.7 m/s for 22 s and reverses to -39.24 m/s (follower -40.07 m/s).</p><p class="small muted">Effect: The saved PID standard metrics (IAE 31.5579, peak \</p></div><h2>Check yourself</h2><details class="errata"><summary>Which profile did the saved metrics of the original belong to?</summary><p>The one as written, with the overlapping masks.</p></details><details class="errata"><summary>What is a negative test for?</summary><p>To show that the check can fail when the thing it checks is wrong.</p></details><div class="lesson-nav"><a class="btn" href="lesson-09.html">← Lesson 9</a><a class="btn" href="../method.html">Method and verification</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>
