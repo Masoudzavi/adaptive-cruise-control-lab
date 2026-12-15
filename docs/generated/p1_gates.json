@@ -1,0 +1,93 @@
+[
+ {
+  "gate": "PID standard IAE (ode45-like, rtol 1e-7)",
+  "measured": 31.558137514841928,
+  "reference": 31.5579,
+  "tolerance": 0.0005,
+  "pass": true
+ },
+ {
+  "gate": "PID standard IAE (converged integral)",
+  "measured": 31.5578932374553,
+  "reference": 31.5579,
+  "tolerance": 5e-05,
+  "pass": true
+ },
+ {
+  "gate": "PID standard peak \\|u\\|",
+  "measured": 0.9043619858318822,
+  "reference": 0.9044,
+  "tolerance": 5e-05,
+  "pass": true
+ },
+ {
+  "gate": "PID standard leader min speed [m/s]",
+  "measured": -39.240001846467386,
+  "reference": -39.24,
+  "tolerance": 0.005,
+  "pass": true
+ },
+ {
+  "gate": "PID standard follower min speed [m/s]",
+  "measured": -40.06623109774625,
+  "reference": -40.07,
+  "tolerance": 0.005,
+  "pass": true
+ },
+ {
+  "gate": "(negative) intended profile IAE",
+  "measured": 29.096355864684767,
+  "reference": 31.5579,
+  "tolerance": null,
+  "pass": true
+ },
+ {
+  "gate": "PID full stop follower min speed [m/s]",
+  "measured": -1.250184190801485,
+  "reference": -1.2502,
+  "tolerance": 0.0005,
+  "pass": true
+ },
+ {
+  "gate": "Q2 stop max \\|e\\| [m]",
+  "measured": 4.945735959518027,
+  "reference": 4.94574,
+  "tolerance": 5e-06,
+  "pass": true
+ },
+ {
+  "gate": "Q2 stop follower min speed [m/s]",
+  "measured": -2.138059545107301,
+  "reference": -2.1381,
+  "tolerance": 0.0005,
+  "pass": true
+ },
+ {
+  "gate": "Q2 rolling leader peak speed [m/s]",
+  "measured": 101.75000000000419,
+  "reference": 101.75,
+  "tolerance": 0.005,
+  "pass": true
+ },
+ {
+  "gate": "Q2 rolling time at saturation [s]",
+  "measured": 2.569999999999989,
+  "reference": 2.57,
+  "tolerance": 0.011,
+  "pass": true
+ },
+ {
+  "gate": "LQR CARE residual (Frobenius) < 1e-10 (value shown)",
+  "measured": 4.359906765043645e-12,
+  "reference": 0.0,
+  "tolerance": 1e-10,
+  "pass": true
+ },
+ {
+  "gate": "LQR CARE residual / ||Q||",
+  "measured": 7.568468544419917e-15,
+  "reference": 0.0,
+  "tolerance": 1e-12,
+  "pass": true
+ }
+]

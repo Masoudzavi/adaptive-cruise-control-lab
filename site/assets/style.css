@@ -151,3 +151,9 @@ pre.code{background:var(--surface);border:1px solid var(--border);border-radius:
 details.errata{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:8px 0;padding:0 14px}
 details.errata summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .filters{display:flex;flex-wrap:wrap;gap:10px 14px;margin:10px 0}
+
+/* parameters table on the Method page: text columns, left aligned, compact */
+#params td,#params th{text-align:left;vertical-align:top;padding:6px 10px}
+#params td:first-child{white-space:nowrap}
+#params td:nth-child(2){min-width:16ch}
+#params td:nth-child(5){min-width:28ch}

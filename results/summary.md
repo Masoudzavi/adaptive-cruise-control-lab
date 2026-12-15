@@ -162,3 +162,7 @@ The source-style profiles drive the leader to 32.7-101.75 m/s. Where the leader 
 ## Delay notes
 
 Sensor delay and actuator delay give bit-identical trajectories in these studies because the observer is fed the **commanded** input: a causal, time-invariant controller that starts at rest then commutes with a pure delay, so only the total loop delay matters. An observer fed the **applied** (delayed) input would not have this property and the two delays would differ (tested in `tests/test_p2.py`). With noise the equivalence is also not exact. Both sweeps therefore appear as one loop-delay sweep in the figures.
+
+## Where collisions begin (brake-gain bisection)
+
+Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width 0.0005; scale 1 = default braking, -5617 N at the lowest command). PID: collides at brake-gain scale 0.5844, no collision at 0.5848; LQR + observer: collides at brake-gain scale 0.5582, no collision at 0.5586.

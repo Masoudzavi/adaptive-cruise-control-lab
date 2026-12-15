@@ -33,6 +33,7 @@
   },
   "scenario": "realistic_stop",
   "gap_m": 15.0,
+  "text": "Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width 0.0005; scale 1 = default braking, -5617 N at the lowest command). PID: collides at brake-gain scale 0.5844, no collision at 0.5848; LQR + observer: collides at brake-gain scale 0.5582, no collision at 0.5586.",
   "note": "bisection on the brake-gain scale (1 = default G_L, braking force -5617 N at the lowest command); below the first value the run collides, from the second value it does not"
  },
  "reversing_leader_replay": {
