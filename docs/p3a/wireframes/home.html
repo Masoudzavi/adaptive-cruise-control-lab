@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIREFRAME - Home</title><link rel="stylesheet" href="wf.css"></head><body>
+<header class="site"><div class="wrap"><strong>ACC Lab (wireframe)</strong>
+<nav aria-label="Main"><a href="home.html">Home</a><a href="lab.html">Lab</a><a href="frequency.html">Frequency</a><a href="replay.html">Replay &amp; errata</a><a href="robustness.html">Robustness</a><a href="lessons.html">Lessons</a><a href="method.html">Method</a></nav></div></header>
+<main class="wrap"><p class="note">WIREFRAME for review (P3a). Grey boxes show structure and the generated data each block reads. No real numbers appear here.</p>
+<h1>Adaptive Cruise Control Lab</h1>
+<div class="box"><span class="tag">hero</span>One sentence: a follower keeps a constant distance to a leader; two controllers, verified code, an interactive lab, ten lessons.
+<small>Headline numbers (e.g. verified checks passed, runs generated) come from <code>data/manifest.json</code> and <code>data/gates.json</code>.</small></div>
+<div class="grid cols-3">
+<div class="box"><span class="tag">card</span>Open the Lab<small>links to lab.html</small></div>
+<div class="box"><span class="tag">card</span>Start Lesson 1<small>links to lessons.html</small></div>
+<div class="box"><span class="tag">card</span>What was wrong in the original (errata)<small>links to replay.html</small></div></div>
+<div class="box"><span class="tag">three levels</span>Level 1 historical replay (bugs included) - Level 2 corrected linear - Level 3 nonlinear. Always labelled.</div>
+<div class="box"><span class="tag">limits</span>Not ADAS software. Assumed parameters are tagged "assumed"; unknown ones are absent.</div>
+</main><footer class="site"><div class="wrap">Simulation-only educational project; not ADAS software; no safety claims. Provenance: commit hash + config hashes read from <code>data/manifest.json</code>. Private sources are never published.</div></footer></body></html>

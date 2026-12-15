@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIREFRAME - Method</title><link rel="stylesheet" href="wf.css"></head><body>
+<header class="site"><div class="wrap"><strong>ACC Lab (wireframe)</strong>
+<nav aria-label="Main"><a href="home.html">Home</a><a href="lab.html">Lab</a><a href="frequency.html">Frequency</a><a href="replay.html">Replay &amp; errata</a><a href="robustness.html">Robustness</a><a href="lessons.html">Lessons</a><a href="method.html">Method</a></nav></div></header>
+<main class="wrap"><p class="note">WIREFRAME for review (P3a). Grey boxes show structure and the generated data each block reads. No real numbers appear here.</p>
+<h1>Method and verification</h1>
+<div class="box"><span class="tag">gates</span>table from data/gates.json: measured vs reference vs tolerance, PASS/FAIL</div>
+<div class="box"><span class="tag">tests</span>counts and categories (including negative tests) from data/tests.json (new export of a pytest run)</div>
+<div class="box"><span class="tag">provenance</span>commit, config hashes, versions from data/manifest.json; how to reproduce</div>
+<div class="box"><span class="tag">parameters</span>every parameter with its source label (HW8 MATLAB line / report page / derived / assumed)</div>
+<div class="box"><span class="tag">limits</span>top speed 2nd gear, model extrapolation, assumed values, open questions</div>
+<div class="box"><span class="tag">credits</span>THIRD_PARTY.md rendered; contribution section written by Masoud</div>
+</main><footer class="site"><div class="wrap">Simulation-only educational project; not ADAS software; no safety claims. Provenance: commit hash + config hashes read from <code>data/manifest.json</code>. Private sources are never published.</div></footer></body></html>

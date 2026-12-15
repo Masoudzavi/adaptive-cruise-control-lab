@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIREFRAME - Lab</title><link rel="stylesheet" href="wf.css"></head><body>
+<header class="site"><div class="wrap"><strong>ACC Lab (wireframe)</strong>
+<nav aria-label="Main"><a href="home.html">Home</a><a href="lab.html">Lab</a><a href="frequency.html">Frequency</a><a href="replay.html">Replay &amp; errata</a><a href="robustness.html">Robustness</a><a href="lessons.html">Lessons</a><a href="method.html">Method</a></nav></div></header>
+<main class="wrap"><p class="note">WIREFRAME for review (P3a). Grey boxes show structure and the generated data each block reads. No real numbers appear here.</p>
+<h1>Lab</h1>
+<div class="banner" role="status">LEVEL 3 NONLINEAR - realistic stop - gap 100 m - precomputed run (not simulated in the browser)
+<small class="note"> Banner text is generated from the run's labels in <code>data/runs/&lt;id&gt;.json</code>.</small></div>
+<div class="ctl" role="group" aria-label="Run selection">
+<span>Scenario &#9662; (7)</span><span>Plant level &#9662; (2)</span><span>Gap &#9662; (100 / 15 m)</span>
+<span>[x] PID, gap only</span><span>[x] LQR + observer</span><span>[ ] PID, radar rate (reference)</span></div>
+<div class="box lane"><span class="tag">lane animation: leader + one follower lane per selected controller</span>
+<small>reads xA, xB, vA, vB, bumper_gap from <code>data/runs/&lt;id&gt;.json</code>; gap &lt; 2 m and collision flags shown as text + icon</small></div>
+<div class="ctl"><span>&#9654; Play / Pause</span><span>Speed 0.5x 1x 4x</span><div class="scrub" style="flex:1;min-width:200px">scrubber: time 0 - 70 s (arrow keys step 0.25 s)</div></div>
+<div class="grid cols-2">
+<div class="box chart"><span class="tag">e(t)</span>distance error [m]</div>
+<div class="box chart"><span class="tag">u(t)</span>command + limits</div>
+<div class="box chart"><span class="tag">speeds</span>leader and follower(s), top-speed line</div>
+<div class="box chart"><span class="tag">bumper gap</span>2 m line and 0 m line</div></div>
+<div class="box"><span class="tag">metrics table (also the accessible alternative to the charts)</span>
+<table><tr><th>metric</th><th>PID</th><th>LQR+obs</th></tr><tr><td>IAE, max |e|, peak |u|, min gap, collision ...</td><td>from matrix_summary</td><td>from matrix_summary</td></tr></table></div>
+<p class="note">All charts share one time cursor (scrubber, hover, keyboard). "Show data table" toggle under every chart.</p>
+</main><footer class="site"><div class="wrap">Simulation-only educational project; not ADAS software; no safety claims. Provenance: commit hash + config hashes read from <code>data/manifest.json</code>. Private sources are never published.</div></footer></body></html>

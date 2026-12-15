@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIREFRAME - Frequency</title><link rel="stylesheet" href="wf.css"></head><body>
+<header class="site"><div class="wrap"><strong>ACC Lab (wireframe)</strong>
+<nav aria-label="Main"><a href="home.html">Home</a><a href="lab.html">Lab</a><a href="frequency.html">Frequency</a><a href="replay.html">Replay &amp; errata</a><a href="robustness.html">Robustness</a><a href="lessons.html">Lessons</a><a href="method.html">Method</a></nav></div></header>
+<main class="wrap"><p class="note">WIREFRAME for review (P3a). Grey boxes show structure and the generated data each block reads. No real numbers appear here.</p>
+<h1>Frequency domain</h1>
+<div class="banner">LINEAR MODEL AT 20 m/s - correct feedback sign (the original scripts had the wrong sign: see errata E4/E5)</div>
+<div class="grid cols-2">
+<div class="box chart tall"><span class="tag">Gang of Four</span>|S| |T| |PS| |CS| vs frequency, 3 controllers<small>data/gof_frequency_response.csv: omega_rad_s, abs_S, abs_T, abs_PS, abs_CS</small></div>
+<div class="box chart tall"><span class="tag">Loop L Bode</span>magnitude and phase with crossover, margin markers<small>data/loop_frequency_response.csv (new export in P3b)</small></div>
+<div class="box chart tall"><span class="tag">pole map</span>closed-loop poles incl. the complex LQR pair<small>data/poles.json (new export)</small></div>
+<div class="box"><span class="tag">margins table</span><table><tr><th>controller</th><th>Ms</th><th>Mt</th><th>lower gain margin</th><th>phase margin</th><th>delay margin</th></tr><tr><td colspan="6">data/margins.json</td></tr></table></div></div>
+<div class="box"><span class="tag">callout</span>Conditionally stable: lower gain margin only, no upper limit in the linear model.</div>
+</main><footer class="site"><div class="wrap">Simulation-only educational project; not ADAS software; no safety claims. Provenance: commit hash + config hashes read from <code>data/manifest.json</code>. Private sources are never published.</div></footer></body></html>

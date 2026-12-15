@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIREFRAME - Robustness</title><link rel="stylesheet" href="wf.css"></head><body>
+<header class="site"><div class="wrap"><strong>ACC Lab (wireframe)</strong>
+<nav aria-label="Main"><a href="home.html">Home</a><a href="lab.html">Lab</a><a href="frequency.html">Frequency</a><a href="replay.html">Replay &amp; errata</a><a href="robustness.html">Robustness</a><a href="lessons.html">Lessons</a><a href="method.html">Method</a></nav></div></header>
+<main class="wrap"><p class="note">WIREFRAME for review (P3a). Grey boxes show structure and the generated data each block reads. No real numbers appear here.</p>
+<h1>Robustness</h1>
+<div class="banner">LEVEL 3 NONLINEAR - realistic profiles - sweep grids are assumed, not measured</div>
+<div class="ctl"><span>Scenario &#9662;</span><span>Gap &#9662;</span><span>Metric &#9662; (min bumper gap / max |e| / IAE)</span></div>
+<div class="grid cols-3">
+<div class="box chart"><span class="tag">mass</span></div><div class="box chart"><span class="tag">drag</span></div><div class="box chart"><span class="tag">gap noise</span></div>
+<div class="box chart"><span class="tag">loop delay (sensor or actuator)</span></div><div class="box chart"><span class="tag">braking authority</span>collision marks</div>
+<div class="box"><span class="tag">notes</span>delay equivalence, top-speed ceiling</div></div>
+<p class="note">Data: data/robustness_aggregate.csv (category, param, value, scenario, gap, controller, worst_min_bumper_gap_m, worst_max_abs_e_m, collisions, ...).</p>
+</main><footer class="site"><div class="wrap">Simulation-only educational project; not ADAS software; no safety claims. Provenance: commit hash + config hashes read from <code>data/manifest.json</code>. Private sources are never published.</div></footer></body></html>
