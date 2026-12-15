@@ -71,6 +71,7 @@ def main():
 
     fr, margins = ex.gang_of_four(ctx)
     write_csv(OUT / "gof_frequency_response.csv", fr)
+    (OUT / "top_speed.json").write_text(json.dumps(ex.top_speed_check(ctx, [r for r, _ in mat]), indent=2), encoding="utf8")
     (OUT / "margins.json").write_text(json.dumps(margins, indent=2), encoding="utf8")
 
     cfg_hash = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "configs").glob("*.yaml"))}

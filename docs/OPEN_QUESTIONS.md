@@ -12,7 +12,7 @@
 ## Still open
 | ID | Question | Currently |
 | --- | --- | --- |
-| Q2 | Which report version was submitted for grading? The reply contained the unfilled placeholder "<PDF or DOCX - fill in>" | `source: HW8 report p.n` still cites the Sep 2025 PDF |
-| Q5a | Realistic profile timings are not in the answer: start of acceleration t = 5 s, start of braking t = 45 s (30 s cruise at 30 m/s), horizon 70 s, "rolling" braking back to 20 m/s | assumed, flagged `QUESTION: confirm` in `scenarios.yaml` |
+| Q2 | Which report version was submitted for grading? Asked twice; both replies contained an unfilled placeholder ("<PDF or DOCX - fill in>", "<PDF of Sep 2025 / DOCX of Feb 2026: fill in>") | `source: HW8 report p.n` still cites the Sep 2025 PDF |
+| Q5a | Timings t_start 5 s, t_brake 45 s, horizon 70 s CONFIRMED by Masoud (P2 review). Still unconfirmed: "rolling" brakes back to 20 m/s | `scenarios.yaml` `rolling_floor` |
 | Q7 | Radar noise level and the delay values are not known; the robustness sweeps use labelled grids (`configs/study.yaml`, source `assumed`) | grids: noise 0.05-0.5 m, delays 0.1-0.4 s, mass 0.8-1.5, Cd 0.5-2.0, brake gain 0.35-0.7 |
 | Q8 | The PID source limit was +-1.2; the matched study uses [-1.2, 1.0] for both controllers (the Q2 limit). Acceptable? | applied |

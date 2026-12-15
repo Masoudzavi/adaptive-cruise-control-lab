@@ -220,3 +220,21 @@ def gang_of_four(ctx: Context):
                          "peak_abs_CS": float(np.max(np.abs(resp["CS"]))), "peak_abs_PS": float(np.max(np.abs(resp["PS"]))),
                          "crossover_w_gc_rad_s": mm["w_gc"]}
     return rows, margins
+
+
+def top_speed_check(ctx: Context, matrix_rows: list[dict]) -> dict:
+    """Derived top speed of the nonlinear plant at full throttle and how the source-style profiles exceed it."""
+    veh = ctx.veh
+    v_top = veh.top_speed(1.0)
+    profiles = {}
+    for r in matrix_rows:
+        if r["plant"] == "nonlinear" and r["gap"] == "gap100" and r["controller"] == "lqr_obs":
+            profiles[r["scenario"]] = {"leader_max_speed_mps": r["leader_max_speed_mps"],
+                                       "follower_max_speed_mps": r["follower_max_speed_mps"],
+                                       "max_abs_e_m": r["max_abs_e_m"],
+                                       "leader_exceeds_top_speed": r["leader_max_speed_mps"] > v_top}
+    return {"gear_ratio_alpha": veh.alpha, "throttle_total": 1.0, "top_speed_mps": v_top,
+            "net_force_at_40_mps_N": veh.force(40.0, 1.0), "net_force_at_42_mps_N": veh.force(42.0, 1.0),
+            "engine_speed_at_top_rad_s": veh.alpha * v_top, "engine_map_peak_rad_s": veh.omega_m,
+            "note": "2nd gear only (no shifting); torque curve extrapolated far beyond omega_m; speed limit is the force balance, not a gearbox model",
+            "profiles": profiles}

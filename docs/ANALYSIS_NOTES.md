@@ -32,3 +32,18 @@ With the PID, `E(s) = d / chi(s)` where `chi` is the closed-loop cubic, so `e(t)
 Laplace transform of `1/chi`. For `v_A = 30 m/s`: `d = 0.227087 m/s^2`, peak `e = 0.0896832 m` at `t = 2.974 s`.
 The simulator gives 0.089743 m at dt = 0.01 s (relative error 6.7e-4, halving with dt, first order). The reduced
 (source) model gives exactly 0, which is why the source scenarios could not show this effect.
+
+## Delay notes (P2)
+Sensor delay and actuator delay give bit-identical trajectories in the P2 studies because the observer inside the
+controller is fed the **commanded** input: a causal, time-invariant controller that starts at rest commutes with a
+pure delay, so only the total loop delay matters. An observer fed the **applied** (delayed) input
+(`simulate(..., observer_input="applied")`) does not have this property and the two delays then differ; a test pins
+both facts. With gap noise the equivalence is also not exact (noise is drawn per step).
+
+## Top speed of the nonlinear plant (P3 prerequisite)
+At full throttle (u_total = 1) in 2nd gear the net force is +229.8 N at 40 m/s and -503.7 N at 42 m/s; the force
+balance gives a top speed of 40.64 m/s (`VehicleParams.top_speed`). The torque curve is extrapolated (engine speed
+alpha v = 1016 rad/s against the map peak at 420 rad/s) and there is no gear shifting: a property of the recovered
+model. The source-style profiles (leader 32.7-101.75 m/s) exceed it, so the nonlinear follower saturates at 40.64 m/s
+and falls 1.5-2.5 km behind (max |e| 1475-2501 m, `results/top_speed.json`), whereas the unbounded linear plant
+tracks them. The realistic profiles (leader at most 30 m/s) stay below it.

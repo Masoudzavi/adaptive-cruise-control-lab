@@ -72,3 +72,12 @@ class VehicleParams:
         X = (-2 * self.alpha**2 / self.omega_m * u_ref * self.Tm * self.beta * (self.alpha / self.omega_m * v - 1)
              - self.rho * self.Cd * self.A_fr * v)
         return Linearisation(u_ref=float(u_ref), F_L=float(-X), G_L=float(Y))
+
+    def top_speed(self, u_total: float = 1.0, v_max: float = 200.0) -> float:
+        """Speed where the net force vanishes at constant command u_total (full throttle by default), in the
+        selected gear (no shifting in the model). Beyond the engine map: the torque curve is extrapolated."""
+        from scipy.optimize import brentq
+        f = lambda v: self.force(v, u_total)  # noqa: E731
+        if f(self.v_lin) <= 0:
+            raise ValueError("no acceleration capability at the linearisation speed")
+        return float(brentq(f, self.v_lin, v_max))

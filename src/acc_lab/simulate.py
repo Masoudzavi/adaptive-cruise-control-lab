@@ -10,7 +10,9 @@ Plant models
   "nonlinear"    v_B' = F(v_B, u_ref + u)/m, no reverse, brake force brake_gain*u_total, collision geometry
 
 Sensor/actuator imperfections (robustness studies): gap noise (Gaussian, seeded), gap-measurement delay,
-actuator delay. The observer inside a controller is fed the commanded (undelayed) input.
+actuator delay. By default the observer inside a controller is fed the commanded (undelayed) input; with
+observer_input="applied" it is fed the input that actually reached the plant (delayed). Only the commanded
+variant makes sensor delay and actuator delay coincide (see docs/ANALYSIS_NOTES.md).
 """
 from __future__ import annotations
 
@@ -73,7 +75,7 @@ class SimResult:
 
 def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_end: float | None = None,
              sensor_sigma: float = 0.0, seed: int = 0, sensor_delay: float = 0.0,
-             actuator_delay: float = 0.0) -> SimResult:
+             actuator_delay: float = 0.0, observer_input: str = "commanded") -> SimResult:
     if scn.vA0 < 0:
         raise ValueError("negative initial leader speed")
     T = scn.T_end if T_end is None else T_end
@@ -86,6 +88,9 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
     cols = {k: np.zeros(n + 1) for k in names}
     e_hist, ed_hist, u_cmd = [0.0], [0.0], []
     collision_time, close_time = None, None
+    u_prev_applied = 0.0
+    if observer_input not in ("commanded", "applied"):
+        raise ValueError(observer_input)
     L = plant.vehicle_length
 
     def log(k, t, u):
@@ -103,8 +108,11 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
         e_true, ed_true = xA - gap - xB, vA - vB
         e_meas = e_hist[max(0, len(e_hist) - 1 - ds)] + (sensor_sigma * rng.normal() if sensor_sigma else 0.0)
         ed_meas = ed_hist[max(0, len(ed_hist) - 1 - ds)]
+        if observer_input == "applied" and k > 0:
+            controller.u = u_prev_applied          # the observer will integrate the input the plant actually received
         u_cmd.append(controller.update(dt, e_meas, ed_meas))
         u = u_cmd[k - da] if k - da >= 0 else 0.0
+        u_prev_applied = u
         a = scn.accel(t, vA)
         vA0_ = vA
         v_lo = scn.v_min if scn.v_min is not None else (0.0 if scn.clamp_leader_speed else None)

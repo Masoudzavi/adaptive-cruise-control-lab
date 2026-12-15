@@ -205,3 +205,57 @@ def test_only_total_loop_delay_matters_for_a_time_invariant_controller_at_rest(c
     none, s, a, split = run(), run(sensor_delay=0.4), run(actuator_delay=0.4), run(sensor_delay=0.1, actuator_delay=0.3)
     assert np.array_equal(s, a) and np.array_equal(s, split)
     assert np.max(np.abs(s - none)) > 0.1            # the delay really changes the response
+
+
+# ---------------------------------------------------------------- top speed of the nonlinear plant
+def test_top_speed_of_the_nonlinear_plant_in_second_gear(ctx):
+    veh = ctx.veh
+    assert veh.force(40.0, 1.0) == pytest.approx(229.8, abs=0.5)      # still accelerating at 40 m/s
+    assert veh.force(42.0, 1.0) == pytest.approx(-503.7, abs=0.5)     # decelerating at 42 m/s
+    v_top = veh.top_speed(1.0)
+    assert v_top == pytest.approx(40.64, abs=0.01)
+    assert veh.force(v_top, 1.0) == pytest.approx(0.0, abs=1e-6)
+    assert veh.alpha == 25.0                                         # 2nd gear: no shifting in the model
+    assert veh.alpha * v_top > 2 * veh.omega_m                       # far beyond the engine map: extrapolated
+
+
+def test_source_style_profiles_exceed_the_top_speed_and_the_follower_falls_behind(ctx):
+    v_top = ctx.veh.top_speed(1.0)
+    for name in ("src_rolling", "q2_rolling"):
+        scn, _ = ex.matrix_scenarios(ctx)[name]
+        out = {}
+        for kind in ("nonlinear", "linear_full"):
+            r = simulate(ex.make_plant(kind, ctx), ex.make_controller("lqr_obs", ctx), scn, 100.0, 0.01)
+            out[kind] = (r.vA.max(), r.vB.max(), np.max(np.abs(r.e)))
+        assert out["nonlinear"][0] > v_top
+        assert out["nonlinear"][1] == pytest.approx(v_top, abs=0.05)       # follower saturates at the force balance
+        assert out["nonlinear"][2] > 1000.0                                 # over a kilometre behind
+        assert out["linear_full"][1] > v_top + 10                           # negative case: the linear plant has no ceiling
+        assert out["linear_full"][2] < 10.0
+
+
+def test_realistic_profiles_stay_below_the_top_speed(ctx):
+    v_top = ctx.veh.top_speed(1.0)
+    for name in ("realistic_rolling", "realistic_stop", "src_standard"):
+        scn, _ = ex.matrix_scenarios(ctx)[name]
+        r = simulate(ex.make_plant("nonlinear", ctx), ex.make_controller("lqr_obs", ctx), scn, 100.0, 0.01)
+        assert r.vA.max() < v_top and r.vB.max() < v_top, name
+
+
+# ---------------------------------------------------------------- observer input and delay equivalence
+def test_sensor_and_actuator_delay_differ_when_the_observer_is_fed_the_applied_input(ctx):
+    scn, _ = ex.matrix_scenarios(ctx)["realistic_stop"]
+
+    def run(obs_in, **kw):
+        r = simulate(ex.make_plant("nonlinear", ctx), ex.make_controller("lqr_obs", ctx), scn, 100.0, 0.01, T_end=40,
+                     observer_input=obs_in, **kw)
+        return r.e
+    # commanded input (default): the two delays coincide exactly (previous test)
+    assert np.array_equal(run("commanded", sensor_delay=0.4), run("commanded", actuator_delay=0.4))
+    # applied (delayed) input: the observer then models the real plant input, the equivalence breaks
+    s, a = run("applied", sensor_delay=0.4), run("applied", actuator_delay=0.4)
+    assert np.max(np.abs(s - a)) > 0.05
+    # without any delay both observer variants are identical (applied == commanded)
+    assert np.array_equal(run("applied"), run("commanded"))
+    with pytest.raises(ValueError):
+        run("bogus")

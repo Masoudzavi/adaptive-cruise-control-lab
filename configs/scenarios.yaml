@@ -66,9 +66,9 @@ realistic:   # Q5, all numbers assumed (Masoud, P2 brief); timings t_start/t_bra
   v_cruise:  {value: 30.0, unit: m/s,   source: "assumed (Masoud, P2 brief Q5)"}
   a_up:      {value: 1.0,  unit: "m/s^2", source: "assumed (Masoud, P2 brief Q5)"}
   a_brake:   {value: -3.0, unit: "m/s^2", source: "assumed (Masoud, P2 brief Q5)"}
-  t_start:   {value: 5.0,  unit: s, source: "assumed (assistant choice, same start as the source scripts); QUESTION: confirm"}
-  t_brake:   {value: 45.0, unit: s, source: "assumed (assistant choice: 30 s cruise at 30 m/s); QUESTION: confirm"}
-  horizon:   {value: 70.0, unit: s, source: "assumed (assistant choice); QUESTION: confirm"}
+  t_start:   {value: 5.0,  unit: s, source: "assumed (confirmed by Masoud, P2 review)"}
+  t_brake:   {value: 45.0, unit: s, source: "assumed (confirmed by Masoud, P2 review: 30 s cruise at 30 m/s)"}
+  horizon:   {value: 70.0, unit: s, source: "assumed (confirmed by Masoud, P2 review)"}
   rolling_floor: {value: 20.0, unit: m/s, source: "assumed (assistant choice: brake back to the initial speed); QUESTION: confirm"}
 
 # Still unknown
