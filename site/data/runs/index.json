@@ -1,0 +1,287 @@
+{
+ "dt_out_s": 0.2,
+ "vehicle_length_m": 4.5,
+ "min_gap_m": 2.0,
+ "u_limits": [
+  -1.2,
+  1.0
+ ],
+ "top_speed_mps": 40.644,
+ "plants": {
+  "linear_full": "Level 2: corrected linear model (valid near 20 m/s only)",
+  "nonlinear": "Level 3: nonlinear extension"
+ },
+ "controllers": {
+  "pid_obs": "PID (gap only, observer rate)",
+  "lqr_obs": "LQR + observer (gap only)",
+  "pid_radar": "PID (radar rate, reference only)"
+ },
+ "scenarios": {
+  "src_standard": "source-style, intended profile (leader peak 32.7 m/s)",
+  "src_rolling": "source-style PID rolling (leader peak 81.75 m/s, unrealistic)",
+  "src_stop": "source-style PID stop (leader peak 81.75 m/s, unrealistic)",
+  "q2_rolling": "source-style Q2 rolling (leader peak 101.75 m/s, unrealistic)",
+  "q2_stop": "source-style Q2 stop (leader peak 81.75 m/s, unrealistic)",
+  "realistic_rolling": "realistic: 20->30 m/s, brake -3 m/s^2 to 20 m/s (assumed)",
+  "realistic_stop": "realistic: 20->30 m/s, brake -3 m/s^2 to rest (assumed)"
+ },
+ "gaps": {
+  "gap100": 100.0,
+  "gap15": 15.0
+ },
+ "runs": [
+  {
+   "id": "linear_full__src_standard__gap100",
+   "plant": "linear_full",
+   "scenario": "src_standard",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 37.0
+  },
+  {
+   "id": "linear_full__src_standard__gap15",
+   "plant": "linear_full",
+   "scenario": "src_standard",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 37.0
+  },
+  {
+   "id": "linear_full__src_rolling__gap100",
+   "plant": "linear_full",
+   "scenario": "src_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__src_rolling__gap15",
+   "plant": "linear_full",
+   "scenario": "src_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__src_stop__gap100",
+   "plant": "linear_full",
+   "scenario": "src_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__src_stop__gap15",
+   "plant": "linear_full",
+   "scenario": "src_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__q2_rolling__gap100",
+   "plant": "linear_full",
+   "scenario": "q2_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__q2_rolling__gap15",
+   "plant": "linear_full",
+   "scenario": "q2_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__q2_stop__gap100",
+   "plant": "linear_full",
+   "scenario": "q2_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__q2_stop__gap15",
+   "plant": "linear_full",
+   "scenario": "q2_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "linear_full__realistic_rolling__gap100",
+   "plant": "linear_full",
+   "scenario": "realistic_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "linear_full__realistic_rolling__gap15",
+   "plant": "linear_full",
+   "scenario": "realistic_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "linear_full__realistic_stop__gap100",
+   "plant": "linear_full",
+   "scenario": "realistic_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "linear_full__realistic_stop__gap15",
+   "plant": "linear_full",
+   "scenario": "realistic_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "nonlinear__src_standard__gap100",
+   "plant": "nonlinear",
+   "scenario": "src_standard",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 37.0
+  },
+  {
+   "id": "nonlinear__src_standard__gap15",
+   "plant": "nonlinear",
+   "scenario": "src_standard",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 37.0
+  },
+  {
+   "id": "nonlinear__src_rolling__gap100",
+   "plant": "nonlinear",
+   "scenario": "src_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__src_rolling__gap15",
+   "plant": "nonlinear",
+   "scenario": "src_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__src_stop__gap100",
+   "plant": "nonlinear",
+   "scenario": "src_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__src_stop__gap15",
+   "plant": "nonlinear",
+   "scenario": "src_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__q2_rolling__gap100",
+   "plant": "nonlinear",
+   "scenario": "q2_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__q2_rolling__gap15",
+   "plant": "nonlinear",
+   "scenario": "q2_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__q2_stop__gap100",
+   "plant": "nonlinear",
+   "scenario": "q2_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__q2_stop__gap15",
+   "plant": "nonlinear",
+   "scenario": "q2_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": true,
+   "t_end": 100.0
+  },
+  {
+   "id": "nonlinear__realistic_rolling__gap100",
+   "plant": "nonlinear",
+   "scenario": "realistic_rolling",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "nonlinear__realistic_rolling__gap15",
+   "plant": "nonlinear",
+   "scenario": "realistic_rolling",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "nonlinear__realistic_stop__gap100",
+   "plant": "nonlinear",
+   "scenario": "realistic_stop",
+   "gap": "gap100",
+   "gap_m": 100.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  },
+  {
+   "id": "nonlinear__realistic_stop__gap15",
+   "plant": "nonlinear",
+   "scenario": "realistic_stop",
+   "gap": "gap15",
+   "gap_m": 15.0,
+   "unrealistic": false,
+   "t_end": 70.0
+  }
+ ],
+ "geometry": "xB = follower front bumper, xA = leader front bumper, bumper gap = xA - vehicle_length - xB"
+}
