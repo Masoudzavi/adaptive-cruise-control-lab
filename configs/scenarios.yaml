@@ -53,9 +53,24 @@ q2_unused:
 pid_plot_only:
   visDelta: {value: 80.0, unit: m, source: "HW8 MATLAB CMS HW8.mlx:25", note: "plotting offset"}
 
-# Not in any source -> null; needed for later phases
-collision_geometry:
-  vehicle_length: {value: null, unit: m, source: null, note: "needed for collision detection in the nonlinear extension. Open question Q4."}
-  standstill_gap_min: {value: null, unit: m, source: null, note: "Open question Q4."}
+# Corrected-study decisions (Masoud, P2 brief, answers to Q1, Q3-Q5)
+corrected_study:
+  gap_headline: {value: 100.0, unit: m, source: "HW8 report p.3", note: "headline desired gap (Q1)"}
+  gap_second:   {value: 15.0,  unit: m, source: "HW8 MATLAB CMS HW8.mlx:24", note: "second case: the PID script value (Q1)"}
+  gap_unused:   {value: 180.0, unit: m, source: "HW8 MATLAB CMS HW8 Q2.mlx:10", note: "Delta: documented as unused, never simulated (Q1)"}
+  vehicle_length: {value: 4.5, unit: m, source: "assumed (Masoud, P2 brief Q4)", note: "collision: bumper gap = x_A - x_B - vehicle_length <= 0"}
+  standstill_gap_min: {value: 2.0, unit: m, source: "assumed (Masoud, P2 brief Q4)", note: "separate flag: bumper gap < 2 m (not a collision)"}
+
+realistic:   # Q5, all numbers assumed (Masoud, P2 brief); timings t_start/t_brake are assumptions of the assistant
+  v0:        {value: 20.0, unit: m/s,   source: "assumed (Masoud, P2 brief Q5)"}
+  v_cruise:  {value: 30.0, unit: m/s,   source: "assumed (Masoud, P2 brief Q5)"}
+  a_up:      {value: 1.0,  unit: "m/s^2", source: "assumed (Masoud, P2 brief Q5)"}
+  a_brake:   {value: -3.0, unit: "m/s^2", source: "assumed (Masoud, P2 brief Q5)"}
+  t_start:   {value: 5.0,  unit: s, source: "assumed (assistant choice, same start as the source scripts); QUESTION: confirm"}
+  t_brake:   {value: 45.0, unit: s, source: "assumed (assistant choice: 30 s cruise at 30 m/s); QUESTION: confirm"}
+  horizon:   {value: 70.0, unit: s, source: "assumed (assistant choice); QUESTION: confirm"}
+  rolling_floor: {value: 20.0, unit: m/s, source: "assumed (assistant choice: brake back to the initial speed); QUESTION: confirm"}
+
+# Still unknown
 sensor_noise:
-  gap_sigma: {value: null, unit: m, source: null, note: "needed for the robustness study; to be chosen and labelled 'assumed' in P2, not now."}
+  gap_sigma: {value: null, unit: m, source: null, note: "true radar noise unknown; robustness uses a labelled sweep grid (configs/study.yaml), not a measurement"}

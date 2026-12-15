@@ -53,15 +53,15 @@ class VehicleParams:
         return (self.m * self.g * self.Cr * np.sign(v) + 0.5 * self.rho * self.Cd * self.A_fr * v * abs(v)
                 + self.m * self.g * np.sin(self.theta0))
 
-    def force(self, v: float, u_total: float, brake_force_max: float | None = None) -> float:
-        """Net longitudinal force. u_total >= 0 is throttle in [0, 1]; u_total < 0 is brake and needs
-        brake_force_max (force at u_total = -1), which is unknown (open question Q3)."""
+    def force(self, v: float, u_total: float, brake_gain: float | None = None) -> float:
+        """Net longitudinal force. u_total >= 0 is throttle in [0, 1]; u_total < 0 is brake with force
+        brake_gain * u_total (N per unit command; default G_L, see configs/vehicle.yaml actuator block)."""
         if u_total >= 0:
             drive = min(u_total, 1.0) * self.engine_gain(v)
         else:
-            if brake_force_max is None:
-                raise ValueError("brake_force_max is unknown (open question Q3); pass it explicitly")
-            drive = u_total * brake_force_max
+            if brake_gain is None:
+                raise ValueError("brake_gain not given (default is G_L, configs/vehicle.yaml actuator block)")
+            drive = u_total * brake_gain
         return drive - self.resistance(v)
 
     def linearise(self, v: float | None = None) -> Linearisation:

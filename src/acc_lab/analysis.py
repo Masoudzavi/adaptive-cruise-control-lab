@@ -72,3 +72,21 @@ def q2_loop_as_coded(design: LQRDesign, F_L: float, G_L: float, m: float, obs_po
     Pss = ct.ss(A, B, np.array([[1.0, 0, 0]]), [[0.0]])
     Css = lqr_observer_controller(design, F_L, G_L, m, obs_poles)
     return ct.series(Pss, Css)
+
+
+def pid_observer_controller(g: PIDGains, F_L: float, G_L: float, m: float, obs_poles) -> ct.StateSpace:
+    """Matched-sensor PID: u = kP e + kD e_dot_hat + kI eta, e_dot_hat from the shared 2-state observer (input e)."""
+    Ao, Bo, Co = plant_matrices(F_L, G_L, m)
+    L = observer_gain(Ao, Co, obs_poles)
+    E2 = np.array([[0.0, 1.0]])
+    Ahat = Ao - L @ Co + Bo * g.kD @ E2
+    Ac = np.block([[Ahat, Bo * g.kI], [np.zeros((1, 2)), np.zeros((1, 1))]])
+    Bc = np.vstack([L + Bo * g.kP, [[1.0]]])
+    Cc = np.hstack([g.kD * E2, [[g.kI]]])
+    return ct.ss(Ac, Bc, Cc, [[g.kP]])
+
+
+def delay_margin(L) -> float:
+    """Smallest pure delay (s) that destabilises the loop, at the first gain crossover: PM/w_gc. NaN if none."""
+    gm, pm, wpc, wgc = ct.margin(L)
+    return float(np.deg2rad(pm) / wgc) if np.isfinite(wgc) and wgc > 0 else float("nan")

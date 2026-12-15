@@ -23,7 +23,7 @@ def test_value_with_null_source_is_rejected():
 def test_unknown_parameter_cannot_be_used():
     cfg = load_config("scenarios.yaml")
     with pytest.raises(ConfigError, match="unknown"):
-        require(cfg["collision_geometry"]["vehicle_length"], "vehicle_length")
+        require(cfg["sensor_noise"]["gap_sigma"], "gap_sigma")
 
 
 def test_private_sources_never_referenced():

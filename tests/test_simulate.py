@@ -101,7 +101,7 @@ def test_anti_windup_bounds_the_integrator(veh, lin, gains):
 
 
 def test_follower_never_reverses_in_the_nonlinear_model(veh, lin, gains):
-    r = simulate(Plant("nonlinear", veh, lin, brake_force_max=6000.0), _pid(gains), S.pid_stop(), GAP, 0.01)
+    r = simulate(Plant("nonlinear", veh, lin, brake_gain=6000.0), _pid(gains), S.pid_stop(), GAP, 0.01)
     assert r.vB.min() >= 0.0 and np.all(np.diff(r.xB) >= -1e-12)
 
 
@@ -117,14 +117,14 @@ def _braking_leader():
 
 def test_collision_is_detected_when_braking_is_insufficient(veh, lin, gains):
     # test fixtures (assumed, not config values): vehicle length 4.5 m, brake force 500 N at u=-1
-    p = Plant("nonlinear", veh, lin, brake_force_max=500.0, vehicle_length=4.5)
+    p = Plant("nonlinear", veh, lin, brake_gain=500.0, vehicle_length=4.5)
     r = simulate(p, _pid(gains), _braking_leader(), GAP, 0.01)
     assert r.collision_time is not None and 1.0 < r.collision_time < 10.0
     assert r.xA[-1] - r.xB[-1] - 4.5 <= 0.0
 
 
 def test_no_collision_with_sufficient_braking(veh, lin, gains):
-    p = Plant("nonlinear", veh, lin, brake_force_max=20000.0, vehicle_length=4.5)
+    p = Plant("nonlinear", veh, lin, brake_gain=20000.0, vehicle_length=4.5)
     r = simulate(p, _pid(gains), _braking_leader(), GAP, 0.01)
     assert r.collision_time is None
     assert np.min(r.xA - r.xB - 4.5) > 5.0
@@ -137,14 +137,14 @@ def test_lqr_observer_controller_runs_in_the_same_engine(veh, lin, lqr_q2):
 
 
 def test_brake_force_must_be_given_for_braking(veh, lin, gains):
-    with pytest.raises(ValueError, match="Q3"):
+    with pytest.raises(ValueError, match="brake_gain"):
         simulate(Plant("nonlinear", veh, lin), _pid(gains), _braking_leader(), GAP, 0.01)
 
 
 def test_nonlinear_plant_cannot_reverse_even_if_the_flag_is_off(veh, lin, gains):
     # The follower must really come to rest here (otherwise the test proves nothing). Found while testing: the force
     # model's standstill branch alone leaves a -0.02 m/s dip inside one step, so the clamp is unconditional.
-    p = Plant("nonlinear", veh, lin, brake_force_max=20000.0, enforce_no_reverse=False)
+    p = Plant("nonlinear", veh, lin, brake_gain=20000.0, enforce_no_reverse=False)
     r = simulate(p, _pid(gains), _braking_leader(), GAP, 0.01)
     assert r.vB[-1] == 0.0 and r.vA[-1] == 0.0
     assert r.vB.min() >= 0.0

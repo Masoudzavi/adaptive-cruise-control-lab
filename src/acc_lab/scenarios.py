@@ -19,6 +19,8 @@ class Scenario:
     clamp_leader_speed: bool  # Q2 script clamps v_A >= 0; the PID script does not
     gap: float | None         # desired spacing L [m] used by the source script; None = not defined (Q2 scripts, open question Q1)
     description: str = ""
+    v_min: float | None = None  # leader speed floor/ceiling enforced exactly inside a step (None: 0 if clamped)
+    v_max: float | None = None
 
 
 def _cfg(cfg):
@@ -98,3 +100,26 @@ def q2_stop(cfg=None, g=None, T_end=100.0) -> Scenario:
     g = g or _g()
     a = _three_phase(require(s["t_a"]), require(s["t_b"]), require(s["t_c"]), g / 3, -g / 2, 0.0)
     return Scenario("q2_stop", a, require(s["vA0"]), T_end, True, None, "Q2 scenario 2, brake to rest")
+
+
+def realistic(kind: str, cfg=None) -> Scenario:
+    """Realistic-speed case (Q5, assumed): leader 20 -> 30 m/s at +1 m/s^2, cruise, then brake at -3 m/s^2
+    either back to 20 m/s ('rolling') or to rest ('stop'). Timing is time-based so the leader is exact."""
+    c = _cfg(cfg)["realistic"]
+    v0, vc, a_up, a_br = (require(c[k]) for k in ("v0", "v_cruise", "a_up", "a_brake"))
+    t0, tb, T = require(c["t_start"]), require(c["t_brake"]), require(c["horizon"])
+    floor = require(c["rolling_floor"]) if kind == "rolling" else 0.0
+    if not (t0 + (vc - v0) / a_up <= tb):
+        raise ValueError("cruise phase has negative length")
+
+    def accel(t, vA):   # speed bounds (v_max / v_min) end the ramps exactly, even between grid points
+        return (a_up if t0 <= t < tb else 0.0) + (a_br if t >= tb else 0.0)
+    return Scenario(f"realistic_{kind}", accel, v0, T, True, None,
+                    f"leader {v0:g}->{vc:g} m/s at {a_up:+g}, brake {a_br:g} m/s^2 to {floor:g} m/s (assumed)",
+                    v_min=floor, v_max=vc)
+
+
+def with_clamp(s: Scenario) -> Scenario:
+    """Corrected study: the leader never reverses (ERRATA E1/E7)."""
+    from dataclasses import replace
+    return replace(s, clamp_leader_speed=True)

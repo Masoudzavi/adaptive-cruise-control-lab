@@ -1,0 +1,222 @@
+"""P2 experiments: matched scenario matrix, Gang of Four with margins, robustness studies.
+
+Matched = same plant, sensors (gap only), initial state, limits, leader profile, solver and step for every
+controller. Every setting comes from configs/*.yaml (study.yaml holds the labelled assumptions).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+import numpy as np
+
+from . import analysis as an
+from . import scenarios as S
+from .config import load_config, require
+from .controllers import (LQRObserverController, PIDController, lqr_design_from_config, pid_gains_from_config)
+from .metrics import iae, time_at_saturation
+from .observer import Observer
+from .simulate import Plant, SimResult, simulate
+from .vehicle import VehicleParams
+
+CONTROLLERS = ("pid_obs", "lqr_obs", "pid_radar")
+MATCHED = ("pid_obs", "lqr_obs")   # robustness studies use the two matched controllers (gap-only sensing)
+
+
+@dataclass
+class Context:
+    veh: VehicleParams
+    lin: object
+    gains: object
+    design: object
+    study: dict
+    scn_cfg: dict
+    veh_cfg: dict
+
+    @classmethod
+    def load(cls) -> "Context":
+        veh_cfg = load_config("vehicle.yaml")
+        veh = VehicleParams.from_config(veh_cfg)
+        lin = veh.linearise()
+        return cls(veh, lin, pid_gains_from_config(lin, veh.m),
+                   lqr_design_from_config(lin.F_L, lin.G_L, veh.m), load_config("study.yaml"),
+                   load_config("scenarios.yaml"), veh_cfg)
+
+    # -- study settings
+    def m(self, key):
+        return require(self.study["matched"][key], key)
+
+    def rb(self, key):
+        return require(self.study["robustness"][key], key)
+
+    @property
+    def u_lim(self):
+        return tuple(self.m("u_limits"))
+
+    @property
+    def obs_poles(self):
+        return self.m("observer_poles")
+
+    @property
+    def vehicle_length(self):
+        return require(self.scn_cfg["corrected_study"]["vehicle_length"], "vehicle_length")
+
+    @property
+    def min_gap(self):
+        return require(self.scn_cfg["corrected_study"]["standstill_gap_min"], "standstill_gap_min")
+
+    @property
+    def gaps(self):
+        c = self.scn_cfg["corrected_study"]
+        return {"gap100": require(c["gap_headline"]), "gap15": require(c["gap_second"])}
+
+    @property
+    def brake_gain_default(self):
+        return require(self.veh_cfg["parameters"].get("brake_gain_default") or self.veh_cfg["actuator"]["brake_gain_default"])
+
+
+def make_controller(name: str, ctx: Context):
+    lo, hi = ctx.u_lim
+    obs = lambda: Observer(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.obs_poles)  # noqa: E731
+    if name == "pid_obs":
+        return PIDController(ctx.gains, lo, hi, ctx.m("pid_Tt"), rate_source="observer", observer=obs())
+    if name == "pid_radar":
+        return PIDController(ctx.gains, lo, hi, ctx.m("pid_Tt"), rate_source="measured")
+    if name == "lqr_obs":
+        return LQRObserverController(ctx.design, obs(), lo, hi, ctx.m("lqr_k_aw"))
+    raise ValueError(name)
+
+
+def make_plant(kind: str, ctx: Context, mass_scale=1.0, drag_scale=1.0, brake_gain=None) -> Plant:
+    veh = replace(ctx.veh, m=ctx.veh.m * mass_scale, Cd=ctx.veh.Cd * drag_scale)
+    bg = ctx.brake_gain_default if brake_gain is None else brake_gain
+    return Plant(kind, veh, ctx.lin, brake_gain=bg, vehicle_length=ctx.vehicle_length, min_gap=ctx.min_gap)
+
+
+def matrix_scenarios(ctx: Context) -> dict:
+    """name -> (scenario, label). Source-style profiles keep their original (unrealistic) speeds, labelled so."""
+    sc = {
+        "src_standard": (S.with_clamp(S.pid_standard(as_written=False)), "source-style, intended profile (leader peak 32.7 m/s)"),
+        "src_rolling": (S.with_clamp(S.pid_rolling()), "source-style PID rolling (leader peak 81.75 m/s, unrealistic)"),
+        "src_stop": (S.with_clamp(S.pid_stop()), "source-style PID stop (leader peak 81.75 m/s, unrealistic)"),
+        "q2_rolling": (S.q2_rolling(), "source-style Q2 rolling (leader peak 101.75 m/s, unrealistic)"),
+        "q2_stop": (S.q2_stop(), "source-style Q2 stop (leader peak 81.75 m/s, unrealistic)"),
+        "realistic_rolling": (S.realistic("rolling"), "realistic: 20->30 m/s, brake -3 m/s^2 to 20 m/s (assumed)"),
+        "realistic_stop": (S.realistic("stop"), "realistic: 20->30 m/s, brake -3 m/s^2 to rest (assumed)"),
+    }
+    return sc
+
+
+def metrics(res: SimResult, scn) -> dict:
+    gap = res.bumper_gap
+    tail = res.t >= res.t[-1] - 5.0
+    return {
+        "iae_m_s": iae(res.t, res.e),
+        "max_abs_e_m": float(np.max(np.abs(res.e))),
+        "final_abs_e_m": float(np.mean(np.abs(res.e[tail]))),
+        "peak_abs_u": float(np.max(np.abs(res.u))),
+        "time_at_saturation_s": time_at_saturation(res.t, res.saturated),
+        "follower_min_speed_mps": float(res.vB.min()),
+        "follower_max_speed_mps": float(res.vB.max()),
+        "leader_max_speed_mps": float(res.vA.max()),
+        "peak_decel_mps2": float(-res.extras["aB"].min()),
+        "peak_accel_mps2": float(res.extras["aB"].max()),
+        "min_bumper_gap_m": float(gap.min()) if gap is not None else float("nan"),
+        "collision": res.collision_time is not None,
+        "collision_time_s": res.collision_time if res.collision_time is not None else float("nan"),
+        "close_gap_flag": res.close_time is not None,
+        "close_gap_time_s": res.close_time if res.close_time is not None else float("nan"),
+        "sim_end_s": float(res.t[-1]),
+    }
+
+
+def run_matrix_case(job: dict):
+    ctx = Context.load()
+    scn, _ = matrix_scenarios(ctx)[job["scenario"]]
+    plant = make_plant(job["plant"], ctx)
+    res = simulate(plant, make_controller(job["controller"], ctx), scn, ctx.gaps[job["gap"]], ctx.m("dt"))
+    row = {**{k: job[k] for k in ("plant", "scenario", "gap", "controller")}, "gap_m": ctx.gaps[job["gap"]], **metrics(res, scn)}
+    step = int(round(ctx.m("timeseries_decimation") / res.dt))
+    ts = {k: getattr(res, k)[::step] for k in ("t", "e", "edot", "u", "vA", "vB")}
+    ts["bumper_gap"] = res.bumper_gap[::step]
+    ts["run_id"] = "|".join(job[k] for k in ("plant", "scenario", "gap", "controller"))
+    return row, ts
+
+
+def matrix_jobs(ctx: Context):
+    return [{"plant": p, "scenario": s, "gap": g, "controller": c}
+            for p in ("linear_full", "nonlinear") for s in matrix_scenarios(ctx)
+            for g in ctx.gaps for c in CONTROLLERS]
+
+
+def robustness_cases(ctx: Context) -> list[dict]:
+    """Each case: category, parameter name, value, and the keyword overrides (plant/sim)."""
+    cases = [{"category": "nominal", "param": "-", "value": 0.0, "kw": {}, "seed": 0}]
+    for v in ctx.rb("mass_scale"):
+        cases.append({"category": "mass", "param": "mass_scale", "value": v, "kw": {"mass_scale": v}, "seed": 0})
+    for v in ctx.rb("drag_scale"):
+        cases.append({"category": "drag", "param": "Cd_scale", "value": v, "kw": {"drag_scale": v}, "seed": 0})
+    for sg in ctx.rb("noise_sigma_m"):
+        for seed in range(ctx.rb("noise_seeds")):
+            cases.append({"category": "noise", "param": "gap_sigma_m", "value": sg, "kw": {"sensor_sigma": sg, "seed": seed}, "seed": seed})
+    for v in ctx.rb("sensor_delay_s"):
+        cases.append({"category": "sensor_delay", "param": "delay_s", "value": v, "kw": {"sensor_delay": v}, "seed": 0})
+    for v in ctx.rb("actuator_delay_s"):
+        cases.append({"category": "actuator_delay", "param": "delay_s", "value": v, "kw": {"actuator_delay": v}, "seed": 0})
+    for v in ctx.rb("brake_scale"):
+        cases.append({"category": "braking", "param": "brake_gain_scale", "value": v, "kw": {"brake_scale": v}, "seed": 0})
+    # report-derived insufficient braking: brake force -760 N*m / 0.32 m = -2375 N at the lowest command (assumed radius)
+    f_lim = -require(ctx.veh_cfg["actuator"]["insufficient_braking_force"])
+    u_full = -(ctx.lin.u_ref + ctx.u_lim[0])   # |u_total| at the lowest command (u_total = u_ref + u_min < 0)
+    cases.append({"category": "braking", "param": "report_760Nm_over_0.32m", "value": f_lim / u_full / ctx.brake_gain_default,
+                  "kw": {"brake_scale": f_lim / u_full / ctx.brake_gain_default}, "seed": 0})
+    return cases
+
+
+def robustness_jobs(ctx: Context):
+    jobs = []
+    for case in robustness_cases(ctx):
+        for scen in ("realistic_rolling", "realistic_stop"):
+            for gap in ctx.gaps:
+                for c in MATCHED:
+                    jobs.append({"case": case, "scenario": scen, "gap": gap, "controller": c})
+    return jobs
+
+
+def run_robustness_case(job: dict):
+    ctx = Context.load()
+    case, kw = job["case"], dict(job["case"]["kw"])
+    brake_scale = kw.pop("brake_scale", 1.0)
+    plant = make_plant("nonlinear", ctx, mass_scale=kw.pop("mass_scale", 1.0), drag_scale=kw.pop("drag_scale", 1.0),
+                       brake_gain=ctx.brake_gain_default * brake_scale)
+    scn, _ = matrix_scenarios(ctx)[job["scenario"]]
+    res = simulate(plant, make_controller(job["controller"], ctx), scn, ctx.gaps[job["gap"]], ctx.m("dt"),
+                   T_end=ctx.rb("horizon"), **kw)
+    return {"category": case["category"], "param": case["param"], "value": case["value"], "seed": case["seed"],
+            "scenario": job["scenario"], "gap": job["gap"], "gap_m": ctx.gaps[job["gap"]],
+            "controller": job["controller"], **metrics(res, scn)}
+
+
+def gang_of_four(ctx: Context):
+    """Correct-sign loops for the three controllers; returns (frequency table rows, margins dict)."""
+    lin, m = ctx.lin, ctx.veh.m
+    P = an.plant_tf(lin.F_L, lin.G_L, m)
+    ctrls = {
+        "pid_ideal_rate": an.pid_tf(ctx.gains),
+        "pid_obs": an.pid_observer_controller(ctx.gains, lin.F_L, lin.G_L, m, ctx.obs_poles),
+        "lqr_obs": an.lqr_observer_controller(ctx.design, lin.F_L, lin.G_L, m, ctx.obs_poles),
+    }
+    w = np.logspace(-2, 2, 600)
+    rows, margins = [], {}
+    for name, C in ctrls.items():
+        g = an.gang_of_four(P, C)
+        resp = {k: np.asarray(g[k](1j * w)).squeeze() for k in ("S", "T", "PS", "CS")}
+        for i, wi in enumerate(w):
+            rows.append({"controller": name, "omega_rad_s": wi,
+                         **{f"abs_{k}": float(abs(v[i])) for k, v in resp.items()}})
+        mm = an.peaks_and_margins(g["L"])
+        poles = an.closed_loop_poles(P, C)
+        margins[name] = {**mm, "delay_margin_s": an.delay_margin(g["L"]),
+                         "max_real_closed_loop_pole": float(np.max(poles.real)),
+                         "peak_abs_CS": float(np.max(np.abs(resp["CS"]))), "peak_abs_PS": float(np.max(np.abs(resp["PS"]))),
+                         "crossover_w_gc_rad_s": mm["w_gc"]}
+    return rows, margins

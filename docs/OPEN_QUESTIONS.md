@@ -1,10 +1,18 @@
-# Open questions for Masoud (P0)
+# Open questions (updated at P2)
 
-| ID | Question | Why it matters | Currently |
-| --- | --- | --- | --- |
-| Q1 | Which gap does the project use as the headline: 15 m (PID code), 100 m (report text) or 180 m (`Delta`, Q2, unused)? | Only the physical clearance and collision claims depend on it; the e-dynamics do not. | Replay uses the value in each script; corrected study value not chosen. |
-| Q2 | Is the Word report (25 Feb 2026) the same content as the PDF (10 Sep 2025)? Page numbers in `configs/` cite the PDF. | `source: HW8 report p.n` must point to one fixed file. | PDF treated as reference. |
-| Q3 | Wheel radius / brake force limit for the nonlinear extension. Report p.3 gives -760 N·m and an "18-inch diameter" (wheel or rim?), but no gear/final-drive ratio to wheel radius link. | Brake authority and no-reverse handling. | `brake_force_limit: null`. |
-| Q4 | Vehicle length and minimum standstill gap for collision detection. | Collision geometry in the nonlinear extension. | `null`. |
-| Q5 | Which realistic-speed case do you want in the corrected study (for example leader 20 to 30 m/s)? | Linearisation is valid only near 20 m/s. | Not chosen; will be labelled `assumed` when proposed in P2. |
-| Q6 | Repository location and name: created at `Github Profile/adaptive-cruise-control-lab` (not a git remote). OK, or move it? | Branch and pull request need a remote. | Local only; nothing pushed. |
+## Answered by Masoud (P2 brief)
+| ID | Decision | Where it lives |
+| --- | --- | --- |
+| Q1 | Headline gap 100 m (report); 15 m second case; 180 m documented as unused | `configs/scenarios.yaml` `corrected_study` |
+| Q3 | Default brake force limit -1.2 G_L = -5617 N (derived); report -760 N m with an assumed 0.32 m radius (-2375 N) as a labelled "insufficient braking" case | `configs/vehicle.yaml` `actuator` |
+| Q4 | Vehicle length 4.5 m, minimum standstill gap 2 m (assumed); collision = bumper gap <= 0, separate flag for gap < 2 m | `configs/scenarios.yaml` |
+| Q5 | Realistic case: leader 20 -> 30 m/s at +1.0 m/s^2, braking -3 m/s^2 (assumed) | `configs/scenarios.yaml` `realistic` |
+| Q6 | Private GitHub repository to be created by Masoud; branches are pushed only after confirmation | nothing pushed |
+
+## Still open
+| ID | Question | Currently |
+| --- | --- | --- |
+| Q2 | Which report version was submitted for grading? The reply contained the unfilled placeholder "<PDF or DOCX - fill in>" | `source: HW8 report p.n` still cites the Sep 2025 PDF |
+| Q5a | Realistic profile timings are not in the answer: start of acceleration t = 5 s, start of braking t = 45 s (30 s cruise at 30 m/s), horizon 70 s, "rolling" braking back to 20 m/s | assumed, flagged `QUESTION: confirm` in `scenarios.yaml` |
+| Q7 | Radar noise level and the delay values are not known; the robustness sweeps use labelled grids (`configs/study.yaml`, source `assumed`) | grids: noise 0.05-0.5 m, delays 0.1-0.4 s, mass 0.8-1.5, Cd 0.5-2.0, brake gain 0.35-0.7 |
+| Q8 | The PID source limit was +-1.2; the matched study uses [-1.2, 1.0] for both controllers (the Q2 limit). Acceptable? | applied |

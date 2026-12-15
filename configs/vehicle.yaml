@@ -33,7 +33,10 @@ actuator:
   u_limits_q2:   {value: [-1.2, 1.0],  unit: "-", source: "HW8 MATLAB CMS HW8 Q2.mlx:29"}
   brake_torque_max: {value: -760.0, unit: N*m, source: "HW8 report p.3", note: "report text only; not used by either MATLAB script"}
   wheel_diameter:   {value: 0.4572, unit: m, source: "HW8 report p.3", note: "18 inch = 0.4572 m. Report says '18-inch diameter' of the wheel; not used in MATLAB. See open question Q3."}
-  brake_force_limit: {value: null, unit: N, source: null, note: "UNKNOWN: required for the nonlinear extension (brake authority). Open question Q3."}
+  brake_force_limit: {value: -5617.28, unit: N, source: "derived from HW8 actuator limits (u_min*G_L = -1.2*G_L, net force at the lowest command at v_lin)", note: "decision of Masoud, P2 brief Q3. In the nonlinear model the brake force per unit command is G_L (brake_gain), so the net force at u=-1.2 and v=v_lin equals this value exactly."}
+  brake_gain_default: {value: 4681.06576, unit: "N per unit command", source: "derived (= G_L)", note: "brake force for u_total < 0 is brake_gain * u_total"}
+  insufficient_braking_force: {value: -2375.0, unit: N, source: "assumed: report brake torque -760 N*m / assumed wheel radius 0.32 m", note: "labelled sensitivity case 'insufficient braking' (Q3). Brake force at the lowest command, excluding resistance. Wheel radius 0.32 m is an assumption (report gives 18-inch diameter, p.3)."}
+  wheel_radius_assumed: {value: 0.32, unit: m, source: "assumed (Masoud, P2 brief Q3)"}
   u_min_required_for_minus_g_over_2: {value: -1.0488, unit: "-", source: derived, note: "-(g/2)/(G_L/m) = -1.048; the report text writes about -1.05"}
 
 # Plant-model facts that the code does (not parameters, but they define the model level)

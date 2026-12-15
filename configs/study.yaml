@@ -1,0 +1,19 @@
+# P2 study settings. Everything here is a choice of the study, not a measurement: source is 'assumed' unless stated.
+schema: 1
+matched:
+  dt:            {value: 0.01, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:22", note: "same fixed step for every controller (zero-order hold, RK4 plant)"}
+  u_limits:      {value: [-1.2, 1.0], unit: "-", source: "HW8 MATLAB CMS HW8 Q2.mlx:29", note: "applied to BOTH controllers; the PID source script used +/-1.2, so this is a deliberate matching change"}
+  observer_poles: {value: [-2.0, -6.0], unit: 1/s, source: "HW8 MATLAB CMS HW8 Q2.mlx:83", note: "shared by the matched PID and the LQR controller (both see only the gap)"}
+  pid_Tt:        {value: 0.1, unit: s, source: "HW8 MATLAB CMS HW8.mlx:78"}
+  lqr_k_aw:      {value: 3.0, unit: "-", source: "HW8 MATLAB CMS HW8 Q2.mlx:210"}
+  horizon_source_profiles: {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  timeseries_decimation: {value: 0.25, unit: s, source: "assumed (file size only)"}
+robustness:     # sweep grids: assumed
+  horizon:        {value: 70.0, unit: s, source: "assumed"}
+  mass_scale:     {value: [0.8, 1.2, 1.5], source: "assumed (sweep grid)"}
+  drag_scale:     {value: [0.5, 1.5, 2.0], source: "assumed (sweep grid; scales Cd)"}
+  noise_sigma_m:  {value: [0.05, 0.1, 0.25, 0.5], unit: m, source: "assumed (sweep grid; true radar noise unknown)"}
+  noise_seeds:    {value: 10, source: "assumed"}
+  sensor_delay_s: {value: [0.1, 0.2, 0.4], unit: s, source: "assumed (sweep grid)"}
+  actuator_delay_s: {value: [0.1, 0.2, 0.4], unit: s, source: "assumed (sweep grid)"}
+  brake_scale:    {value: [0.7, 0.5, 0.35], source: "assumed (sweep grid; scales the default brake gain G_L)"}

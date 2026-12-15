@@ -28,5 +28,5 @@ def test_wrong_operating_point_gives_different_slopes(veh, lin):
 
 
 def test_braking_needs_the_unknown_brake_force(veh):
-    with pytest.raises(ValueError, match="Q3"):
+    with pytest.raises(ValueError, match="brake_gain"):
         veh.force(10.0, -0.5)
