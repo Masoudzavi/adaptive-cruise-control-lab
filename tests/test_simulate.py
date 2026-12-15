@@ -35,12 +35,44 @@ def test_equilibrium_test_can_fail(veh, lin):
     assert peak_abs(simulate(Plant("linear_full", veh, lin), ZeroController(), sc, GAP, 0.01).e) > 1.0
 
 
-def test_leader_speed_term_matters_away_from_the_linearisation_point(veh, lin, gains):
+def _impulse_response_of_cubic(poles):
+    """Inverse Laplace transform of 1/prod(s + p_i) for distinct p_i (partial fractions)."""
+    def h(t):
+        return sum(np.exp(-p * t) / np.prod([q - p for q in poles if q is not p]) for p in poles)
+    return h
+
+
+def test_leader_speed_term_peak_matches_the_linear_model(veh, lin, gains):
+    """Leader at constant 30 m/s, follower linearised at 20 m/s, PID, no saturation.
+
+    Derivation: with the leader-speed term the error dynamics are  e'' + (F_L/m) e' + (G_L/m) u = d  with the
+    constant disturbance d = (F_L/m)(v_A - v_lin). With u = kP e + kD e' + kI int(e): E(s) = d / chi(s), chi the
+    closed-loop cubic with roots -p_i, so e(t) = d * h(t), h = inverse Laplace of 1/chi. The reduced model has no
+    such term (e stays 0). Expected peak and its time come from h alone, independent of the simulator.
+    Tolerance: the simulator is first order in dt (see convergence test); measured relative error 6.7e-4 at
+    dt = 0.01, so the peak must agree within 2e-3 relative and the peak time within 0.05 s.
+    """
+    from scipy.optimize import minimize_scalar
+
+    d = lin.F_L / veh.m * (30.0 - veh.v_lin)
+    poles = list(-gains.closed_loop_poles(lin, veh.m).real)
+    h = _impulse_response_of_cubic(poles)
+    opt = minimize_scalar(lambda t: -d * h(t), bounds=(0, 30), method="bounded")
+    e_peak, t_peak = -opt.fun, opt.x
+    assert e_peak == pytest.approx(0.0896832, abs=5e-7)  # value of the derivation, recorded for the report
+
     sc = Scenario("fast", lambda t, v: 0.0, 30.0, 40.0, True, GAP)
-    red = simulate(Plant("reduced", veh, lin), _pid(gains), sc, GAP, 0.01)
     full = simulate(Plant("linear_full", veh, lin), _pid(gains), sc, GAP, 0.01)
-    assert peak_abs(red.e) < 1e-9          # reduced model: constant-speed leader never disturbs e
-    assert peak_abs(full.e) > 0.05         # correct model: the omitted (F_L/m)(v_A - v_0) term disturbs e
+    red = simulate(Plant("reduced", veh, lin), _pid(gains), sc, GAP, 0.01)
+    assert peak_abs(full.u) < 1.2 * 0.5, "must stay unsaturated for the linear derivation to apply"
+    assert peak_abs(full.e) == pytest.approx(e_peak, rel=2e-3)
+    assert full.t[np.argmax(full.e)] == pytest.approx(t_peak, abs=0.05)
+    assert full.e[-1] == pytest.approx(d * h(40.0), abs=1e-6)  # decays to zero (integral action)
+    assert peak_abs(red.e) < 1e-9                              # reduced model: no disturbance at all
+
+    full_fine = simulate(Plant("linear_full", veh, lin), _pid(gains), sc, GAP, 0.005)
+    err, err_fine = abs(peak_abs(full.e) - e_peak), abs(peak_abs(full_fine.e) - e_peak)
+    assert 1.5 < err / err_fine < 2.6, "first-order convergence toward the analytic value"
 
 
 def test_dt_convergence_is_first_order(veh, lin, gains):

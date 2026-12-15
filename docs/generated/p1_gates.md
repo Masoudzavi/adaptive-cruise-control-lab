@@ -18,7 +18,7 @@
 
 ## Frequency-domain results (correct feedback sign; first measurements, no reference value)
 
-| Loop | Ms | Mt | gain margin (factor) | phase margin [deg] |
+| Loop | Ms | Mt | lower gain margin k_min | phase margin [deg] |
 | --- | ---: | ---: | ---: | ---: |
 | PID | 1.0000 | 1.1738 | 0.0446 | 76.93 |
 | LQR + observer | 1.1785 | 1.2381 | 0.1040 | 64.51 |
