@@ -1,0 +1,54 @@
+{
+  "gear_ratio_alpha": 25.0,
+  "throttle_total": 1.0,
+  "top_speed_mps": 40.64385480394655,
+  "net_force_at_40_mps_N": 229.82399092970502,
+  "net_force_at_42_mps_N": -503.6888000000001,
+  "engine_speed_at_top_rad_s": 1016.0963700986638,
+  "engine_map_peak_rad_s": 420.0,
+  "note": "2nd gear only (no shifting); torque curve extrapolated far beyond omega_m; speed limit is the force balance, not a gearbox model",
+  "profiles": {
+    "src_standard": {
+      "leader_max_speed_mps": 32.69999999999926,
+      "follower_max_speed_mps": 34.394471322641,
+      "max_abs_e_m": 5.139223956595515,
+      "leader_exceeds_top_speed": false
+    },
+    "src_rolling": {
+      "leader_max_speed_mps": 81.75000000000071,
+      "follower_max_speed_mps": 40.64385480394592,
+      "max_abs_e_m": 1475.4659553016186,
+      "leader_exceeds_top_speed": true
+    },
+    "src_stop": {
+      "leader_max_speed_mps": 81.75000000000071,
+      "follower_max_speed_mps": 40.64385480394592,
+      "max_abs_e_m": 1475.4659553016186,
+      "leader_exceeds_top_speed": true
+    },
+    "q2_rolling": {
+      "leader_max_speed_mps": 101.75000000000419,
+      "follower_max_speed_mps": 40.64385480394592,
+      "max_abs_e_m": 2501.5155210203616,
+      "leader_exceeds_top_speed": true
+    },
+    "q2_stop": {
+      "leader_max_speed_mps": 81.75000000000071,
+      "follower_max_speed_mps": 40.64385480394592,
+      "max_abs_e_m": 1680.9763324243836,
+      "leader_exceeds_top_speed": true
+    },
+    "realistic_rolling": {
+      "leader_max_speed_mps": 30.0,
+      "follower_max_speed_mps": 30.57320400490957,
+      "max_abs_e_m": 3.0639925126047274,
+      "leader_exceeds_top_speed": false
+    },
+    "realistic_stop": {
+      "leader_max_speed_mps": 30.0,
+      "follower_max_speed_mps": 30.57320400490957,
+      "max_abs_e_m": 3.1536145845968804,
+      "leader_exceeds_top_speed": false
+    }
+  }
+}

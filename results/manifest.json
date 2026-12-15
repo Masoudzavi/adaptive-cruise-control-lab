@@ -1,5 +1,5 @@
 {
-  "git_commit": "b3a939c6270251970e7622e02a75ba7eebd379f1",
+  "git_commit": "3a1e873ce4d50fb0c647ec97c0a4e57b9e876066",
   "git_dirty": false,
   "python": "3.12.10",
   "numpy": "2.5.5",
@@ -7,7 +7,7 @@
   "control": "0.10.2",
   "config_sha256": {
     "controllers.yaml": "fdb596637c1d7a37563587b77262bfd0620d5a6cf44a50a66775de20b58ee43b",
-    "scenarios.yaml": "15059628f41137acc0c60887f813135ae7128803ef8d05320354f0eedf2b7017",
+    "scenarios.yaml": "f230868cc14af87899dfdee2d5057d1b34586bc691ef2d802815fa4499372ec9",
     "study.yaml": "e66a48501684764bfe6fcff423e9c50887c764a14b25ed4cd115c1ad2396f87a",
     "vehicle.yaml": "56ea91bca03b79ffbf051e744029a44baf6f5106f01e50ca96cb3b1063f51b16"
   },
