@@ -1,0 +1,5 @@
+private_sources/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

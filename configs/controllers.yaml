@@ -1,0 +1,45 @@
+# Controller, observer and solver settings. Every entry has a source.
+schema: 1
+pid:
+  zeta:  {value: 1.2,  unit: "-",     source: "HW8 MATLAB CMS HW8.mlx:58; HW8 report p.7"}
+  wn:    {value: 0.4,  unit: rad/s,   source: "HW8 MATLAB CMS HW8.mlx:59; HW8 report p.7"}
+  tau0:  {value: 2.0,  unit: 1/s,     source: "HW8 MATLAB CMS HW8.mlx:60; HW8 report p.7"}
+  Tt:    {value: 0.10, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:78", note: "back-calculation time constant"}
+  gain_mapping: {value: "kD=((2*zeta*wn+tau0)*m-F_L)/G_L; kP=((wn^2+2*zeta*wn*tau0)*m)/G_L; kI=(wn^2*tau0*m)/G_L", source: "HW8 MATLAB CMS HW8.mlx:62-64", note: "header comment lines 5-7 of the script give a different (inconsistent) kD; code is the reference"}
+  solver: {value: "ode45 RelTol=1e-7 AbsTol=1e-8", source: "HW8 MATLAB CMS HW8.mlx:83"}
+  expected:   # reproduced values, used as regression targets in P1
+    kP: {value: 0.44434326, source: derived}
+    kI: {value: 0.06836050, source: derived}
+    kD: {value: 0.62748345, source: derived}
+    poles: {value: [-2.0, -0.74533, -0.21467], source: derived}
+    tau_dominant: {value: 4.658, unit: s, source: derived}
+
+lqr:
+  state: {value: "[e, e_dot, eta]", source: "HW8 MATLAB CMS HW8 Q2.mlx:13-18"}
+  Q_ratio:     {value: [0.055, 9.0, 0.12], source: "HW8 MATLAB CMS HW8 Q2.mlx:55"}
+  alpha_scale: {value: 64.0, source: "HW8 MATLAB CMS HW8 Q2.mlx:57", note: "named 'alpha' in MATLAB; unrelated to gear_ratios"}
+  R:           {value: 18.0, source: "HW8 MATLAB CMS HW8 Q2.mlx:56"}
+  bryson_allowables: {value: {e_max: 5.0, ed_max: 5.0, eta_max: 15.0}, source: "HW8 MATLAB CMS HW8 Q2.mlx:51", note: "Q_base computed but unused (#ok<NASGU>)"}
+  tau_target: {value: 4.66, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:21"}
+  anti_windup_gain: {value: 3.0, source: "HW8 MATLAB CMS HW8 Q2.mlx:210", note: "eta_dot = e + k_aw*(u_sat - u_unsat)"}
+  expected:
+    K: {value: [-2.778756, -5.755987, -0.653197], source: derived}
+    care_residual: {value: 8.0e-13, source: derived, note: "order of magnitude from independent reproduction"}
+    poles: {value: "-26.48, -0.24343 +/- 0.23709j", source: derived, note: "complex pair; saved printout dropped the imaginary parts"}
+    sigma_lambda: {value: 4.3974, source: derived}
+    tau_bound: {value: 81.362, unit: s, source: derived}
+
+observer:
+  type: {value: "2-state Luenberger on [e, e_dot], measured y = e", source: "HW8 MATLAB CMS HW8 Q2.mlx:78-84"}
+  poles: {value: [-2.0, -6.0], source: "HW8 MATLAB CMS HW8 Q2.mlx:83"}
+  expected_L: {value: [7.97729, 11.81885], source: derived}
+  note: "Observer ignores the unknown leader acceleration a_A; estimate is biased during leader acceleration."
+
+solver_q2:
+  scheme: {value: "explicit Euler", source: "HW8 MATLAB CMS HW8 Q2.mlx:189-240"}
+  dt:     {value: 0.01, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:22"}
+  T_end:  {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:23"}
+  leader_speed_clamp: {value: "vA >= 0", source: "HW8 MATLAB CMS HW8 Q2.mlx:217", note: "Q2 clamps leader speed at zero; PID script does not (-> leader reverses in the standard profile)"}
+
+gang_of_four:
+  as_coded: {value: "wrong feedback sign in both scripts (PID: P = -G_L/(m s^2+F_L s) with C = +PID; Q2 builds feedback(1, P*C) around plant with B<0 and C_c from u=-K x_hat)", source: "HW8 MATLAB CMS HW8.mlx:116-118; CMS HW8 Q2.mlx:155-168", note: "RHP poles +3.5296 (PID), +1.8631 (Q2) in the as-coded loops, reproduced; see ERRATA E4"}

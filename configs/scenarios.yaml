@@ -1,0 +1,61 @@
+# Scenario definitions as WRITTEN in the sources (historical replay) plus the intended versions.
+# Only the PID script profile is written as-coded here; corrected study profiles are P2 work.
+schema: 1
+pid_standard:   # CMS HW8.mlx:33-42  (section 4, 'standard scenario')
+  t_acc:    {value: 10.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:33"}
+  a_acc:    {value: 3.27, unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:33", note: "= +g/3 = 3.27"}
+  t_cruise: {value: 12.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:34"}
+  a_dec:    {value: -3.27, unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:35", note: "= -g/3"}
+  t_dec:    {value: 10.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:37", note: "= a_acc*t_acc/(-a_dec) = 10 s"}
+  t_end:    {value: 37.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:38", note: "= t_acc+t_cruise+t_dec+5"}
+  gap:      {value: 15.0, unit: m,       source: "HW8 MATLAB CMS HW8.mlx:24", note: "report text says 100 m (p.3). Unresolved; see ERRATA E6"}
+  mask_bug: {value: "brake mask starts at t_acc (10 s) instead of t_acc+t_cruise (22 s)", source: "HW8 MATLAB CMS HW8.mlx:40-42", note: "ERRATA E1"}
+  initial_state: {value: "[xA, vA, e, e_dot, eta] = 0", source: "HW8 MATLAB CMS HW8.mlx:82"}
+
+pid_rolling:    # 'First situation' CMS HW8.mlx:128-136
+  t1: {value: 5.0,  unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  t2: {value: 30.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  t3: {value: 55.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  a_up: {value: 3.27,   unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:128", note: "g/3"}
+  a_dn: {value: -4.905, unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:128", note: "-g/2"}
+  v_target: {value: 30.0, unit: m/s, source: "HW8 MATLAB CMS HW8.mlx:128", note: "brake stops when v = 30 m/s is reached (planned)"}
+  horizon:  {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  initial_leader_speed: {value: 0.0, unit: m/s, source: "HW8 MATLAB CMS HW8.mlx:135", note: "leader starts at 0, so v_target=30 m/s is never 'rolling traffic' (leader peaks 81.75 m/s)"}
+
+pid_stop:       # 'Second situation' CMS HW8.mlx:162-181
+  t1: {value: 5.0,  unit: s, source: "HW8 MATLAB CMS HW8.mlx:162"}
+  t2: {value: 30.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:162"}
+  t3: {value: 55.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:162"}
+  a_up: {value: 3.27,   unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:163"}
+  a_dn: {value: -4.905, unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:164"}
+  horizon: {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:165"}
+
+q2_rolling:     # CMS HW8 Q2.mlx:34-39
+  t_a: {value: 5.0,  unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:34"}
+  t_b: {value: 30.0, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:34"}
+  t_c: {value: 55.0, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:34"}
+  a_up: {value: 3.27, unit: "m/s^2", source: "HW8 MATLAB CMS HW8 Q2.mlx:35"}
+  a_dn: {value: -4.905, unit: "m/s^2", source: "HW8 MATLAB CMS HW8 Q2.mlx:37"}
+  v_floor: {value: 30.0, unit: m/s, source: "HW8 MATLAB CMS HW8 Q2.mlx:37-38", note: "braking only while vA > 30"}
+  vA0: {value: 20.0, unit: m/s, source: "HW8 MATLAB CMS HW8 Q2.mlx:39", note: "leader initial speed 20 m/s; e(0)=0 (follower assumed already matched)"}
+
+q2_stop:        # CMS HW8 Q2.mlx:42-47
+  t_a: {value: 0.0,  unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:42"}
+  t_b: {value: 25.0, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:42"}
+  t_c: {value: 55.0, unit: s, source: "HW8 MATLAB CMS HW8 Q2.mlx:42"}
+  vA0: {value: 0.0,  unit: m/s, source: "HW8 MATLAB CMS HW8 Q2.mlx:47"}
+
+q2_unused:
+  Delta: {value: 180.0, unit: m, source: "HW8 MATLAB CMS HW8 Q2.mlx:10", note: "declared, never used; report says 100 m"}
+  SEP:   {value: 40.0,  unit: m, source: "HW8 MATLAB CMS HW8 Q2.mlx:125", note: "plot-only visual offset"}
+  plot_ylim_span: {value: [7000, 6000], unit: m, source: "HW8 MATLAB CMS HW8 Q2.mlx:140,151", note: "plot-only; hides the metre-scale tracking error"}
+
+pid_plot_only:
+  visDelta: {value: 80.0, unit: m, source: "HW8 MATLAB CMS HW8.mlx:25", note: "plotting offset"}
+
+# Not in any source -> null; needed for later phases
+collision_geometry:
+  vehicle_length: {value: null, unit: m, source: null, note: "needed for collision detection in the nonlinear extension. Open question Q4."}
+  standstill_gap_min: {value: null, unit: m, source: null, note: "Open question Q4."}
+sensor_noise:
+  gap_sigma: {value: null, unit: m, source: null, note: "needed for the robustness study; to be chosen and labelled 'assumed' in P2, not now."}
