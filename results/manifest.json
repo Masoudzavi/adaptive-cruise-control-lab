@@ -1,0 +1,33 @@
+{
+  "git_commit": "b3a939c6270251970e7622e02a75ba7eebd379f1",
+  "git_dirty": false,
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "control": "0.10.2",
+  "config_sha256": {
+    "controllers.yaml": "fdb596637c1d7a37563587b77262bfd0620d5a6cf44a50a66775de20b58ee43b",
+    "scenarios.yaml": "15059628f41137acc0c60887f813135ae7128803ef8d05320354f0eedf2b7017",
+    "study.yaml": "e66a48501684764bfe6fcff423e9c50887c764a14b25ed4cd115c1ad2396f87a",
+    "vehicle.yaml": "56ea91bca03b79ffbf051e744029a44baf6f5106f01e50ca96cb3b1063f51b16"
+  },
+  "matrix_runs": 84,
+  "robustness_runs": 456,
+  "dt_s": 0.01,
+  "level_labels": {
+    "linear_full": "Level 2 corrected linear plant (valid near 20 m/s only)",
+    "nonlinear": "Level 3 nonlinear extension"
+  },
+  "matched_controller_settings": {
+    "u_limits": [
+      -1.2,
+      1.0
+    ],
+    "observer_poles": [
+      -2.0,
+      -6.0
+    ],
+    "vehicle_length_m": 4.5,
+    "standstill_gap_m": 2.0
+  }
+}
