@@ -62,3 +62,15 @@ whether to add a standstill treatment in a later study (not done; it would chang
 Yes: in the realistic stop all of the time at an input limit happens while the follower stands still (moving: 0.0 s,
 standing: 2.85 s PID and 4.18 s LQR on the nonlinear plant). `time_at_saturation_s` is kept and split into
 `time_at_saturation_moving_s` and `time_at_saturation_standing_s` (standstill speed 0.1 m/s, assumed, `configs/study.yaml`).
+
+
+## Observer error: sign convention and derivation (P3C/P3D)
+
+Estimation error is always **true minus estimate**, err = x - x_hat, x = [e, e_dot]. With the observer fed the commanded increment u:
+
+err' = (Ao - L Co) err + [0, 1]^T delta(t),   delta = e_ddot + (F_L/m) e_dot + (G_L/m) u.
+
+delta is everything the observer model leaves out: the unknown leader acceleration a_A, the leader-speed term of the full linearisation,
+plant nonlinearity, and the mismatch between the commanded input and the force the plant really produces. At standstill with u held at
+-1.2, delta = (G_L/m) u = -5.617 m/s^2 and err_ss = -(Ao - L Co)^-1 [0, 1]^T delta, whose second component is -3.734 m/s: the estimate
+reads +3.734 m/s while the true rate is 0. Numbers: results/p3c_verification.json (observer_error).

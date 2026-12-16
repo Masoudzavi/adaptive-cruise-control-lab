@@ -56,6 +56,28 @@ def _series(res: SimResult, step: int) -> dict:
             "bumper_gap": _r(res.bumper_gap[ix], 3), "xA": _r(res.xA[ix], 3), "vA": _r(res.vA[ix]), "end": end}
 
 
+def _chain(res: SimResult, plant) -> dict:
+    """The actuator chain of one run, on the exported grid (documented in docs/ACTUATOR_CHAIN.md). All increments are relative to u_ref.
+
+    u_req      controller's unsaturated request                                  (SimResult.u_unsat)
+    u_cmd      after the controller's own limits [-1.2, 1 - u_ref]                (SimResult.u_cmd; before any actuator delay)
+    u_applied  increment the plant received = u_cmd delayed by the actuator delay (SimResult.u; equal to u_cmd when the delay is 0)
+    u_total    u_ref + u_applied, the total command in plant units (throttle > 0, brake < 0)
+    u_real     realised total command: throttle capped at 1 (nonlinear plant); the linear plants have no cap
+    F_act_N    actuator force: throttle min(u_real,1) * engine_gain(v), brake u_real * brake_gain (nonlinear plant only)
+    F_net_N    net force on the follower = m * a_B realised by the simulator (includes the standstill hold and the no-reverse clamp)
+    The observer is fed the COMMANDED u_cmd by default (observer_input='commanded'); the delayed u_applied only with observer_input='applied'."""
+    veh, lin = plant.veh, plant.lin
+    u_total = lin.u_ref + res.u
+    out = {"u_req": res.u_unsat, "u_cmd": res.extras["u_cmd"], "u_applied": res.u, "u_total": u_total,
+           "F_net_N": veh.m * res.extras["aB"]}
+    if plant.kind == "nonlinear":
+        u_real = np.minimum(u_total, 1.0)
+        out["u_real"] = u_real
+        out["F_act_N"] = np.array([(ur * veh.engine_gain(v) if ur >= 0 else ur * plant.brake_gain) for ur, v in zip(u_real, res.vB)])
+    return out
+
+
 def _step(ctx: ex.Context, res: SimResult) -> int:
     step = int(round(DT_OUT / res.dt))
     if abs(step * res.dt - DT_OUT) > 1e-9:
@@ -102,7 +124,9 @@ def build_lab(ctx: ex.Context, out: pathlib.Path) -> dict:
                     step = _step(ctx, res)
                     if longest is None or len(res.t) > len(longest[0].t):
                         longest = (res, step)
-                    ctrls[c] = {**_series(res, step), "metrics": _clean(met)}
+                    ch = _chain(res, ex.make_plant(plant, ctx))
+                    ix = _export_index(res, step)
+                    ctrls[c] = {**_series(res, step), "chain": {k: _r(v[ix], 3 if k.endswith("_N") else 4) for k, v in ch.items()}, "metrics": _clean(met)}
                 lres, lstep = longest        # the leader does not depend on the follower: take it from the longest run
                 t_ref = lres.t[::lstep]
                 leader = {"vA": _r(lres.vA[::lstep]), "xA": _r(lres.xA[::lstep], 3)}
@@ -379,7 +403,7 @@ def build_observer(ctx: ex.Context, out: pathlib.Path) -> dict:
         res, _ = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))
         step = step or max(1, int(round(DT_OUT / res.dt)))
         est = observer_estimate(ctx, res)
-        err = est - res.edot
+        err = res.edot - est   # estimation error = TRUE minus ESTIMATE (same convention as docs/ANALYSIS_NOTES.md and lesson 6/7)
         body["series"][c] = {"estimate": _r(est[::step], 4), "true_rate": _r(res.edot[::step], 4), "u": _r(res.u[::step], 4), "vB": _r(res.vB[::step], 4)}
         body.setdefault("t", _r(res.t[::step], 3))
         for name, a, b in OBS_WINDOWS:

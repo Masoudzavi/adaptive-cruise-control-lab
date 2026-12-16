@@ -233,8 +233,8 @@ def test_source_style_profiles_exceed_the_top_speed_and_the_follower_falls_behin
         assert out["nonlinear"][1] == pytest.approx(v_top, abs=0.05)       # follower saturates at the force balance
         assert out["nonlinear"][2] > 1000.0                                 # over a kilometre behind
         assert out["linear_full"][1] > v_top + 10                           # negative case: the linear plant has no ceiling
-        # P3C (4.2): with the source limit 1.0 this stayed under 10 m; the actuator-consistent ceiling 1 - u_ref = 0.936 gives 14.0 m.
-        # Still a tiny fraction of the nonlinear >1000 m, which is what this negative contrast is about; the change is reported, not hidden.
+        # P3C (4.2): the ceiling 1 - u_ref = 0.936 gives 14.0 m here (was < 10 m with 1.0). Not an accommodation: tests/test_p3c.py shows
+        # an a-priori saturation model (no controller) predicts 14.1 m, so the bound is tied to physics. Still far below the nonlinear > 1000 m.
         assert out["linear_full"][2] < 20.0 and out["linear_full"][2] < out["nonlinear"][2] / 50
 
 

@@ -129,6 +129,10 @@ def test_observer_error_derivation_reproduces_measured_bias(ctx):
     for w in o["windows"]:
         assert w["max_abs_error_from_delta_mps"] == pytest.approx(w["max_abs_measured_error_mps"], rel=0.02, abs=0.05)
     stand = [w for w in o["windows"] if w["t0"] == 60.0]
+    # sign convention err = TRUE - ESTIMATE: derivation (negative forcing delta) and implementation agree in SIGN, not only in magnitude
+    assert o["err_ss_formula"][1] < 0
+    for w in stand:
+        assert w["signed_error_at_peak_true_minus_estimate_mps"] == pytest.approx(o["err_ss_formula"][1], abs=0.01)
     assert all(w["max_abs_nonlinearity_and_command_mismatch_mps"] > 10 * w["max_abs_unknown_leader_acceleration_mps"] for w in stand)
 
 
@@ -139,3 +143,54 @@ def test_boundary_independent_of_time_step(ctx):
         for dt in (0.02, 0.005):
             col = lambda k: run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, brake_scale=k, T_end=ctx.rb("horizon"), dt=dt)[1]["collision"]  # noqa: E731
             assert col(expected - 1e-3) and not col(expected + 1e-3)
+
+
+# ------------------------------------------------------------------ over-speed lag is explained by actuator authority (analytic expectation)
+def test_overspeed_lag_matches_saturation_model(ctx):
+    rows = v.overspeed_sweep(ctx)
+    for r in rows:
+        assert r["predicted_lag_m"] == pytest.approx(r["max_abs_e_simulated_m"], rel=0.10), r
+    errs = [r["max_abs_e_simulated_m"] for r in rows]
+    assert errs == sorted(errs, reverse=True)                      # less authority -> more lag, monotonically
+    corrected = [r for r in rows if r["u_hi"] == pytest.approx(1 - ctx.lin.u_ref, abs=1e-3)][0]
+    assert corrected["max_abs_e_simulated_m"] == pytest.approx(14.0, abs=0.5)
+
+
+def test_overspeed_prediction_can_fail():
+    """Negative control: a prediction that ignores the speed-dependent drag (constant authority) would be far off at the corrected ceiling."""
+    ctx = ex.Context.load()
+    pred = v.saturation_lag_prediction(ctx, 0.9364, 3.27, 101.8)
+    assert pred["predicted_lag_m"] != pytest.approx(5.0, rel=0.2) and pred["v_crit_mps"] == pytest.approx(69.0, abs=0.2)
+
+
+# ------------------------------------------------------------------ HW8 requirements (constant leader acceleration)
+def test_requirements_verdicts(ctx):
+    r = v.requirements_assessment(ctx)["controllers"]
+    for name in ("pid_ideal_rate", "pid_obs"):
+        for case in ("a_minus_g_over_2", "a_plus_g_over_3"):
+            assert r[name][case]["R1_no_overshoot"] == "met" and r[name][case]["R2a_dominant_pole_time_constant"] == "met"
+            assert r[name][case]["R2b_t63_after_peak"] == "not met"     # 6.2 s vs 4.66 s: reported, not hidden
+    for case in ("a_minus_g_over_2", "a_plus_g_over_3"):
+        assert r["lqr_obs"][case]["R1_no_overshoot"] == "not met" and 0.03 < r["lqr_obs"][case]["opposite_excursion_fraction"] < 0.05
+    assert r["lqr_obs"]["a_minus_g_over_2"]["peak_e_m"] / r["lqr_obs"]["a_plus_g_over_3"]["peak_e_m"] == pytest.approx(-1.5, rel=1e-3)   # linear: a ratio
+
+
+# ------------------------------------------------------------------ actuator chain export
+def test_chain_signals_consistent(ctx):
+    res, _ = sd.run_case(ctx, "nonlinear", "src_standard", "gap15", "lqr_obs")
+    ch = sd._chain(res, ex.make_plant("nonlinear", ctx))
+    assert np.allclose(ch["u_applied"][1:], ch["u_cmd"][1:])                       # no actuator delay in the matched study
+    assert np.allclose(ch["u_total"], ctx.lin.u_ref + ch["u_applied"])
+    assert ch["u_cmd"].max() <= ctx.u_lim[1] + 1e-12 and ch["u_req"].max() > ctx.u_lim[1]
+    assert ch["u_real"].max() <= 1.0 + 1e-12 and ch["F_act_N"].max() > 0 > ch["F_act_N"].min()
+    brake = ch["u_real"] < 0
+    assert np.allclose(ch["F_act_N"][brake], ch["u_real"][brake] * ctx.brake_gain_default)
+
+
+def test_chain_with_actuator_delay_shifts_the_applied_input(ctx):
+    scn, _ = ex.matrix_scenarios(ctx)["realistic_stop"]
+    from acc_lab.simulate import simulate
+    r = simulate(ex.make_plant("nonlinear", ctx), ex.make_controller("lqr_obs", ctx), scn, ctx.gaps["gap15"], 0.01, actuator_delay=0.2, T_end=20.0)
+    d = 20                                                  # 0.2 s / 0.01 s
+    assert np.allclose(r.u[1 + d:], r.extras["u_cmd"][1: len(r.u) - d])      # applied input = command delayed by d samples
+    assert not np.allclose(r.u[1:], r.extras["u_cmd"][1:])                    # negative control: the two signals really differ

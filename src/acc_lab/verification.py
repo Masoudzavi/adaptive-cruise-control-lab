@@ -199,7 +199,8 @@ def observer_error_analysis(ctx: ex.Context) -> dict:
             out["windows"].append({"controller": c, "window": name, "t0": a, "t1": b, "max_abs_measured_error_mps": float(np.abs(err_meas[w]).max()),
                                    "max_abs_error_from_delta_mps": float(np.abs(total[w]).max()),
                                    **{f"max_abs_{k}_mps": float(np.abs(v[w]).max()) for k, v in parts.items()},
-                                   "max_abs_delta_mps2": float(np.abs(delta[w]).max())})
+                                   "max_abs_delta_mps2": float(np.abs(delta[w]).max()),
+                                   "signed_error_at_peak_true_minus_estimate_mps": float(err_meas[w][np.argmax(np.abs(err_meas[w]))])})
     return out
 
 
@@ -234,3 +235,92 @@ def local_scan(ctx: ex.Context, lo=0.5, hi=0.65, n=16) -> dict:
         flips = int(np.sum(np.abs(np.diff(np.array(flags, dtype=int)))))
         out["per_controller"][c] = {"collision": flags, "min_bumper_gap_m": gaps, "n_transitions_on_grid": flips}
     return out
+
+
+# ----------------------------------------------------------------------------- HW8 requirements assessment (P3D gate)
+def _a_to_e(ctx, Cc: Ctl):
+    """Transfer function from a CONSTANT leader acceleration a_A to the distance error e, in the reduced model
+    e'' = a_A - (F_L/m) e' - (G_L/m) u,  u = C e  =>  E/a_A = Pa * S,  Pa = 1/(s^2 + (F_L/m) s),  S = 1/(1 + P C),  P = (G_L/m)/(s^2 + (F_L/m) s).
+    (Reduced model: the leader-speed term of the full linearisation is omitted, ERRATA E-list; see the observer analysis.)"""
+    F, G, m = ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m
+    Pa = ct.tf([1.0], [1.0, F / m, 0.0])
+    P = ct.tf([G / m], [1.0, F / m, 0.0])
+    C = an.pid_tf(ctx.gains) if Cc.pid is not None else ct.tf(Cc.ss)
+    return Pa * ct.feedback(1, P * C)
+
+
+def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
+    """Original HW8 requirements (report section 1.1.5): for an unknown CONSTANT leader acceleration a_A in [-g/2, +g/3],
+    (R1) no overshoot: e never crosses zero; (R2) a desired time constant tau: after the peak of |e|, |e| falls to 37 % of it in about tau.
+    The problem is linear, so the shape of e(t) is the same for every a_A in the interval and only its sign and size scale; both ends are
+    still simulated. Verdicts: 'met' / 'not met' / 'not applicable' (a different disturbance than the one the requirement is stated for)."""
+    g = ctx.veh.g
+    from .config import load_config
+    tau_t = float(load_config("controllers.yaml")["lqr"]["tau_target"]["value"])   # 4.66 s (Q2 script); the PID design gives 4.658 s
+    tol_os, tol_tau = ctx.m("overshoot_tol_rel"), ctx.m("tau_tolerance_rel")
+    t = np.linspace(0.0, t_end, 40001)
+    out = {"a_interval_mps2": [-g / 2, g / 3], "tau_target_s": tau_t, "tau_tolerance_rel": tol_tau, "overshoot_tol_rel": tol_os, "controllers": {}}
+    for name, Cc in _controllers(ctx).items():
+        H = _a_to_e(ctx, Cc)
+        row = {}
+        for label, a in (("a_minus_g_over_2", -g / 2), ("a_plus_g_over_3", g / 3)):
+            _, e = ct.forced_response(H, T=t, U=np.full_like(t, a))
+            e = np.asarray(e).ravel()
+            k = int(np.argmax(np.abs(e)))
+            sgn = np.sign(e[k])
+            opp = float(max(0.0, np.max(-sgn * e[k:])) / abs(e[k]))           # opposite-sign excursion after the peak / peak
+            below = np.nonzero(np.abs(e[k:]) <= 0.37 * abs(e[k]))[0]
+            t63 = float(t[k + below[0]] - t[k]) if below.size else float("nan")
+            row[label] = {"peak_e_m": float(e[k]), "time_of_peak_s": float(t[k]), "opposite_excursion_fraction": opp,
+                          "t63_after_peak_s": t63, "final_abs_e_m": float(abs(e[-1])),
+                          "R1_no_overshoot": "met" if opp <= tol_os else "not met",
+                          "R2a_dominant_pole_time_constant": "met" if abs(-1.0 / max(Cc.closed_poles().real) - tau_t) <= tol_tau * tau_t else "not met",
+                          "R2b_t63_after_peak": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= tol_tau * tau_t else "not met",
+                          "R2b_t63_after_peak_at_25pct": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= 0.25 * tau_t else "not met"}
+        poles = Cc.closed_poles()
+        slow = poles[np.argmax(poles.real)]
+        row["slowest_pole"] = [float(slow.real), float(slow.imag)]
+        row["slowest_pole_time_constant_s"] = float(-1.0 / slow.real)
+        row["all_poles_real"] = bool(np.all(np.abs(poles.imag) < 1e-9))
+        out["controllers"][name] = row
+    return out
+
+
+# ----------------------------------------------------------------------------- over-speed lag: analytic expectation (P3D)
+def saturation_lag_prediction(ctx: ex.Context, u_hi: float, a_leader: float, v_leader_peak: float, dt: float = 1e-3) -> dict:
+    """A-priori estimate of the lag that a saturated follower accumulates behind a leader that keeps accelerating, with NO controller model.
+
+    Linear plant at full input u_hi:  m dvB/dt = G_L u_hi - F_L (vB - v_lin).  The follower can match the leader's acceleration a_leader
+    only while  G_L u_hi - F_L (vA - v_lin) >= m a_leader, i.e. while the leader is slower than
+        v_crit = v_lin + (G_L u_hi - m a_leader) / F_L .
+    Above v_crit the deficit grows; the lag is the area between the speeds from v_crit until the follower catches the leader:
+    lag = max_t integral (vA - vB) dt, with vA ramping at a_leader up to v_leader_peak and vB following the saturated first-order law."""
+    F, G, m, v0 = ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.veh.v_lin
+    vc = v0 + (G * u_hi - m * a_leader) / F
+    if vc >= v_leader_peak:
+        return {"v_crit_mps": float(vc), "predicted_lag_m": 0.0}
+    vA = vB = vc
+    lag = best = 0.0
+    for _ in range(int(600 / dt)):
+        vA += (a_leader if vA < v_leader_peak else 0.0) * dt
+        vB += (G * u_hi - F * (vB - v0)) / m * dt
+        lag += (vA - vB) * dt
+        best = max(best, lag)
+        if vA >= v_leader_peak and vB >= vA:
+            break
+    return {"v_crit_mps": float(vc), "predicted_lag_m": float(best)}
+
+
+def overspeed_sweep(ctx: ex.Context, scenario: str = "q2_rolling", his=(0.85, 0.90, 0.9364, 0.97)) -> list[dict]:
+    from .controllers import LQRObserverController
+    from .observer import Observer
+    from .simulate import simulate
+    scn, _ = ex.matrix_scenarios(ctx)[scenario]
+    a_lead = max(scn.accel(t, 20.0) for t in np.arange(0, scn.T_end, 0.01))
+    rows = []
+    for hi in his:
+        c = LQRObserverController(ctx.design, Observer(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.obs_poles), ctx.u_lim[0], hi, ctx.m("lqr_k_aw"))
+        r = simulate(ex.make_plant("linear_full", ctx), c, scn, 100.0, ctx.m("dt"))
+        pred = saturation_lag_prediction(ctx, hi, a_lead, float(r.vA.max()))
+        rows.append({"u_hi": hi, "max_abs_e_simulated_m": float(np.max(np.abs(r.e))), **pred, "leader_accel_mps2": a_lead, "leader_peak_mps": float(r.vA.max())})
+    return rows

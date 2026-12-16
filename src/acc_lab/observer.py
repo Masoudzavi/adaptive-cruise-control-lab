@@ -1,4 +1,9 @@
-"""Two-state Luenberger observer on [e, e_dot] with measured y = e.
+"""SIGN CONVENTION (everywhere in this project): estimation error = TRUE - ESTIMATE, err = x - x_hat; its dynamics are
+ err' = (Ao - L Co) err + [0, 1]^T delta(t) with delta = e_ddot + (F_L/m) e_dot + (G_L/m) u (what the model leaves out).
+A positive delta pushes err positive. At standstill with the lowest command, delta = (G_L/m) u_min = -5.617 m/s^2, so err_2 -> -3.734 m/s
+(the estimate reads +3.734 m/s while the true rate is 0).
+
+Two-state Luenberger observer on [e, e_dot] with measured y = e.
 
 Model: e_ddot = a_A - (F_L/m) e_dot - (G_L/m) u. The observer assumes a_A = 0, so an unknown leader
 acceleration biases the estimate (ERRATA E11); with a_A = 0 and the true input u the error obeys
