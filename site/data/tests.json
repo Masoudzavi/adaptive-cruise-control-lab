@@ -1,5 +1,5 @@
 {
- "total": 121,
+ "total": 136,
  "per_file": {
   "test_analysis.py": 5,
   "test_config.py": 7,
@@ -8,6 +8,7 @@
   "test_observer.py": 3,
   "test_p2.py": 22,
   "test_p3c.py": 26,
+  "test_p3d.py": 15,
   "test_replay.py": 8,
   "test_simulate.py": 13,
   "test_site_data.py": 20,

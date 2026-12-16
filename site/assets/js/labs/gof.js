@@ -67,7 +67,7 @@ export async function mountGoF(host, { base = "" } = {}) {
     cS.set({ series: mkSeries("S"), vlines: vl, hlines: [{ y: 1, label: "|S| = 1" }] }); cT.set({ series: mkSeries("T"), vlines: vl, hlines: [{ y: 1, label: "|T| = 1" }] });
     cPS.set({ series: mkSeries("PS"), vlines: vl }); cCS.set({ series: mkSeries("CS"), vlines: vl });
     cL.set({ series: ids.map(id => ({ name: NAMES[id], color: COL[id], dash: DASH[id], x: ws, y: ws.map(w => 20 * Math.log10(N.cabs(Lf(id)(w)))) })), vlines: vl, hlines: [{ y: 0, label: "0 dB" }] });
-    cP.set({ series: ids.map(id => { let prev = 0, off = 0; return { name: NAMES[id], color: COL[id], dash: DASH[id], x: ws, y: ws.map(w => { let a = N.carg(Lf(id)(w)) * 180 / Math.PI + off; if (a - prev > 180) { off -= 360; a -= 360; } else if (a - prev < -180) { off += 360; a += 360; } prev = a; return a; }) }; }), vlines: vl, hlines: [{ y: -180, label: "−180°" }] });
+    cP.set({ series: ids.map(id => { const a0 = N.carg(Lf(id)(ws[0])) * 180 / Math.PI; let off = a0 > 0 ? -360 : 0, prev = a0 + off; return { name: NAMES[id], color: COL[id], dash: DASH[id], x: ws, y: ws.map(w => { let a = N.carg(Lf(id)(w)) * 180 / Math.PI + off; if (a - prev > 180) { off -= 360; a -= 360; } else if (a - prev < -180) { off += 360; a += 360; } prev = a; return a; }) }; }), vlines: vl, hlines: [{ y: -180, label: "−180°" }] });
     tbl.replaceChildren(el("caption", { text: "Peaks, margins and stability at the current gain k and delay" }), el("thead", {}, el("tr", {}, ...["Loop", "Ms", "Mt", "gain crossovers", "phase margin [deg]", "delay margin [s]", "stable at this k, no delay"].map(h => el("th", { scope: "col", text: h })))));
     const tb = el("tbody"); tbl.append(tb);
     let curText = [];
