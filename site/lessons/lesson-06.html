@@ -36,17 +36,17 @@ from acc_lab.site_data import OBS_WINDOWS, observer_estimate, run_case
 ctx = ex.Context.load()
 res, _ = run_case(ctx, &quot;nonlinear&quot;, &quot;realistic_stop&quot;, &quot;gap15&quot;, &quot;lqr_obs&quot;, T_end=ctx.rb(&quot;horizon&quot;))
 est = observer_estimate(ctx, res)           # same order as the controller: previous applied input
-err = est - res.edot
+err = res.edot - est   # estimation error = true minus estimate
 print(&quot;observer poles:&quot;, ctx.obs_poles)
 for name, a, b in OBS_WINDOWS:
     w = (res.t &gt;= a) &amp; (res.t &lt; b)
-    print(f&quot;{name:34s} t = {a:2.0f}-{b:2.0f} s: true rate within {np.abs(res.edot[w]).max():.2f} m/s, max |estimate - true rate| = {np.abs(err[w]).max():.3f} m/s&quot;)
+    print(f&quot;{name:34s} t = {a:2.0f}-{b:2.0f} s: true rate within {np.abs(res.edot[w]).max():.2f} m/s, max |true rate - estimate| = {np.abs(err[w]).max():.3f} m/s&quot;)
 k = int(round(69.9 / res.dt))
 print(f&quot;at t = 69.9 s: follower speed {res.vB[k]:.3f} m/s, input {res.u[k]:.2f} (limit {ctx.u_lim[0]}), true rate {res.edot[k]:.3f} m/s, estimate {est[k]:.3f} m/s&quot;)
 </code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_06.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 6">observer poles: [-2.0, -6.0]
-cruise, leader at constant speed   t = 30-44 s: true rate within 0.02 m/s, max |estimate - true rate| = 0.281 m/s
-leader braking                     t = 45-55 s: true rate within 1.40 m/s, max |estimate - true rate| = 2.447 m/s
-after the leader has stopped       t = 60-70 s: true rate within 0.00 m/s, max |estimate - true rate| = 3.734 m/s
+cruise, leader at constant speed   t = 30-44 s: true rate within 0.02 m/s, max |true rate - estimate| = 0.281 m/s
+leader braking                     t = 45-55 s: true rate within 1.40 m/s, max |true rate - estimate| = 2.447 m/s
+after the leader has stopped       t = 60-70 s: true rate within 0.00 m/s, max |true rate - estimate| = 3.734 m/s
 at t = 69.9 s: follower speed 0.000 m/s, input -1.20 (limit -1.2), true rate 0.000 m/s, estimate 3.734 m/s
 </pre>
 <h2>The bias after standstill</h2>
