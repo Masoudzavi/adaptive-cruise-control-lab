@@ -29,15 +29,26 @@ export class RunView {
     for (const s of [0.5, 1, 2, 4]) this.speedSel.append(el("option", { value: s, text: `${s}×` }));
     this.speedSel.value = "1";
     this.speedSel.addEventListener("change", () => { this.speed = +this.speedSel.value; });
-    this.range = el("input", { type: "range", min: this.tStart, step: "0.2", value: this.time, "aria-label": `Time cursor, ${this.cfg.label ?? "run"}` });
+    this.range = el("input", { type: "range", min: this.tStart, step: "any", value: this.time, "aria-label": `Time cursor, ${this.cfg.label ?? "run"}` });
     this.range.addEventListener("input", () => { this.pause(); this.setTime(+this.range.value); });
+    // step="any" so the cursor can land on an exact terminal event time (e.g. a collision at 48.63 s); arrows move in 0.2 s steps
+    this.range.addEventListener("keydown", ev => {
+      const k = { ArrowLeft: -0.2, ArrowDown: -0.2, ArrowRight: 0.2, ArrowUp: 0.2, PageUp: 2, PageDown: -2 }[ev.key];
+      if (k !== undefined) { ev.preventDefault(); this.pause(); this.setTime(+this.range.value + k); }
+      else if (ev.key === "Home") { ev.preventDefault(); this.pause(); this.setTime(this.tStart); }
+      else if (ev.key === "End") { ev.preventDefault(); this.pause(); this.setTime(this.tEnd); }
+    });
     this.readout = el("span", { class: "time", "aria-hidden": "true" });
     const scrub = el("div", { class: "scrub" }, this.range, this.readout);
     c.append(this.playBtn, el("label", {}, "Speed ", this.speedSel), scrub);
     return c;
   }
   setData(data, opts = {}) {
-    this.data = data; this.dt = data.t[1] - data.t[0]; this.tEnd = opts.tEnd ?? data.t[data.t.length - 1];
+    this.data = data; this.dt = data.t[1] - data.t[0];
+    const idsAll = this.cfg.controllers ?? Object.keys(data.controllers);
+    // playback ends at the last recorded terminal event of the displayed runs (the horizon when all of them completed)
+    const endTimes = idsAll.filter(i => data.controllers[i]).map(i => data.controllers[i].end.time_s);
+    this.tEnd = opts.tEnd ?? Math.max(...endTimes);
     this.range.max = this.tEnd; this.range.min = this.tStart;
     if (this.time > this.tEnd || this.time < this.tStart) this.time = this.tStart;
     this.range.value = this.time;
@@ -59,7 +70,7 @@ export class RunView {
   buildCharts() {
     this.charts.forEach(c => c.destroy()); this.charts = [];
     const d = this.data, C = d.controllers, tMax = this.tEnd;
-    const ser = key => this.ids.map(i => ({ ...SERIES[i], y: C[i][key] }));
+    const ser = key => this.ids.map(i => ({ ...SERIES[i], y: C[i][key], t: C[i].t, end: C[i].end }));
     const defs = this.cfg.charts(d, ser);
     for (const def of defs) {
       const ch = new LineChart(this.chartBox, { ...def, dt: this.dt, tMax, onTime: t => { this.pause(); this.setTime(t); } });

@@ -45,7 +45,9 @@ def _ramp_scn():
 # ---------------------------------------------------------------- matched design
 def test_matched_controllers_share_limits_observer_and_step(ctx):
     a, b = ex.make_controller("pid_obs", ctx), ex.make_controller("lqr_obs", ctx)
-    assert (a.u_min, a.u_max) == (b.u_min, b.u_max) == ctx.u_lim == (-1.2, 1.0)
+    assert (a.u_min, a.u_max) == (b.u_min, b.u_max) == ctx.u_lim
+    # P3C (4.2): the upper limit is the actuator ceiling 1 - u_ref, the source's -1.2 / 1.0 stay available as u_lim_source
+    assert ctx.u_lim_source == (-1.2, 1.0) and ctx.u_lim == pytest.approx((-1.2, 1.0 - ctx.lin.u_ref))
     assert np.allclose(a.observer.L, b.observer.L)
     assert np.allclose(a.observer.Ao, b.observer.Ao) and np.allclose(a.observer.Bo, b.observer.Bo)
     # the study uses one plant factory and one step size for everything
@@ -231,7 +233,9 @@ def test_source_style_profiles_exceed_the_top_speed_and_the_follower_falls_behin
         assert out["nonlinear"][1] == pytest.approx(v_top, abs=0.05)       # follower saturates at the force balance
         assert out["nonlinear"][2] > 1000.0                                 # over a kilometre behind
         assert out["linear_full"][1] > v_top + 10                           # negative case: the linear plant has no ceiling
-        assert out["linear_full"][2] < 10.0
+        # P3C (4.2): with the source limit 1.0 this stayed under 10 m; the actuator-consistent ceiling 1 - u_ref = 0.936 gives 14.0 m.
+        # Still a tiny fraction of the nonlinear >1000 m, which is what this negative contrast is about; the change is reported, not hidden.
+        assert out["linear_full"][2] < 20.0 and out["linear_full"][2] < out["nonlinear"][2] / 50
 
 
 def test_realistic_profiles_stay_below_the_top_speed(ctx):

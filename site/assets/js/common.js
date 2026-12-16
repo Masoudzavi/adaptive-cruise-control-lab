@@ -62,6 +62,19 @@ export function interp(t, arr, dt) {
   return i >= arr.length - 1 ? arr[arr.length - 1] : arr[i] * (1 - f) + arr[i + 1] * f;
 }
 
+/** Linear interpolation on an explicit time vector `ts`. Clamps at both ends: nothing is extrapolated past the last sample
+ *  (a terminated run keeps its terminal state). */
+export function interpT(t, ts, ys) {
+  const n = ts.length;
+  if (t <= ts[0]) return ys[0];
+  if (t >= ts[n - 1]) return ys[n - 1];
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; }
+  const f = (t - ts[lo]) / (ts[hi] - ts[lo]);
+  return ys[lo] * (1 - f) + ys[hi] * f;
+}
+export const collided = c => c.end && c.end.reason === "collision";
+
 // One site-wide definition of the distances (used on every page that shows a gap).
 export const GAP_DEF = "Spacing is measured front bumper to front bumper. The bumper gap is the free distance from the leader's rear bumper to the follower's front bumper: bumper gap = spacing \u2212 4.5 m vehicle length (assumed). The controllers regulate the spacing; the error is e = spacing \u2212 desired spacing (positive: farther than desired).";
 export const spacingText = (spacing, L) => `${fmt(spacing, 0)} m spacing (${fmt(spacing - L, 1)} m bumper gap)`;

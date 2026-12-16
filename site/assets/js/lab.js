@@ -1,4 +1,4 @@
-import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, GAP_DEF, spacingText } from "./common.js";
+import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, GAP_DEF, spacingText, collided } from "./common.js";
 import { RunView } from "./runview.js";
 
 initTheme(); initFooter();
@@ -31,12 +31,16 @@ const view = new RunView($("#lab-view"), {
   charts: (d, ser) => {
     const top = idx.top_speed_mps, nl = d.plant === "nonlinear";
     let eNote = null;
-    if (nl && d.scenario.endsWith("stop")) {
+    const crashed = view.ids.filter(i => collided(d.controllers[i]));
+    const crashText = crashed.map(i => `${SERIES[i].name.split(" (")[0]} at ${fmt(d.controllers[i].end.time_s, 2)} s (bumper gap ${fmt(d.controllers[i].end.bumper_gap_m, 2)} m)`).join("; ");
+    if (crashed.length) {
+      eNote = `Collision: ${crashText}. The simulation is terminated at that event: each curve ends with a ✕ and nothing is drawn or extrapolated after it. These runs never reach standstill, so the final-error statement for stopped runs does not apply.`;
+    } else if (nl && d.scenario.endsWith("stop")) {
       const fin = view.ids.map(i => `${SERIES[i].name.split(" (")[0]} ${fmt(d.controllers[i].e[d.controllers[i].e.length - 1], 2)} m`).join(", ");
       eNote = `Both vehicles end at rest. The follower cannot reverse (the nonlinear plant forbids it), so a final error remains: ${fin}. Negative means closer than the desired spacing.`;
     }
     const sat = view.ids.map(i => { const m = d.controllers[i].metrics; return `${SERIES[i].name.split(" (")[0]}: ${fmt(m.time_at_saturation_moving_s, 1)} s moving, ${fmt(m.time_at_saturation_standing_s, 1)} s standing still`; }).join("; ");
-    const uNote = `Time at an input limit is split by whether the follower moves (speed above ${idx.standstill_speed_mps} m/s). ${sat}. ` + (d.scenario.endsWith("stop")
+    const uNote = `Time at an input limit is split by whether the follower moves (speed above ${idx.standstill_speed_mps} m/s). ${sat}. ` + (crashed.length ? "Totals cover the time up to the termination event." : d.scenario.endsWith("stop")
       ? "After the vehicles stop, the error is not zero (the follower cannot reverse), so the controller keeps demanding braking and the input sits at its lower limit. That is standstill braking against the brake or the road, not control effort while driving."
       : "");
     return [

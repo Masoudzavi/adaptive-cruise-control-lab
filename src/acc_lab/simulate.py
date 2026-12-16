@@ -84,7 +84,7 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
     rng = np.random.default_rng(seed)
     controller.reset()
     xA, vA, xB, vB = gap, scn.vA0, 0.0, scn.vA0     # e(0) = 0, e_dot(0) = 0 as in the source
-    names = ("t", "e", "edot", "u", "u_unsat", "sat", "vA", "vB", "xA", "xB", "eta", "aB", "bumper_gap")
+    names = ("t", "e", "edot", "u", "u_unsat", "u_cmd", "sat", "vA", "vB", "xA", "xB", "eta", "aB", "bumper_gap")
     cols = {k: np.zeros(n + 1) for k in names}
     e_hist, ed_hist, u_cmd = [0.0], [0.0], []
     collision_time, close_time = None, None
@@ -93,9 +93,11 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
         raise ValueError(observer_input)
     L = plant.vehicle_length
 
-    def log(k, t, u):
+    def log(k, t, u, uc=0.0):
         cols["t"][k], cols["e"][k], cols["edot"][k] = t, xA - gap - xB, vA - vB
-        cols["u"][k], cols["u_unsat"][k] = u, getattr(controller, "u_unsat", u)
+        # u = increment the plant received (after actuator delay); u_cmd = limited command of the controller at the update that
+        # produced it (undelayed); u_unsat = the controller's unsaturated request at that same update; sat = u_cmd != u_unsat
+        cols["u"][k], cols["u_unsat"][k], cols["u_cmd"][k] = u, getattr(controller, "u_unsat", u), uc
         cols["sat"][k] = float(getattr(controller, "saturated", False))
         cols["eta"][k] = getattr(controller, "eta", 0.0)
         cols["vA"][k], cols["vB"][k], cols["xA"][k], cols["xB"][k] = vA, vB, xA, xB
@@ -137,7 +139,7 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
         xB += dt / 2 * (vB + vB_new)
         xA, vA, vB = xA_new, vA_new, vB_new
         e_hist.append(xA - gap - xB); ed_hist.append(vA - vB)
-        log(k + 1, (k + 1) * dt, u)
+        log(k + 1, (k + 1) * dt, u, u_cmd[k])
         if L is not None:
             g_now = xA - xB - L
             if plant.min_gap is not None and close_time is None and g_now < plant.min_gap:
@@ -146,7 +148,7 @@ def simulate(plant: Plant, controller, scn: Scenario, gap: float, dt: float, T_e
                 collision_time, last = (k + 1) * dt, k + 1
                 break
     sl = slice(0, last + 1)
-    extras = {"eta": cols["eta"][sl], "aB": cols["aB"][sl], "close_time": close_time}
+    extras = {"eta": cols["eta"][sl], "aB": cols["aB"][sl], "close_time": close_time, "u_cmd": cols["u_cmd"][sl]}
     if L is not None:
         extras["bumper_gap"] = cols["bumper_gap"][sl]
     return SimResult(cols["t"][sl], cols["e"][sl], cols["edot"][sl], cols["u"][sl], cols["u_unsat"][sl],

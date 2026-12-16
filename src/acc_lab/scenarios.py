@@ -21,6 +21,7 @@ class Scenario:
     description: str = ""
     v_min: float | None = None  # leader speed floor/ceiling enforced exactly inside a step (None: 0 if clamped)
     v_max: float | None = None
+    phases: tuple | None = None  # (t_accel_start, t_accel_end, t_brake) for the realistic profiles, else None
 
 
 def _cfg(cfg):
@@ -116,7 +117,7 @@ def realistic(kind: str, cfg=None) -> Scenario:
         return (a_up if t0 <= t < tb else 0.0) + (a_br if t >= tb else 0.0)
     return Scenario(f"realistic_{kind}", accel, v0, T, True, None,
                     f"leader {v0:g}->{vc:g} m/s at {a_up:+g}, brake {a_br:g} m/s^2 to {floor:g} m/s (assumed)",
-                    v_min=floor, v_max=vc)
+                    v_min=floor, v_max=vc, phases=(t0, t0 + (vc - v0) / a_up, tb))
 
 
 def with_clamp(s: Scenario) -> Scenario:

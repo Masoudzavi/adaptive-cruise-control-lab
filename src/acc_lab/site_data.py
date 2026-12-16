@@ -34,10 +34,26 @@ def _r(a, nd=4):
     return [round(float(x), nd) for x in a]
 
 
+def _export_index(res: SimResult, step: int) -> np.ndarray:
+    """Every `step`-th sample PLUS the exact terminal sample (the collision sample when the run ended early)."""
+    n = len(res.t)
+    ix = list(range(0, n, step))
+    if ix[-1] != n - 1:
+        ix.append(n - 1)
+    return np.array(ix)
+
+
 def _series(res: SimResult, step: int) -> dict:
-    sl = slice(None, None, step)
-    return {"e": _r(res.e[sl]), "u": _r(res.u[sl]), "vB": _r(res.vB[sl]), "xB": _r(res.xB[sl], 3),
-            "bumper_gap": _r(res.bumper_gap[sl], 3)}
+    """Per-controller series on the controller's OWN time vector, ending at its terminal sample.
+
+    `end` is the terminal event: reason 'collision' (simulation terminated, no later motion exists) or 'horizon'.
+    xA and vA are the leader's values at the same times so each controller row is self-contained."""
+    ix = _export_index(res, step)
+    end = {"time_s": round(float(res.t[-1]), 4), "reason": "collision" if res.collision_time is not None else "horizon",
+           "bumper_gap_m": round(float(res.bumper_gap[-1]), 4), "follower_speed_mps": round(float(res.vB[-1]), 4),
+           "leader_speed_mps": round(float(res.vA[-1]), 4), "sample_index": int(len(res.t) - 1)}
+    return {"t": _r(res.t[ix], 3), "e": _r(res.e[ix]), "u": _r(res.u[ix]), "vB": _r(res.vB[ix]), "xB": _r(res.xB[ix], 3),
+            "bumper_gap": _r(res.bumper_gap[ix], 3), "xA": _r(res.xA[ix], 3), "vA": _r(res.vA[ix]), "end": end}
 
 
 def _step(ctx: ex.Context, res: SimResult) -> int:
@@ -54,11 +70,11 @@ def _git_commit(root: pathlib.Path) -> tuple[str, bool]:
 
 
 def run_case(ctx: ex.Context, plant_kind: str, scenario: str, gap: str, controller: str, *, mass_scale=1.0,
-             drag_scale=1.0, brake_scale=1.0, T_end=None, **sim_kw) -> tuple[SimResult, dict]:
+             drag_scale=1.0, brake_scale=1.0, T_end=None, dt=None, **sim_kw) -> tuple[SimResult, dict]:
     scn, _ = ex.matrix_scenarios(ctx)[scenario]
     plant = ex.make_plant(plant_kind, ctx, mass_scale=mass_scale, drag_scale=drag_scale,
                           brake_gain=ctx.brake_gain_default * brake_scale)
-    res = simulate(plant, ex.make_controller(controller, ctx), scn, ctx.gaps[gap], ctx.m("dt"), T_end=T_end, **sim_kw)
+    res = simulate(plant, ex.make_controller(controller, ctx), scn, ctx.gaps[gap], ctx.m("dt") if dt is None else dt, T_end=T_end, **sim_kw)
     return res, ex.metrics(res, scn)
 
 
@@ -80,14 +96,16 @@ def build_lab(ctx: ex.Context, out: pathlib.Path) -> dict:
     for plant in ("linear_full", "nonlinear"):
         for scen, (scn, label) in scenarios.items():
             for gap, gap_m in ctx.gaps.items():
-                ctrls, leader, t_ref = {}, None, None
+                ctrls, longest = {}, None
                 for c in ex.CONTROLLERS:
                     res, met = run_case(ctx, plant, scen, gap, c)
                     step = _step(ctx, res)
-                    if leader is None:
-                        t_ref = res.t[::step]
-                        leader = {"vA": _r(res.vA[::step]), "xA": _r(res.xA[::step], 3)}
+                    if longest is None or len(res.t) > len(longest[0].t):
+                        longest = (res, step)
                     ctrls[c] = {**_series(res, step), "metrics": _clean(met)}
+                lres, lstep = longest        # the leader does not depend on the follower: take it from the longest run
+                t_ref = lres.t[::lstep]
+                leader = {"vA": _r(lres.vA[::lstep]), "xA": _r(lres.xA[::lstep], 3)}
                 rid = f"{plant}__{scen}__{gap}"
                 body = {"id": rid, "plant": plant, "scenario": scen, "gap": gap, "gap_m": gap_m,
                         "scenario_label": label, "t": _r(t_ref, 3), "leader": leader, "controllers": ctrls}
@@ -137,6 +155,7 @@ def build_whatif(ctx: ex.Context, out: pathlib.Path, scenario="realistic_stop", 
                 res, met = run_case(ctx, "nonlinear", scenario, gap, c, T_end=ctx.rb("horizon"), **kwargs)
                 step = _step(ctx, res)
                 if leader is None:
+                    assert res.collision_time is None, "the first (nominal) what-if run must be complete: it carries the leader"
                     t_ref = res.t[::step]
                     leader = {"vA": _r(res.vA[::step]), "xA": _r(res.xA[::step], 3)}
                 entry["controllers"][c] = {**_series(res, step), "metrics": _clean(met)}
@@ -172,7 +191,7 @@ def threshold_text(thr: dict) -> str:
         b = thr[c]
         parts.append(f"{label}: collides at brake-gain scale {b['collides_up_to']:.4f}, no collision at {b['no_collision_from']:.4f}")
     return ("Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width "
-            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default braking, -5617 N at the lowest command). " + "; ".join(parts) + ".")
+            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default brake gain: brake actuator force -5319 N at the lowest command, which is -5617 N net at 20 m/s after the 298 N of resistance). " + "; ".join(parts) + ".")
 
 
 def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path) -> dict:
@@ -184,7 +203,7 @@ def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path
     f1["note"] = "nonlinear plant, realistic stop, 15 m desired gap, default brake gain, no noise or delay"
     thr = {c: brake_threshold(ctx, c, lo=0.3, hi=0.7) for c in ex.MATCHED}
     f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"], "text": threshold_text(thr),
-          "note": "bisection on the brake-gain scale (1 = default G_L, braking force -5617 N at the lowest command); "
+          "note": "bisection on the brake-gain scale (1 = default G_L; at the lowest command the brake actuator force is -5319 N and the NET force at 20 m/s is -5617 N); "
                   "below the first value the run collides, from the second value it does not"}
     # historical replay: the PID standard profile as written (errata E1)
     from .controllers import pid_gains_from_config
