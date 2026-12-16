@@ -70,6 +70,7 @@ def values() -> dict:
     f("top_speed", J("site/data/top_speed.json")["top_speed_mps"], 2)
     q = [M["lqr"]["alpha_scale"] * r for r in M["lqr"]["Q_ratio"]]
     f("alpha", M["lqr"]["alpha_scale"], 0); f("Rw", M["lqr"]["R"], 0); f("q1", q[0], 2); f("q2", q[1], 0); f("q3", q[2], 2)
+    f("r1", M["lqr"]["Q_ratio"][0], 3); f("r2", M["lqr"]["Q_ratio"][1], 1); f("r3", M["lqr"]["Q_ratio"][2], 2)
     f("FLm", M["plant"]["F_L"] / M["plant"]["m"], 4); f("GLm", M["plant"]["G_L"] / M["plant"]["m"], 3); f("mFL", M["plant"]["m"] / M["plant"]["F_L"], 1)
     f("accel_full_brake", ch["net_force_at_v_lin_and_min_command_N"] / M["plant"]["m"], 3)
     for k, lab in (("pid_ideal_rate", "ideal"), ("pid_obs", "pid"), ("lqr_obs", "lqr")):
@@ -127,6 +128,20 @@ def code_block(name: str) -> str:
             f'<p class="small muted">Run it yourself: <code>python lessons/{name}</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of {name}">{html.escape(out)}</pre>')
 
 
+LESSON_LAB = {3: ("pid", "PID and pole-placement laboratory"), 6: ("lqr", "LQR and Lyapunov laboratory"), 7: ("observer", "Observer laboratory"), 8: ("gof", "Gang-of-Four laboratory")}
+LESSON_FIGS = {2: "", 3: "requirements", 4: "anti-windup", 5: "lqr-weight-sweep", 6: "lyapunov-ellipsoid", 7: "observer-error", 8: "gang-of-four", 9: "matched-comparison", 10: "braking-boundary"}
+
+
+def lesson_links(n):
+    parts = []
+    if n in LESSON_LAB:
+        k, t = LESSON_LAB[n]; parts.append(f'<a class="btn sm primary" href="../labs/{k}.html">Open: {html.escape(t)}</a>')
+    if LESSON_FIGS.get(n):
+        parts.append(f'<a class="btn sm" href="../gallery.html#{LESSON_FIGS[n]}">Figure in the Research Gallery</a>')
+    parts.append('<a class="btn sm" href="../lessons/index.html">All lessons</a>')
+    return f'<nav class="lesson-links" aria-label="Related material">{"".join(parts)}</nav>'
+
+
 def errata_box(eid: str) -> str:
     e = next(x for x in J("site/data/errata.json") if x["id"] == eid)
     return (f'<aside class="callout warn" aria-label="Erratum {eid}"><strong>Erratum {eid} in the source: why it matters here</strong>'
@@ -159,7 +174,13 @@ def build(head, foot, NAV_LABS=True):
                 missing.add(f"{meta['n']}:{m.group(1)}"); return "??"
             return V[m.group(1)]
         s = re.sub(r"\{\{v:(\w+)\}\}", val, s)
-        s = re.sub(r"\{\{fig:(\w+)\}\}", lambda m: f'<figure class="fig"><div role="group">{FIGS[m.group(1)][1]}</div><figcaption>{html.escape(FIGS[m.group(1)][0])}</figcaption></figure>', s)
+        def figure(m):
+            import p3e_diagrams as dg
+            k = {"observer": "obs"}.get(m.group(1), m.group(1))
+            if k in dg.DIAGRAMS:
+                title, sub, fn, _ = dg.DIAGRAMS[k]; return f'<figure class="fig dgfig">{fn()}<figcaption><strong>{html.escape(title)}.</strong> {html.escape(sub)} Schematic.</figcaption></figure>'
+            return f'<figure class="fig"><div role="group">{FIGS[k][1]}</div><figcaption>{html.escape(FIGS[k][0])}</figcaption></figure>'
+        s = re.sub(r"\{\{fig:(\w+)\}\}", figure, s)
         s = re.sub(r"<!--demo:(\w+)-->", lambda m: f'<div class="demo" data-demo="{m.group(1)}" aria-live="polite"><p class="note">Loading the demonstration (it needs JavaScript).</p></div>', s)
         return s
     pages = []
@@ -171,7 +192,7 @@ def build(head, foot, NAV_LABS=True):
         prev = f'<a class="btn" href="lesson-{n - 1:02d}.html">← Lesson {n - 1}</a>' if n > 1 else '<a class="btn" href="index.html">All lessons</a>'
         nxt = f'<a class="btn primary" href="lesson-{n + 1:02d}.html">Lesson {n + 1} →</a>' if n < 10 else '<a class="btn" href="../method.html">Method and verification</a>'
         page = (f'<p class="muted small">Lesson {n} of 10 · about {meta["minutes"]} minutes · <span class="chip">{html.escape(meta["level"])}</span></p><h1>{html.escape(meta["title"])}</h1>'
-                f'<p class="lead"><strong>Goal:</strong> {html.escape(meta["goal"])}</p><p class="glossary" id="gap-def"></p>{toc}{body}'
+                f'<p class="lead"><strong>Goal:</strong> {html.escape(meta["goal"])}</p><p class="glossary" id="gap-def"></p>{toc}{lesson_links(n)}{body}'
                 f'{errata_box(meta["errata"])}'
                 f'<p class="src-map"><strong>Where this comes from.</strong> {html.escape(meta["source"])} Python: {html.escape(meta["python"])}. Checks: {html.escape(meta["tests"])}.</p>'
                 f'<div class="lesson-nav">{prev}{nxt}</div>')

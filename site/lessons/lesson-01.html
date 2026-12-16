@@ -16,18 +16,19 @@
 <a class="brand" href="../index.html">ACC Lab</a>
 <nav aria-label="Main">
 <a href="../index.html">Home</a>
-<a href="../lab.html">Lab</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../replay.html">Replay and errata</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../labs/index.html">Labs</a>
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../labs/index.html">Labs</a>
+<a href="../gallery.html">Gallery</a>
+<a href="../lab.html">Runs</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../replay.html">Errata</a>
 <a href="../method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 1 of 10 · about 40 minutes · <span class="chip">Levels 1 to 3</span></p><h1>The ACC problem from first principles</h1><p class="lead"><strong>Goal:</strong> Turn &quot;keep a safe distance behind the car in front&quot; into one signal, e, with a sign, a unit and a requirement that can be checked.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul>
+<p class="muted small">Lesson 1 of 10 · about 40 minutes · <span class="chip">Levels 1 to 3</span></p><h1>The ACC problem from first principles</h1><p class="lead"><strong>Goal:</strong> Turn &quot;keep a safe distance behind the car in front&quot; into one signal, e, with a sign, a unit and a requirement that can be checked.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> Why a distance, and why only one number</h2>
 <p>Picture driving behind another car. You do not need its exact speed or acceleration to feel whether you are too close: you watch the <strong>gap</strong>. An adaptive cruise control (ACC) does the same with a radar. It measures how far the car in front is, compares that with the distance you asked for, and uses the throttle and the brakes to bring the difference back to zero.</p>

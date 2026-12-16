@@ -61,7 +61,7 @@ export async function mountLQR(host, { base = "" } = {}) {
     const step = 5, ts = sim.t.filter((_, i) => i % step === 0), Vs = V.filter((_, i) => i % step === 0);
     vChart.set({ series: [{ name: "V(t) along the trajectory", color: "var(--s1)", x: ts, y: Vs.map(v => Math.max(v, 1e-9)) },
       { name: "guaranteed bound V(0)·exp(−t·λmin(Q̄)/λmax(P))", color: "var(--s3)", dash: "6 4", x: ts, y: ts.map(t => Math.max(V[0] * Math.exp(-rate * t), 1e-9)) }] });
-    cap.textContent = `The surface is the level set V = ${fmt(V[0], 1)} through the starting point (grey); the coloured surface is the level set the state is on now (V = ${fmt(V[Math.min(V.length - 1, Math.round(st.t / 0.02))], 2)}). The path always crosses to smaller level sets: that is what V̇ = −xᵀ(Q + KᵀRK)x < 0 means. Each axis is scaled to the size of the starting level set.`;
+    cap.textContent = `The surface is the level set V = ${fmt(V[0], 1)} through the starting point (the shaded surface); the orange rings are the level set the state is on now (V = ${fmt(V[Math.min(V.length - 1, Math.round(st.t / 0.02))], 2)}). The path always crosses to smaller level sets: that is what V̇ = −xᵀ(Q + KᵀRK)x < 0 means. Each axis is scaled to the size of the starting level set.`;
     paint();
   }
   // ---- 3-D drawing (orthographic projection, no libraries)
@@ -88,14 +88,40 @@ export async function mountLQR(host, { base = "" } = {}) {
         line(pts, col, wd, dash);
       }
     };
+    // shaded translucent surface of the starting level set: depth-sorted quads (painter's algorithm), light from the viewer
+    const shade = (c, alpha) => {
+      const ax = [0, 1, 2].map(i => ({ r: Math.sqrt(c / D.lamP[i]), v: [0, 1, 2].map(j => D.vecP[j][i]) }));
+      const pt = (th, ph) => { const d = [Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)]; return [0, 1, 2].map(m => d[0] * ax[0].r * ax[0].v[m] + d[1] * ax[1].r * ax[1].v[m] + d[2] * ax[2].r * ax[2].v[m]); };
+      const dep = x => { const u = [x[0] / h[0], x[1] / h[1], x[2] / h[2]]; return sp * (cy * u[0] - sy * u[1]) + cp * (sy * u[0] + cy * u[1]); };
+      const NT = 28, NP = 14, quads = [];
+      for (let i = 0; i < NT; i++) for (let j = 0; j < NP; j++) {
+        const t0 = i / NT * 2 * Math.PI, t1 = (i + 1) / NT * 2 * Math.PI, p0 = j / NP * Math.PI, p1 = (j + 1) / NP * Math.PI;
+        const q = [pt(t0, p0), pt(t1, p0), pt(t1, p1), pt(t0, p1)];
+        const mid = [0, 1, 2].map(m => (q[0][m] + q[1][m] + q[2][m] + q[3][m]) / 4);
+        quads.push({ q, d: dep(mid) });
+      }
+      quads.sort((m, n) => m.d - n.d);
+      const rgb = (acc.startsWith("#") && acc.length === 7) ? [1, 3, 5].map(i => parseInt(acc.slice(i, i + 2), 16)) : [37, 125, 224];
+      for (const { q, d } of quads) {
+        const lit = 0.5 + 0.5 * Math.max(-1, Math.min(1, d));
+        ctx.beginPath(); q.map(proj).forEach((z, i) => (i ? ctx.lineTo(X(z), Y(z)) : ctx.moveTo(X(z), Y(z)))); ctx.closePath();
+        ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(alpha * (0.5 + lit)).toFixed(3)})`; ctx.fill();
+      }
+    };
+    shade(c0, 0.2);
+    // principal axes of P with eigenvalue labels
+    [0, 1, 2].forEach(i => { const r = Math.sqrt(c0 / D.lamP[i]), v = [0, 1, 2].map(j => D.vecP[j][i] * r); line([proj(v.map(z => -z)), proj(v)], ink, 1.2, [2, 3]); });
+    ctx.fillStyle = ink; ctx.font = "12px system-ui,sans-serif"; ctx.textAlign = "right"; D.lamP.forEach((l, i) => ctx.fillText(`principal axis ${i + 1}: λ(P) = ${fmt(l, 2)}`, W - 12, 22 + 16 * i)); ctx.textAlign = "left";
     ring(c0, grid, 1);
     if (c1 < c0 * 0.999) ring(c1, acc2, 1.6);
     // trajectory
-    line(traj.x.filter((_, i) => i % 3 === 0).map(proj), grid, 1.6, [4, 4]);   // the whole path, faint
+    line(traj.x.filter((_, i) => i % 3 === 0).map(proj), ink, 1.4, [4, 4]);   // the whole path, faint
     const pts = traj.x.filter((_, i) => i % 3 === 0 && i <= k + 2).map(proj);
     if (pts.length > 1) line(pts, acc, 2.4);
     const now = proj(traj.x[k]); ctx.beginPath(); ctx.arc(X(now), Y(now), 5, 0, 7); ctx.fillStyle = acc; ctx.fill();
     const st0 = proj(traj.x[0]); ctx.beginPath(); ctx.arc(X(st0), Y(st0), 4, 0, 7); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = cssVar("--ink") || ink; ctx.font = "600 13px system-ui,sans-serif"; ctx.fillText(`V(x) = ${fmt(c1, 1)} of ${fmt(c0, 1)} (cost still to pay)`, 12, 22);
+    ctx.font = "12px system-ui,sans-serif"; ctx.fillStyle = ink; ctx.fillText("shaded: V = V(x\u2080)   orange rings: current level set   blue: trajectory", 12, H - 10);
   }
   new ResizeObserver(paint).observe(cv); document.addEventListener("themechange", paint);
   cv.addEventListener("keydown", e => { const d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (e.key === "+" || e.key === "=") { e.preventDefault(); st.zoom = clampZoom(st.zoom * 1.1); setView(); return; } if (e.key === "-") { e.preventDefault(); st.zoom = clampZoom(st.zoom / 1.1); setView(); return; } if (e.key === "0") { e.preventDefault(); Object.assign(st, { yaw: 0.9, pitch: 0.45, zoom: 1 }); setView(); return; } if (d) { e.preventDefault(); st.yaw += d[0]; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + d[1])); s.yaw.set(st.yaw); s.pitch.set(st.pitch); paint(); } });

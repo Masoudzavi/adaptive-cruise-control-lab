@@ -12,11 +12,12 @@ SITE = ROOT / "site"
 sys.path.insert(0, str(ROOT / "scripts"))
 from lessons_content import LESSONS  # noqa: E402
 
-NAV = [("index.html", "Home", "home"), ("lab.html", "Lab", "lab"), ("frequency.html", "Frequency", "freq"), ("replay.html", "Replay and errata", "replay"),
-       ("robustness.html", "Robustness", "rob"), ("labs/index.html", "Labs", "labs"), ("lessons/index.html", "Lessons", "lessons"), ("method.html", "Method", "method")]
+NAV = [("index.html", "Home", "home"), ("lessons/index.html", "Lessons", "lessons"), ("labs/index.html", "Labs", "labs"), ("gallery.html", "Gallery", "gallery"), ("lab.html", "Runs", "lab"),
+       ("frequency.html", "Frequency", "freq"), ("robustness.html", "Robustness", "rob"), ("replay.html", "Errata", "replay"), ("method.html", "Method", "method")]
 
 
 def head(title, key, base):
+    main = '<main id="main" class="flow">' if key == "home" else '<main id="main" class="wrap">'
     nav = "\n".join(f'<a href="{base}{h}"{" aria-current=\"page\"" if k == key else ""}>{t}</a>' for h, t, k in NAV)
     return f'''<!doctype html>
 <html lang="en">
@@ -38,7 +39,7 @@ def head(title, key, base):
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
-<main id="main" class="wrap">
+{main}
 '''
 
 
@@ -178,6 +179,9 @@ def main():
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
         (SITE / fn).write_text(head(title, key, "") + body + foot(js, ""), encoding="utf8")
+    import p3e_pages
+    (SITE / "index.html").write_text(head("Home", "home", "") + NOSCRIPT + p3e_pages.index_body().replace("{b}", "") + foot("home.js", ""), encoding="utf8")
+    (SITE / "gallery.html").write_text(head("Research Gallery", "gallery", "") + p3e_pages.gallery_body().replace("{b}", "") + foot("stubroot.js", ""), encoding="utf8")
     nmath = p3d_build.build(head, foot)
     print("built", len(PAGES) + 1 + 10 + 5, "pages;", nmath, "formulas typeset")
 

@@ -9,6 +9,7 @@
 <p>The controller asks for $u_{req}=k_Pe+k_D\dot e+\eta$ with the integrator state $\dot\eta=k_Ie$. The actuator can only apply $u=\operatorname{sat}(u_{req})$, clipped to $[u_{min},u_{max}]$. With back-calculation the integrator becomes</p>
 $$\dot\eta \;=\; k_I\,e \;+\; \frac{1}{T_t}\big(u-u_{req}\big) ,$$
 <p>where $T_t$ is a tracking time constant ($0.1$ s here, an assumption written in the configuration). If there is no saturation $u=u_{req}$ and the extra term is zero. If $u_{req}$ exceeds the limit, $u-u_{req}<0$ pulls $\eta$ down at the rate $1/T_t$, which pins $u_{req}$ near the limit instead of letting it grow without bound.</p>
+{{fig:aw}}
 <div class="callout warn"><strong>Which limit?</strong>The source scripts clip the increment $u$ to $[-1.2,\,1.0]$. But the actuator command is $u_{ref}+u$ and a throttle cannot exceed 1, so the upper bound on the <em>increment</em> must be $1-u_{ref}={{v:u_ceiling}}$. The corrected levels use $[-1.2,\,{{v:u_ceiling}}]$; the historical replay keeps the source's 1.0 untouched. At lesson 9's results the difference is below 1 % of IAE.</div>
 <p>At the lower bound, $-1.2$, the follower brakes at about {{v:accel_full_brake}} m/s², so a deep brake saturates for a longer time than an acceleration.</p>
 </section>

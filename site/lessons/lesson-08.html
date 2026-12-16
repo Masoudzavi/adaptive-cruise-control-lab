@@ -16,18 +16,19 @@
 <a class="brand" href="../index.html">ACC Lab</a>
 <nav aria-label="Main">
 <a href="../index.html">Home</a>
-<a href="../lab.html">Lab</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../replay.html">Replay and errata</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../labs/index.html">Labs</a>
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../labs/index.html">Labs</a>
+<a href="../gallery.html">Gallery</a>
+<a href="../lab.html">Runs</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../replay.html">Errata</a>
 <a href="../method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 8 of 10 · about 65 minutes · <span class="chip">Level 2</span></p><h1>Frequency domain and the Gang of Four</h1><p class="lead"><strong>Goal:</strong> Read a loop in the frequency domain: gain and phase margins, the delay margin, the four closed-loop transfer functions that actually matter, and the sign mistakes that make a Bode plot lie.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul>
+<p class="muted small">Lesson 8 of 10 · about 65 minutes · <span class="chip">Level 2</span></p><h1>Frequency domain and the Gang of Four</h1><p class="lead"><strong>Goal:</strong> Read a loop in the frequency domain: gain and phase margins, the delay margin, the four closed-loop transfer functions that actually matter, and the sign mistakes that make a Bode plot lie.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm primary" href="../labs/gof.html">Open: Gang-of-Four laboratory</a><a class="btn sm" href="../gallery.html#gang-of-four">Figure in the Research Gallery</a><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> Push the loop with sine waves</h2>
 <p>Instead of asking how a loop answers one particular leader, ask how it answers <em>every</em> sine wave. A slow sine is a leader that eases off over a minute. A fast sine is radar noise. For each frequency, the loop has a gain (how much it amplifies) and a phase (how late it answers). If, at the frequency where the loop gain is exactly 1, the answer arrives too late by half a cycle, feedback becomes a push in the wrong direction and the loop is on the edge of instability. How far you are from that edge is a <strong>margin</strong>.</p>

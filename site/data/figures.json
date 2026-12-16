@@ -1,0 +1,211 @@
+[
+ {
+  "id": "lyapunov-ellipsoid",
+  "title": "The Lyapunov energy bowl of the LQR design",
+  "caption": "Nested level sets of V = x\u1d40Px in the (e, \u0117, \u03b7) space, with the closed-loop trajectory sliding to the origin.",
+  "how_to_read": "Every point on one ellipsoid has the same remaining optimal cost. The trajectory crosses each ellipsoid inward, which is V\u0307 < 0. The long axis is the direction in which the bowl is flattest (smallest eigenvalue of P).",
+  "level": "Level 2 (linear, unsaturated)",
+  "sources": [
+   "site/data/model.json (P, K, plant)"
+  ],
+  "lesson": 6,
+  "lab": "labs/lqr.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/lyapunov-ellipsoid-light.svg",
+    "png": "assets/gallery/lyapunov-ellipsoid-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/lyapunov-ellipsoid-dark.svg",
+    "png": "assets/gallery/lyapunov-ellipsoid-dark.png"
+   }
+  }
+ },
+ {
+  "id": "matched-comparison",
+  "title": "Matched controller comparison, realistic stop",
+  "caption": "Speed, bumper gap and distance error of the three controllers on the same plant, limits and leader.",
+  "how_to_read": "The leader brakes to a stop from 30 m/s. Lower curves of |e| and a higher minimum gap are better. The measured-rate PID is a reference that isolates the cost of estimating the rate.",
+  "level": "Level 3 (nonlinear)",
+  "sources": [
+   "site/data/runs/nonlinear__realistic_stop__gap15.json"
+  ],
+  "lesson": 9,
+  "lab": "lab.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/matched-comparison-light.svg",
+    "png": "assets/gallery/matched-comparison-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/matched-comparison-dark.svg",
+    "png": "assets/gallery/matched-comparison-dark.png"
+   }
+  }
+ },
+ {
+  "id": "gang-of-four",
+  "title": "The Gang of Four",
+  "caption": "Sensitivity, complementary sensitivity, load sensitivity and noise-to-effort gain of the three loops.",
+  "how_to_read": "S is the attenuation of output disturbances, T the tracking and the noise path to the output, PS a force disturbance, CS how much control effort noise causes. S + T = 1 at every frequency.",
+  "level": "Level 2 (nominal linear)",
+  "sources": [
+   "site/data/frequency.json"
+  ],
+  "lesson": 8,
+  "lab": "labs/gof.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/gang-of-four-light.svg",
+    "png": "assets/gallery/gang-of-four-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/gang-of-four-dark.svg",
+    "png": "assets/gallery/gang-of-four-dark.png"
+   }
+  }
+ },
+ {
+  "id": "poles-and-delay-margins",
+  "title": "Closed-loop poles and delay margins",
+  "caption": "Pole map of the three loops and the largest extra delay each tolerates.",
+  "how_to_read": "Poles to the left of the dashed axis are stable (symmetric-log horizontal scale). The delay margin is the phase margin divided by the crossover frequency.",
+  "level": "Level 2 (nominal linear)",
+  "sources": [
+   "site/data/frequency.json",
+   "results/margins.json"
+  ],
+  "lesson": 8,
+  "lab": "labs/gof.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/poles-and-delay-margins-light.svg",
+    "png": "assets/gallery/poles-and-delay-margins-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/poles-and-delay-margins-dark.svg",
+    "png": "assets/gallery/poles-and-delay-margins-dark.png"
+   }
+  }
+ },
+ {
+  "id": "observer-error",
+  "title": "Observer error by phase of the run",
+  "caption": "Estimation error of the rate on the verified run, and its largest value in each phase.",
+  "how_to_read": "Error is true minus estimate. It is small in cruise, larger while the leader brakes (unknown leader acceleration) and largest at standstill under the lowest command, where the model is wrong.",
+  "level": "Level 3 (nonlinear)",
+  "sources": [
+   "site/data/observer.json",
+   "results/p3c_verification.json"
+  ],
+  "lesson": 7,
+  "lab": "labs/observer.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/observer-error-light.svg",
+    "png": "assets/gallery/observer-error-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/observer-error-dark.svg",
+    "png": "assets/gallery/observer-error-dark.png"
+   }
+  }
+ },
+ {
+  "id": "anti-windup",
+  "title": "Anti-windup on and off",
+  "caption": "Controller request, integrator state and distance error with and without back-calculation.",
+  "how_to_read": "The dotted lines are the input limits. Without the correction the integrator grows further while the command is stuck at a limit and the recovery is slower.",
+  "level": "Level 3 (nonlinear)",
+  "sources": [
+   "site/data/lesson_data.json"
+  ],
+  "lesson": 4,
+  "lab": null,
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/anti-windup-light.svg",
+    "png": "assets/gallery/anti-windup-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/anti-windup-dark.svg",
+    "png": "assets/gallery/anti-windup-dark.png"
+   }
+  }
+ },
+ {
+  "id": "lqr-weight-sweep",
+  "title": "LQR weight sweep",
+  "caption": "Tracking cost, slowest pole and peak effort as the weight on the error grows.",
+  "how_to_read": "The slowest pole stays near the plant's own damping while the cost falls and the effort saturates: weighting the error harder buys accuracy, not speed.",
+  "level": "Level 3 (nonlinear)",
+  "sources": [
+   "site/data/lesson_data.json"
+  ],
+  "lesson": 5,
+  "lab": null,
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/lqr-weight-sweep-light.svg",
+    "png": "assets/gallery/lqr-weight-sweep-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/lqr-weight-sweep-dark.svg",
+    "png": "assets/gallery/lqr-weight-sweep-dark.png"
+   }
+  }
+ },
+ {
+  "id": "braking-boundary",
+  "title": "Local braking boundary",
+  "caption": "Minimum bumper gap against braking authority with collisions marked.",
+  "how_to_read": "Crosses are collisions, where the simulator stops. One transition per controller, found by bisection and identical at three step sizes. It is a local finding, not a general ranking.",
+  "level": "Level 3 (nonlinear)",
+  "sources": [
+   "site/data/robust_explorer.json"
+  ],
+  "lesson": 10,
+  "lab": null,
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/braking-boundary-light.svg",
+    "png": "assets/gallery/braking-boundary-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/braking-boundary-dark.svg",
+    "png": "assets/gallery/braking-boundary-dark.png"
+   }
+  }
+ },
+ {
+  "id": "requirements",
+  "title": "HW8 requirements assessment",
+  "caption": "Slowest-pole time constant and opposite excursion for the three loops against the report's two requirements.",
+  "how_to_read": "The green band is the \u00b110 % assumed tolerance around the 4.66 s target. The LQR's complex slow poles produce an opposite excursion, which the report's text did not mention.",
+  "level": "Level 2 (linear)",
+  "sources": [
+   "results/p3c_verification.json"
+  ],
+  "lesson": 3,
+  "lab": "labs/pid.html",
+  "script": "scripts/p3e_figures.py",
+  "files": {
+   "light": {
+    "svg": "assets/gallery/requirements-light.svg",
+    "png": "assets/gallery/requirements-light.png"
+   },
+   "dark": {
+    "svg": "assets/gallery/requirements-dark.svg",
+    "png": "assets/gallery/requirements-dark.png"
+   }
+  }
+ }
+]

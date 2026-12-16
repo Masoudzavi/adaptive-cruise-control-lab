@@ -16,18 +16,19 @@
 <a class="brand" href="../index.html">ACC Lab</a>
 <nav aria-label="Main">
 <a href="../index.html">Home</a>
-<a href="../lab.html">Lab</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../replay.html">Replay and errata</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../labs/index.html">Labs</a>
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../labs/index.html">Labs</a>
+<a href="../gallery.html">Gallery</a>
+<a href="../lab.html">Runs</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../replay.html">Errata</a>
 <a href="../method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 10 of 10 · about 50 minutes · <span class="chip">Levels 1 to 3</span></p><h1>Robustness, failure and verification</h1><p class="lead"><strong>Goal:</strong> Find out where the design breaks, and why you can trust the numbers on this site: reproduce a historical bug, test the tests, and see what a delay, weaker brakes and a collision look like.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul>
+<p class="muted small">Lesson 10 of 10 · about 50 minutes · <span class="chip">Levels 1 to 3</span></p><h1>Robustness, failure and verification</h1><p class="lead"><strong>Goal:</strong> Find out where the design breaks, and why you can trust the numbers on this site: reproduce a historical bug, test the tests, and see what a delay, weaker brakes and a collision look like.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm" href="../gallery.html#braking-boundary">Figure in the Research Gallery</a><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> Every design has an edge</h2>
 <p>A design is good at the conditions it was made for. The useful question is <em>where it stops working</em> and whether you can tell. We look at three edges: <strong>the brakes get weaker</strong>, <strong>an unmodelled delay appears</strong>, and <strong>the leader does something the controller could not have been designed for</strong>. And one more edge, about the code itself: <em>is the program that produced these numbers right?</em></p>

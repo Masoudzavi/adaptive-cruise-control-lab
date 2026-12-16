@@ -4,6 +4,7 @@
 <p>A PID controller turns the error into a command with three terms: <strong>P</strong> reacts to how far you are, <strong>I</strong> to how long you have been off (it adds up the error), and <strong>D</strong> to how fast the error is changing. Tuning three knobs by feel works, but it hides what you are choosing. A cleaner view: the closed loop, with this plant, has exactly <em>three</em> poles. Three knobs, three poles: you can place the poles where you want and compute the knobs.</p>
 <p>A pole is a decay rate. A pole at $-2$ means a transient that dies like $e^{-2t}$, with a time constant of 0.5 s. A slow pole at $-0.215$ dies with a time constant of {{v:tau_pid}} s: it is the pole that decides how long you wait. Choosing "a quick pair and one slow pole" is how this design achieves no overshoot and the requested time constant.</p>
 {{fig:loop}}
+{{fig:pid}}
 </section>
 <section class="layer" id="derivation" data-tag="Derivation">
 <h2><span class="layer-tag">2 · Derivation</span> Placing the poles</h2>

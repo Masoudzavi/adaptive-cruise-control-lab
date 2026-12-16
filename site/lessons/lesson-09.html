@@ -16,18 +16,19 @@
 <a class="brand" href="../index.html">ACC Lab</a>
 <nav aria-label="Main">
 <a href="../index.html">Home</a>
-<a href="../lab.html">Lab</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../replay.html">Replay and errata</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../labs/index.html">Labs</a>
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../labs/index.html">Labs</a>
+<a href="../gallery.html">Gallery</a>
+<a href="../lab.html">Runs</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../replay.html">Errata</a>
 <a href="../method.html">Method</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 9 of 10 · about 45 minutes · <span class="chip">Level 3</span></p><h1>A fair comparison of PID and LQR</h1><p class="lead"><strong>Goal:</strong> Compare two controllers without cheating: the same plant, limits, observer, step and scenario, and metrics that mean the same thing for both, including what to do when one run ends early.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul>
+<p class="muted small">Lesson 9 of 10 · about 45 minutes · <span class="chip">Level 3</span></p><h1>A fair comparison of PID and LQR</h1><p class="lead"><strong>Goal:</strong> Compare two controllers without cheating: the same plant, limits, observer, step and scenario, and metrics that mean the same thing for both, including what to do when one run ends early.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm" href="../gallery.html#matched-comparison">Figure in the Research Gallery</a><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> A race needs one track</h2>
 <p>If one runner has a head start, a lighter pair of shoes and a shorter course, the winner is decided before the gun. Comparing controllers has the same traps: a different model, a different input limit, a different observer, a different step. The only honest comparison holds everything fixed except the controller and then reports <em>several</em> measures, because no single number says which is "better".</p>
