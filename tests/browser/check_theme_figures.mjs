@@ -1,3 +1,4 @@
+import { spawnSync as __spawnSync } from "node:child_process";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
@@ -28,4 +29,4 @@ for (const sc of ["light","dark"]) for (const pg of ["index.html","gallery.html"
   await send("Page.navigate", { url: ROOT + pg }); await sleep(2500);
   console.log(sc, pg, await ev(`(()=>{document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager');const vis=i=>{const b=i.getBoundingClientRect();return getComputedStyle(i).display!=='none'&&b.width>0};const imgs=[...document.querySelectorAll('img.only-light,img.only-dark')];const cards=new Set(imgs.map(i=>i.parentElement));let bad=0;cards.forEach(c=>{const v=[...c.querySelectorAll('img')].filter(vis);if(v.length!==1)bad++});return JSON.stringify({pairs:cards.size,notExactlyOneVisible:bad,visibleLight:imgs.filter(i=>vis(i)&&i.classList.contains('only-light')).length,visibleDark:imgs.filter(i=>vis(i)&&i.classList.contains('only-dark')).length})})()`));
 }
-proc.kill(); process.exit(0);
+__spawnSync("taskkill", ["/PID", String(proc.pid), "/T", "/F"]); process.exit(0);

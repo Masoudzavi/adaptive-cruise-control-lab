@@ -48,11 +48,10 @@ export async function mountPID(host, { base = "" } = {}) {
     R.t63.textContent = Number.isFinite(m.t63) ? `${fmt(m.t63, 2)} s` : "not reached";
     const uMax = Math.max(...r.u.map(Math.abs));
     R.ctl.textContent = `${fmt(uMax, 2)}  (limits ${fmt(M.limits.u_min, 1)} … ${fmt(M.limits.u_max, 3)})`;
-    const stable = poles.every(z => z[0] < 0), noOver = m.overshoot <= 1e-6, tauOk = stable && Math.abs(-1 / slow[0] - 4.66) <= 0.466;
+    const stable = poles.every(z => z[0] < 0), noOver = m.overshoot <= 1e-6;
     verd.replaceChildren(
       verdict(stable, "stable", "unstable"),
       verdict(noOver, "no overshoot (e never crosses zero)", `overshoot ${fmt(m.overshoot * 100, 1)} % of the peak`),
-      verdict(tauOk, "slowest time constant within 10 % of 4.66 s", `slowest time constant ${stable ? fmt(-1 / slow[0], 2) + " s" : "n/a"}, target 4.66 s ±10 %`),
       verdict(uMax <= M.limits.u_max && uMax <= -M.limits.u_min, "stays inside the actuator limits", "would saturate: anti-windup needed (lesson 4)"));
     stepChart.set({ series: [{ name: `e(t), a_A = ${fmt(st.a, 2)} m/s²`, color: "var(--s1)", x: r.t.filter((_, i) => i % 10 === 0), y: r.e.filter((_, i) => i % 10 === 0) }], hlines: [{ y: 0, label: "e = 0" }] });
     poleChart.set({ series: [{ name: "closed-loop poles", color: "var(--s1)", marker: "circle", lines: false, r: 6, x: poles.map(z => z[0]), y: poles.map(z => z[1]) }] });

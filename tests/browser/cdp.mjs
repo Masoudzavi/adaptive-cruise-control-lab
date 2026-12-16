@@ -1,3 +1,4 @@
+import { spawnSync as __spawnSync } from "node:child_process";
 // Minimal Chrome DevTools Protocol driver for headless Edge/Chrome (no npm dependencies; Node 22+ has WebSocket and fetch).
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -34,7 +35,7 @@ export async function launch(width = 1100, height = 900) {
     errors, ev, sleep, send,
     async goto(url, wait = 3500) { await send("Page.navigate", { url }); await sleep(wait); },
     async shot(file) { const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); fs.writeFileSync(file, Buffer.from(s.result.data, "base64")); },
-    close() { try { ws.close(); } catch { } proc.kill(); },
+    close() { try { ws.close(); } catch { } __spawnSync("taskkill", ["/PID", String(proc.pid), "/T", "/F"]); },
   };
 }
 export const SITE = "file:///" + path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../../site").replace(/\\/g, "/") + "/";

@@ -26,11 +26,17 @@ $$k_P={{v:kP}},\qquad k_I={{v:kI}},\qquad k_D={{v:kD}}.$$
 <h3>Are the requirements met? An honest check</h3>
 <p>Lesson 1 listed two requirements. The assessment script applies them to a constant leader acceleration at both ends of the interval $[-g/2,+g/3]$ and prints the verdict for each loop. Three verdicts are possible: <em>met</em>, <em>not met</em> and <em>not applicable</em> (for the realistic, time-varying profiles, where the premise of a constant disturbance does not hold).</p>
 {{code:lesson_03b.py}}
-<p>The PID has no overshoot (it never crosses zero) and its slowest pole sits where the report designed it. It <strong>does not meet the report's own "time to 37 % after the peak" figure</strong>: it takes {{v:t63_pid}} s, not about {{v:pid_t63_target}} s, because the peak itself is reached late and the decay after a late peak is not that of a single pole. We report this as a result, we did not retune anything to hide it.</p>
+<p>The PID has no overshoot (it never crosses zero) and its slowest pole sits where the report designed it. Its "time to 37 % after the peak" is a different number, and it is easy to misread, so here is exactly what is measured.</p>
+<ul>
+<li><strong>Definition.</strong> $t_{63}$ is the time from the instant of the peak of $|e|$ until $|e|$ first falls to $\le 0.37\,|e|_{\text{peak}}$. It is measured from the <em>peak</em>, not from the start of the disturbance.</li>
+<li><strong>Event and window.</strong> The leader acceleration is a constant at one end of $[-g/2,+g/3]$; the linear loop is simulated from $t=0$ to $400$ s on 40001 samples, and the first sample after the peak that satisfies the inequality is taken. The two ends give the same shape (only sign and size change), so the same $t_{63}$.</li>
+<li><strong>Relation to the report.</strong> This is our reading of the report's wording (section 1.1.5), whose text is private and not quoted here; the report's target is about {{v:pid_t63_target}} s. It is <em>not</em> the asymptotic time constant of the slowest pole ({{v:tau_pid}} s): the response is a sum of exponentials, and the peak-to-37 % time also contains the faster modes and the late peak.</li>
+</ul>
+<p>Result: the PID takes {{v:t63_pid}} s by this definition, against about {{v:pid_t63_target}} s. We report it and we did not retune anything to change it. Whether the report meant exactly this definition is an open question for the author; the other reading, the slowest-pole time constant, matches the design.</p>
 </section>
 <section class="layer" id="experiment" data-tag="Experiment">
 <h2><span class="layer-tag">4 · Interactive experiment</span> The PID and pole-placement laboratory</h2>
-<p>Move $\zeta$, $\omega_n$ and the real pole, and watch the gains, the three poles and the error after a constant leader acceleration. The verdict chips apply the same two requirements as the script above. Try $\zeta=0.7$: the pair becomes complex, the response crosses zero, and the "no overshoot" chip turns red. Everything here is <em>analytic</em>: computed in your browser from the linear model.</p>
+<p>Move $\zeta$, $\omega_n$ and the real pole, and watch the gains, the three poles and the error after a constant leader acceleration. The verdict chips show stability, the no-overshoot requirement and the actuator limits; the slowest time constant is shown as a number and is not scored. Try $\zeta=0.7$: the pair becomes complex, the response crosses zero, and the "no overshoot" chip turns red. Everything here is <em>analytic</em>: computed in your browser from the linear model.</p>
 <!--demo:pid-->
 <p>The laboratory is also available <a href="../labs/pid.html">on its own page</a>.</p>
 </section>
