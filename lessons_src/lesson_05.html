@@ -1,0 +1,43 @@
+<!--meta {"title":"State-space and LQR","goal":"Write the problem in state-space form with an integrator, define what LQR minimises, and read the resulting gain and poles correctly, including the claim in the source that is not true.","level":"Level 2","minutes":55,"source":"Author's HW8 report, section 1.3 (LQR design with integral action) and the LQR MATLAB script, weighting and Riccati block.","errata":"E9","python":"acc_lab.design.lqr_design, acc_lab.experiments.Context.design","tests":"tests/test_design.py (CARE residual, stability), tests/js/check_numeric.mjs (Riccati in JavaScript)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> Do not tune the knobs, state the price</h2>
+<p>With PID you chose where the poles go. With <strong>LQR</strong> you write down what you <em>pay</em>: a cost for being away from the target and a cost for using the input. The algorithm then finds the best gains for that price. It is the "what do I want" version of control design: cheap error and expensive effort gives gentle control; expensive error and cheap effort gives aggressive control.</p>
+<p>It needs a model with the quantities we want to penalise as <strong>states</strong>. Here they are the error $e$, its rate $\dot e$, and an integral state $\eta$ that gives the loop its zero steady-state error.</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> From the model to the Riccati equation</h2>
+<p>Take $x=(\eta,\,e,\,\dot e)^{\mathsf T}$ with $\dot\eta=e$. From lesson 2,</p>
+$$\dot x=Ax+Bu+Ea_A,\qquad A=\begin{pmatrix}0&1&0\\0&0&1\\0&0&-F_L/m\end{pmatrix},\quad B=\begin{pmatrix}0\\0\\-G_L/m\end{pmatrix},\quad E=\begin{pmatrix}0\\0\\1\end{pmatrix}.$$
+<p>The disturbance $a_A$ is not in the cost. LQR minimises</p>
+$$J=\int_0^\infty\big(x^{\mathsf T}Qx+u^{\mathsf T}Ru\big)\,dt,\qquad Q={{v:alpha}}\cdot\operatorname{diag}(q_1,q_2,q_3),\ \ R={{v:Rw}}.$$
+<p>In this project $\alpha={{v:alpha}}$ is the single scale on $Q$ (the source reuses the symbol $\alpha$ for the gear ratio; errata E10). The solution is a linear law $u=-Kx$ with $K=R^{-1}B^{\mathsf T}P$, where $P\succ0$ solves the <strong>algebraic Riccati equation</strong></p>
+$$A^{\mathsf T}P+PA-PBR^{-1}B^{\mathsf T}P+Q=0 .$$
+<p>The result for the design is $K=[{{v:K0}},\ {{v:K1}},\ {{v:K2}}]$, with the CARE residual {{v:care_res}} (relative to $\|Q\|$): the equation is satisfied to machine precision.</p>
+<div class="callout warn"><strong>The poles are not "equal real"</strong>The report states that the closed-loop poles are equal and real. Computing them gives one fast real pole at ${{v:lqr_fast}}$ s⁻¹ and a <em>complex pair</em> ${{v:lqr_re}}\pm{{v:lqr_im}}\,j$ with damping $\zeta={{v:lqr_zeta}}$ (errata E9). A complex slow pair means a <em>small oscillation</em>: that is what the no-overshoot check in lesson 3 and lesson 9 reports for LQR, a {{v:opp_lqr}} % excursion of the opposite sign. The report's conclusion that both controllers meet "no overshoot" is therefore not supported by the numbers.</div>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> Solving the Riccati equation</h2>
+<p>The Python code calls SciPy's solver and verifies the residual; the browser laboratories use a small Newton–Kleinman iteration written in JavaScript. A test compares both: $K$ and $P$ agree and the Riccati residual is below $10^{-9}$.</p>
+{{code:lesson_05.py}}
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> The price of error</h2>
+<p>Move the weight $\alpha$ across the sweep. Each point is a full simulation on the nonlinear car with the realistic stop and a 15 m spacing, not a formula.</p>
+<!--demo:sweep-->
+<p>The slow poles stay at about $-0.243$ for every $\alpha$, because it is the dynamics of the plant's $F_L/m$ term, not the weight, that fixes them: weighting the error harder does not make the slow mode faster. What it changes is the amplitude and the saturation. The next lesson's laboratory lets you change every weight and see the effect on the energy bowl.</p>
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> What LQR guarantees, and what it does not</h2>
+<ul>
+<li><strong>Guaranteed:</strong> for the full-state, unsaturated, linear loop, $A-BK$ is stable, and the cost is the smallest possible for that $Q,R$. If the full state were measured there would also be large stability margins.</li>
+<li><strong>Not guaranteed:</strong> margins once an observer is put in the loop (Doyle's counter-example), anything about saturation, and anything beyond the linear model. The frequency-domain lesson computes the margins of the observer-based loop instead of assuming them.</li>
+<li><strong>The disturbance is outside the cost.</strong> No weight can tell the optimiser that the leader might brake; the integral state is what rejects constant disturbances.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>5.1 Why is an integral state added to the model?</summary><div><details class="solution"><summary>Show the solution</summary><p>With a constant disturbance $a_A$ the unmodified loop has a nonzero steady error; an integral state forces $e\to0$ in steady state, which is what the "constant spacing" goal asks for.</p></details></div></details>
+<details class="exercise"><summary>5.2 What happens to $K$ if $R$ is multiplied by 100?</summary><div><details class="solution"><summary>Show the solution</summary><p>The input becomes more expensive, so $K$ is smaller and the loop is slower and gentler, with a smaller peak command. Use the lesson 6 laboratory to try it.</p></details></div></details>
+<details class="exercise"><summary>5.3 The slow pair has damping {{v:lqr_zeta}}. Is it underdamped or overdamped?</summary><div><details class="solution"><summary>Show the solution</summary><p>Underdamped ($\zeta<1$): the pair is complex, so the slow mode oscillates a little, in agreement with the {{v:opp_lqr}} % opposite excursion in the requirements assessment.</p></details></div></details>
+<details class="exercise"><summary>5.4 (Advanced) Show that the closed loop $A-BK$ has $x^{\mathsf T}Px$ as a Lyapunov function.</summary><div><details class="solution"><summary>Show the solution</summary><p>Substitute $K=R^{-1}B^{\mathsf T}P$ into $(A-BK)^{\mathsf T}P+P(A-BK)$ and use the Riccati equation: the result is $-(Q+K^{\mathsf T}RK)\prec0$. Lesson 6 builds on exactly this identity.</p></details></div></details>
+</section>

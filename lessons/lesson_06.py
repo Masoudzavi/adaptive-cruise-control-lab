@@ -1,15 +1,33 @@
-"""Lesson 6: an observer that estimates the spacing rate from the gap alone (realistic stop, 15 m, nonlinear plant, LQR + observer)."""
+"""Lesson 6: Lyapunov energy of the LQR loop: V = x'Px, its decay rate, and how conservative the bound is."""
 import numpy as np
 from acc_lab import experiments as ex
-from acc_lab.site_data import OBS_WINDOWS, observer_estimate, run_case
 
+d = ex.Context.load().design
+lamP = np.linalg.eigvalsh(d.P)
+Qbar = d.Q + d.K.T @ d.R @ d.K                      # Q + K'RK, the energy drain
+lamQ = np.linalg.eigvalsh(Qbar)
+print("eigenvalues of P     :", np.array2string(lamP, precision=3))
+print("eigenvalues of Q-bar :", np.array2string(lamQ, precision=3))
+Acl = d.A - d.B @ d.K
+rng = np.random.default_rng(0)
+worst = max(abs(2 * x @ d.P @ Acl @ x + x @ Qbar @ x) for x in rng.normal(size=(100, 3)))
+print(f"largest |dV/dt + x' Qbar x| over 100 random states: {worst:.1e}  (the identity V-dot = -x' Qbar x)")
+rate = lamQ.min() / lamP.max()
+print(f"guaranteed decay: V <= V(0) exp(-t/{1 / rate:.2f} s)  ->  amplitude time constant 2*lamP_max/lamQ_min = {d.tau_bound:.1f} s")
+slow = max(d.poles.real)
+print(f"actual slowest closed-loop pole {slow:.4f} 1/s -> amplitude time constant {-1 / slow:.2f} s: the bound is {d.tau_bound / (-1 / slow):.0f} times too pessimistic")
+
+# 1. the height of the bowl at the start is the optimal cost-to-go
+x0 = np.array([4.0, 2.0, 6.0])
+dt, n = 0.001, 80000
+x, cost = x0.copy(), 0.0
+for _ in range(n):
+    u = -(d.K @ x).item()
+    cost += dt * (x @ d.Q @ x + d.R[0, 0] * u * u)
+    x = x + dt * (Acl @ x)
+print(f"x0' P x0 = {x0 @ d.P @ x0:.2f}   cost integrated along the closed-loop path = {cost:.2f}")
+# 2. the largest level set in which the input limits are never reached (saturation cannot occur inside it)
 ctx = ex.Context.load()
-res, _ = run_case(ctx, "nonlinear", "realistic_stop", "gap15", "lqr_obs", T_end=ctx.rb("horizon"))
-est = observer_estimate(ctx, res)           # same order as the controller: previous applied input
-err = res.edot - est   # estimation error = true minus estimate
-print("observer poles:", ctx.obs_poles)
-for name, a, b in OBS_WINDOWS:
-    w = (res.t >= a) & (res.t < b)
-    print(f"{name:34s} t = {a:2.0f}-{b:2.0f} s: true rate within {np.abs(res.edot[w]).max():.2f} m/s, max |true rate - estimate| = {np.abs(err[w]).max():.3f} m/s")
-k = int(round(69.9 / res.dt))
-print(f"at t = 69.9 s: follower speed {res.vB[k]:.3f} m/s, input {res.u[k]:.2f} (limit {ctx.u_lim[0]}), true rate {res.edot[k]:.3f} m/s, estimate {est[k]:.3f} m/s")
+u_lo, u_hi = ctx.u_lim
+c_star = min(u_hi ** 2, u_lo ** 2) / (d.K @ np.linalg.inv(d.P) @ d.K.T).item()
+print(f"the level set V <= {c_star:.1f} keeps |K x| within the limits [{u_lo}, {u_hi:.4f}]; the start above has V = {x0 @ d.P @ x0:.1f}")

@@ -1,0 +1,41 @@
+<!--meta {"title":"Saturation and anti-windup","goal":"See what the integrator does while the input is stuck at a limit, why that makes things worse, and what a back-calculation term does about it.","level":"Levels 2 and 3","minutes":40,"source":"Author's HW8 report, section 1.2 (actuator limits and the integral term) and the discussion of the throttle and brake saturation; the PID MATLAB script, saturation block.","errata":"E13","python":"acc_lab.controllers.PIDController (back-calculation, Tt), acc_lab.simulate","tests":"tests/test_controllers.py, tests/test_p2.py, tests/test_p3c.py (actuator limit)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> The integrator that keeps filling a bucket</h2>
+<p>Imagine pressing the brake pedal flat to the floor and the car is still too close. The controller still sees a large error, and the integrator keeps adding it up, as if it could press harder. It cannot: the pedal is at the floor. When the situation finally reverses, the integrator holds a large stored value that must first be <em>unwound</em> before the command can leave the limit. The car is late and overshoots. That is <strong>integrator windup</strong>.</p>
+<p>The fix is simple in spirit: tell the integrator when the actuator is saturated. <strong>Back-calculation</strong> subtracts a term proportional to the gap between what the controller asked for and what was applied, so the stored value stops growing.</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> The saturated loop and the back-calculation term</h2>
+<p>The controller asks for $u_{req}=k_Pe+k_D\dot e+\eta$ with the integrator state $\dot\eta=k_Ie$. The actuator can only apply $u=\operatorname{sat}(u_{req})$, clipped to $[u_{min},u_{max}]$. With back-calculation the integrator becomes</p>
+$$\dot\eta \;=\; k_I\,e \;+\; \frac{1}{T_t}\big(u-u_{req}\big) ,$$
+<p>where $T_t$ is a tracking time constant ($0.1$ s here, an assumption written in the configuration). If there is no saturation $u=u_{req}$ and the extra term is zero. If $u_{req}$ exceeds the limit, $u-u_{req}<0$ pulls $\eta$ down at the rate $1/T_t$, which pins $u_{req}$ near the limit instead of letting it grow without bound.</p>
+<div class="callout warn"><strong>Which limit?</strong>The source scripts clip the increment $u$ to $[-1.2,\,1.0]$. But the actuator command is $u_{ref}+u$ and a throttle cannot exceed 1, so the upper bound on the <em>increment</em> must be $1-u_{ref}={{v:u_ceiling}}$. The corrected levels use $[-1.2,\,{{v:u_ceiling}}]$; the historical replay keeps the source's 1.0 untouched. At lesson 9's results the difference is below 1 % of IAE.</div>
+<p>At the lower bound, $-1.2$, the follower brakes at about {{v:accel_full_brake}} m/s², so a deep brake saturates for a longer time than an acceleration.</p>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> One run with and without anti-windup</h2>
+<p>The script runs the source-style over-speed profile on the corrected linear model, with and without the extra term, and counts the time at the limit. It is the same code that generated the figures on the Lab page.</p>
+{{code:lesson_04.py}}
+<p>The site's build refuses to publish this lesson if the printed numbers stop supporting the sentence "anti-windup reduces the time at the limit and the error"; the claim is checked, not just written.</p>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> Switch it on and off</h2>
+<p>Both verified runs are always drawn. The switch highlights one of them and updates the numbers.</p>
+<!--demo:aw-->
+<p>For the realistic profiles the two curves are almost identical: the limit is only reached briefly. Windup is an effect of <em>long</em> saturation, which is why the over-speed profile is used here.</p>
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> When saturation is not a detail</h2>
+<ul>
+<li><strong>The leader outruns the follower.</strong> When the leader exceeds a critical speed, the saturated follower cannot keep up. The linear model predicts the critical speed $v_{crit}=v_0+(G_Lu_{hi}-m a_A)/F_L$, and a controller-free prediction of the gap growth gives {{v:lag_pred}} m against {{v:lag_meas}} m measured (leader acceleration {{v:lead_acc}} m/s²). No anti-windup can fix a follower that is simply too weak.</li>
+<li><strong>Global stability of the saturated loop.</strong> A linear controller with an integrator and a saturating plant is not globally stable in general; anti-windup improves the recovery but does not by itself prove stability. This project makes no such claim.</li>
+<li><strong>Back-calculation is one of several schemes.</strong> Conditional integration and clamping are alternatives; the choice here follows the standard textbook form and is documented, not optimised.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>4.1 What does $u-u_{req}$ equal when the actuator is not saturated?</summary><div><details class="solution"><summary>Show the solution</summary><p>Zero, so back-calculation changes nothing in normal operation.</p></details></div></details>
+<details class="exercise"><summary>4.2 With $T_t\to\infty$, what happens to the anti-windup action?</summary><div><details class="solution"><summary>Show the solution</summary><p>The extra term vanishes, so there is no anti-windup. The run "without anti-windup" in the script corresponds to this limit.</p></details></div></details>
+<details class="exercise"><summary>4.3 Why must the upper limit of the increment be $1-u_{ref}$ and not 1?</summary><div><details class="solution"><summary>Show the solution</summary><p>The total throttle is $u_{ref}+u\le1$, so $u\le 1-u_{ref}={{v:u_ceiling}}$. Asking for more is asking for a throttle that does not exist, and the corrected levels do not allow it.</p></details></div></details>
+<details class="exercise"><summary>4.4 (Advanced) In the demo, which curve shows the largest $|\eta|$ and why does it not reach the same size in the "with" curve?</summary><div><details class="solution"><summary>Show the solution</summary><p>Without the correction, $\eta$ keeps integrating while the command is at the limit and reaches a larger magnitude (the readouts give both). With it, the term $(u-u_{req})/T_t$ pulls $\eta$ down as soon as the limit is reached.</p></details></div></details>
+</section>

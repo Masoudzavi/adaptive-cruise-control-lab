@@ -1,0 +1,48 @@
+<!--meta {"title":"Frequency domain and the Gang of Four","goal":"Read a loop in the frequency domain: gain and phase margins, the delay margin, the four closed-loop transfer functions that actually matter, and the sign mistakes that make a Bode plot lie.","level":"Level 2","minutes":65,"source":"Author's HW8 report, section 1.5 (frequency-domain analysis) and the frequency-response blocks of both MATLAB scripts.","errata":"E4","python":"acc_lab.analysis (loop transfer functions), acc_lab.verification.frequency_checks / loop_response","tests":"tests/test_p3c.py (independent frequency verification), tests/js/check_numeric.mjs (the browser laboratory reproduces margins, delay margins and peaks)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> Push the loop with sine waves</h2>
+<p>Instead of asking how a loop answers one particular leader, ask how it answers <em>every</em> sine wave. A slow sine is a leader that eases off over a minute. A fast sine is radar noise. For each frequency, the loop has a gain (how much it amplifies) and a phase (how late it answers). If, at the frequency where the loop gain is exactly 1, the answer arrives too late by half a cycle, feedback becomes a push in the wrong direction and the loop is on the edge of instability. How far you are from that edge is a <strong>margin</strong>.</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> Loop, margins and the four functions</h2>
+<p>The loop gain is $L(s)=P(s)C(s)$, with $P=G_L/(ms^2+F_Ls)$ and the controller of the chosen design. With negative feedback:</p>
+$$S=\frac1{1+L},\qquad T=\frac{L}{1+L},\qquad PS=\frac{P}{1+L},\qquad CS=\frac{C}{1+L},\qquad S+T=1 .$$
+<p>These four, the <strong>Gang of Four</strong>, answer four different questions. $S$: how much is a disturbance at the output attenuated? $T$: how well does the loop follow a reference, and how much measurement noise reaches the output? $PS$: how large an error does a force disturbance at the plant input cause? $CS$: how big a command does a disturbance or noise produce? A design that looks good on $L$ alone can hide a bad $CS$.</p>
+<p><strong>Margins.</strong> At the gain-crossover frequency $\omega_{gc}$, where $|L(j\omega_{gc})|=1$, the <em>phase margin</em> is $180^\circ+\arg L(j\omega_{gc})$. The <em>delay margin</em> turns that into time:</p>
+$$\tau_{max}=\frac{\text{PM}\,[\text{rad}]}{\omega_{gc}} .$$
+<p>Adding a pure delay $e^{-s\tau}$ in the loop leaves the magnitude unchanged and subtracts $\omega\tau$ from the phase, so the loop remains stable for every delay smaller than $\tau_{max}$ <em>if there is only one crossover</em>; the project verifies that. For the three loops:</p>
+<table class="mtable"><caption>Margins of the three loops (generated from the independent frequency verification)</caption>
+<thead><tr><th scope="col">Loop</th><th scope="col">phase margin [°]</th><th scope="col">crossover [rad/s]</th><th scope="col">delay margin [s]</th><th scope="col">peak of |S|</th><th scope="col">peak of |T|</th><th scope="col">lowest stable gain factor</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align:left;font-weight:400">PID, ideal derivative</th><td>{{v:pm_ideal}}</td><td>{{v:wgc_ideal}}</td><td>{{v:dm_ideal}}</td><td>{{v:ms_ideal}}</td><td>{{v:mt_ideal}}</td><td>{{v:kmin_ideal}}</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:400">PID with observer</th><td>{{v:pm_pid}}</td><td>{{v:wgc_pid}}</td><td>{{v:dm_pid}}</td><td>{{v:ms_pid}}</td><td>{{v:mt_pid}}</td><td>{{v:kmin_pid}}</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:400">LQR with observer</th><td>{{v:pm_lqr}}</td><td>{{v:wgc_lqr}}</td><td>{{v:dm_lqr}}</td><td>{{v:ms_lqr}}</td><td>{{v:mt_lqr}}</td><td>{{v:kmin_lqr}}</td></tr></tbody></table>
+<div class="callout warn"><strong>A lower gain margin</strong>Each loop is stable only for gains <em>above</em> the last column, because the plant has an integrator and the controller another: lower the gain too far and the loop becomes unstable. This is the reverse of the usual "gain margin"; reading it the usual way is a classical mistake. The observer-based PID loop additionally has an upper limit.</div>
+<p><strong>The sign.</strong> In the error coordinates the plant gain is negative ($u$ shrinks $e$). The standard Bode and Nyquist rules assume negative feedback around a positive-gain loop. With the right sign convention, $P$ above maps $u$ to $-e$ and the loop is $L=PC$. Plotting with the opposite sign produces a perfectly plausible Bode plot of the wrong system (errata E4, E5).</p>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> Margins from the saved results</h2>
+{{code:lesson_08.py}}
+<p>The values were computed twice by independent routes (the analysis module and a second implementation in the verification module) and then a third time in JavaScript; they agree to 8 digits. They also pass the identity $S+T-1=0$ at every frequency tested, which a sign mistake would break.</p>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> The Gang-of-Four laboratory</h2>
+<p>Choose the loops, change an overall gain and a pure delay, move the frequency cursor and see all four functions plus the loop gain and phase together. The margins table at the bottom reads the cursor and the delay.</p>
+<!--demo:gof-->
+<p>Open the laboratory <a href="../labs/gof.html">on its own page</a>. Everything in it is <em>analytic</em>: nominal, linear, continuous time.</p>
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> Margins are not the whole story</h2>
+<ul>
+<li><strong>$M_s$ and $M_t$ are better than margins alone.</strong> The peak of $|S|$ is the inverse of the shortest distance from the Nyquist curve to $-1$, and it limits both margins at once: $M_s$ above 2 should concern you whatever the phase margin says.</li>
+<li><strong>The waterbed.</strong> The integral of $\ln|S|$ over frequency is constrained: pushing $|S|$ down at low frequency raises it somewhere else. Both PID and LQR respect that; neither beats it.</li>
+<li><strong>Delay in the real system.</strong> Actuator delay, sensor sampling and filtering all appear as phase lag. The delay margin is the budget: lesson 10 compares it with the delays of the verified simulation.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>8.1 A loop has $\omega_{gc}={{v:wgc_pid}}$ rad/s and a phase margin of {{v:pm_pid}}°. What delay does it tolerate?</summary><div><details class="solution"><summary>Show the solution</summary><p>$\tau_{max}=\text{PM}[\text{rad}]/\omega_{gc}=({{v:pm_pid}}\cdot\pi/180)/{{v:wgc_pid}}={{v:dm_pid}}$ s, as in the table.</p></details></div></details>
+<details class="exercise"><summary>8.2 Why does adding a delay not change $|L|$?</summary><div><details class="solution"><summary>Show the solution</summary><p>$|e^{-j\omega\tau}|=1$ for every $\omega$. Only the phase changes, by $-\omega\tau$.</p></details></div></details>
+<details class="exercise"><summary>8.3 In the laboratory, put the delay of the PID-with-observer loop at the delay margin plus 0.05 s. What happens to the table?</summary><div><details class="solution"><summary>Show the solution</summary><p>The verdict for that loop turns to "unstable": the delay exceeds the margin. Use the laboratory to check each loop in turn.</p></details></div></details>
+<details class="exercise"><summary>8.4 (Advanced) Show that $S+T=1$ must hold for every loop. What would a sign error do to this identity?</summary><div><details class="solution"><summary>Show the solution</summary><p>$S+T=\frac{1+L}{1+L}=1$. If the loop is computed as $-L$ for one of them, the sum is not 1; the verification module asserts it to $10^{-12}$, so a flipped sign is caught.</p></details></div></details>
+</section>

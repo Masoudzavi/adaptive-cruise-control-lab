@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from lessons_content import LESSONS  # noqa: E402
 
 NAV = [("index.html", "Home", "home"), ("lab.html", "Lab", "lab"), ("frequency.html", "Frequency", "freq"), ("replay.html", "Replay and errata", "replay"),
-       ("robustness.html", "Robustness", "rob"), ("lessons/index.html", "Lessons", "lessons"), ("method.html", "Method", "method")]
+       ("robustness.html", "Robustness", "rob"), ("labs/index.html", "Labs", "labs"), ("lessons/index.html", "Lessons", "lessons"), ("method.html", "Method", "method")]
 
 
 def head(title, key, base):
@@ -152,14 +152,17 @@ def run_lesson(n):
 
 
 def lesson_checks(outs, F, rob, errata):
-    o4 = outs[4].splitlines()
+    """The prose of the lessons makes claims; the build fails if the generated output does not support them."""
+    o4 = outs["lesson_04.py"].splitlines()
     sat = [float(re.search(r"input limit\s+([0-9.]+) s", l).group(1)) for l in o4]
     iae = [float(re.search(r"IAE\s+([0-9.]+)", l).group(1)) for l in o4]
     assert sat[1] > sat[0] and iae[1] > iae[0], "lesson 4 claim (anti-windup helps) not supported by the output"
-    assert all(r["collisions"] == 0 for r in rob if r["category"] not in ("braking",) and r["scenario"].startswith("realistic")), "lesson 9 claim"
+    assert all(r["collisions"] == 0 for r in rob if r["category"] not in ("braking",) and r["scenario"].startswith("realistic")), "lesson 10 claim"
     assert any(r["collisions"] > 0 for r in rob if r["category"] == "braking")
-    m = re.findall(r"min bumper gap\s+([0-9.]+)", outs[8])
-    assert float(m[1]) > float(m[0]), "lesson 8 expects LQR+observer to keep more room"
+    m = re.findall(r"min bumper gap\s+([0-9.]+)", outs["lesson_09.py"])
+    assert float(m[1]) > float(m[0]), "lesson 9 expects LQR+observer to keep more room"
+    assert "not met" in outs["lesson_03b.py"] and "met" in outs["lesson_03b.py"], "lesson 3 verdicts missing"
+    assert re.search(r"too pessimistic", outs["lesson_06.py"]), "lesson 6 output changed"
     return True
 
 
@@ -170,33 +173,13 @@ def main():
     errata = {e["id"]: e for e in json.loads((data / "errata.json").read_text(encoding="utf8"))}
     O = json.loads((data / "observer.json").read_text(encoding="utf8"))
     bias = f'{max(w["max_abs_error_mps"] for w in O["windows"] if w["controller"] == "lqr_obs" and w["name"].startswith("after")):.1f}'
-    outs = {l["n"]: run_lesson(l["n"])[1] for l in LESSONS}
+    import p3d_build
+    outs = {n: p3d_build.run_script(n)[1] for n in ("lesson_04.py", "lesson_09.py", "lesson_03b.py", "lesson_06.py")}
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
         (SITE / fn).write_text(head(title, key, "") + body + foot(js, ""), encoding="utf8")
-    (SITE / "lessons").mkdir(exist_ok=True)
-    idx = ['<h1>Lessons</h1>', '<p class="lead">Ten short lessons, about 15 minutes each. Every lesson has a runnable script in <code>lessons/</code>; its printed output is captured below the code by the site build. Each ends with a common mistake taken from the errata.</p>', '<ol class="findings" style="list-style:none;padding:0">']
-    for l in LESSONS:
-        idx.append(f'<li class="card"><h2><a href="lesson-{l["n"]:02d}.html">{l["n"]}. {html.escape(l["title"])}</a></h2><p>{html.escape(l["goal"])}</p><span class="chip">{l["level"]}</span></li>')
-    idx.append("</ol>")
-    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + "\n".join(idx) + foot("stub.js", "../"), encoding="utf8")
-    for l in LESSONS:
-        code, out = run_lesson(l["n"])
-        e = errata[l["errata"]]
-        script = (f'<pre class="code" tabindex="0" aria-label="Code of lesson {l["n"]}"><code>{html.escape(code)}</code></pre>'
-                  f'<p class="small muted">Run it yourself: <code>python lessons/lesson_{l["n"]:02d}.py</code>. Output captured by the site build:</p>'
-                  f'<pre class="out" tabindex="0" aria-label="Output of lesson {l["n"]}">{html.escape(out)}</pre>')
-        b = l["body"].replace("{script}", script).replace("{threshold}", html.escape(F["brake_threshold"]["text"])).replace("{bias}", bias)
-        fig = f'<div id="figure" data-figure="{l["figure"]}"></div>' if l["figure"] else '<p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p>'
-        qa = "".join(f"<details class=\"errata\"><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in l["qa"])
-        prev = f'<a class="btn" href="lesson-{l["n"] - 1:02d}.html">← Lesson {l["n"] - 1}</a>' if l["n"] > 1 else '<a class="btn" href="index.html">All lessons</a>'
-        nxt = f'<a class="btn primary" href="lesson-{l["n"] + 1:02d}.html">Lesson {l["n"] + 1} →</a>' if l["n"] < 10 else '<a class="btn" href="../method.html">Method and verification</a>'
-        page = (f'<p class="muted small">Lesson {l["n"]} of 10 · about 15 minutes · <span class="chip">{l["level"]}</span></p><h1>{html.escape(l["title"])}</h1>'
-                f'<p class="lead"><strong>Goal:</strong> {html.escape(l["goal"])}</p><p class="glossary" id="gap-def"></p>{b}{fig}'
-                f'<div class="mistake"><h3>Common mistake ({e["id"]}, from the errata)</h3><p>{html.escape(e["finding"])}</p><p class="small muted">Effect: {html.escape(e["effect"])}</p></div>'
-                f'<h2>Check yourself</h2>{qa}<div class="lesson-nav">{prev}{nxt}</div>')
-        (SITE / "lessons" / f"lesson-{l['n']:02d}.html").write_text(head(f'Lesson {l["n"]}', "lessons", "../") + page + foot("lesson.js", "../"), encoding="utf8")
-    print("built", len(PAGES) + 1 + len(LESSONS), "pages")
+    nmath = p3d_build.build(head, foot)
+    print("built", len(PAGES) + 1 + 10 + 5, "pages;", nmath, "formulas typeset")
 
 
 if __name__ == "__main__":

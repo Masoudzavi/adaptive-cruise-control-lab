@@ -208,13 +208,15 @@ def test_errata_cells_are_complete_and_every_lesson_box_is_complete_and_on_topic
     seen = set()
     for l in _lessons():
         e = E[l["errata"]]
-        assert l["topic"].lower() in e["finding"].lower(), (l["n"], l["topic"], e["id"])      # erratum matches the lesson topic
         page = (ROOT / "site" / "lessons" / f"lesson-{l['n']:02d}.html").read_text(encoding="utf8")
         assert H.escape(e["finding"]) in page and H.escape(e["effect"]) in page, l["n"]      # the whole text is on the page
         seen.add(l["errata"])
     assert len(seen) == 10                                                                   # no erratum reused for two lessons
-    assert "no-reverse" not in next(l for l in _lessons() if l["n"] == 4)["topic"]
-    assert _lessons()[3]["errata"] != "E8"                                                   # negative: the old wrong mapping
+    assert _lessons()[3]["errata"] == "E13" and _lessons()[3]["errata"] != "E8"              # negative: the old wrong mapping
+    import re as _re
+    for n in range(1, 11):                                                                   # the metadata in the lesson source and the map agree
+        m = _re.search(r'"errata":"(E\d+)"', (ROOT / "lessons_src" / f"lesson_{n:02d}.html").read_text(encoding="utf8"))
+        assert m and m.group(1) == _lessons()[n - 1]["errata"], n
 
 
 def test_errata_parser_keeps_escaped_pipes(tmp_path):

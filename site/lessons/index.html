@@ -19,6 +19,7 @@
 <a href="../frequency.html">Frequency</a>
 <a href="../replay.html">Replay and errata</a>
 <a href="../robustness.html">Robustness</a>
+<a href="../labs/index.html">Labs</a>
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
 <a href="../method.html">Method</a>
 </nav>
@@ -26,18 +27,19 @@
 </div></header>
 <main id="main" class="wrap">
 <h1>Lessons</h1>
-<p class="lead">Ten short lessons, about 15 minutes each. Every lesson has a runnable script in <code>lessons/</code>; its printed output is captured below the code by the site build. Each ends with a common mistake taken from the errata.</p>
-<ol class="findings" style="list-style:none;padding:0">
-<li class="card"><h2><a href="lesson-01.html">1. Following at a constant distance</a></h2><p>Define spacing, bumper gap and the error e, and read their signs.</p><span class="chip">Level 2</span></li>
-<li class="card"><h2><a href="lesson-02.html">2. From force to a linear model</a></h2><p>See where u_ref, F_L and G_L come from and why the linear model is only valid near 20 m/s.</p><span class="chip">Level 2 and 3</span></li>
-<li class="card"><h2><a href="lesson-03.html">3. PID by pole placement</a></h2><p>Compute PID gains from a target pole pattern and check the poles.</p><span class="chip">Level 2</span></li>
-<li class="card"><h2><a href="lesson-04.html">4. Saturation and anti-windup</a></h2><p>See what the integrator does while the input is at a limit.</p><span class="chip">Level 2</span></li>
-<li class="card"><h2><a href="lesson-05.html">5. LQR with integral action</a></h2><p>Read the LQR gain and poles, and check the claim of equal real poles.</p><span class="chip">Level 2</span></li>
-<li class="card"><h2><a href="lesson-06.html">6. An observer from the gap alone</a></h2><p>See how a rate estimate is built from the gap and where it is wrong.</p><span class="chip">Level 3</span></li>
-<li class="card"><h2><a href="lesson-07.html">7. Frequency domain and margins</a></h2><p>Read margins, understand the lower gain margin and the delay margin.</p><span class="chip">Level 2</span></li>
-<li class="card"><h2><a href="lesson-08.html">8. A fair comparison</a></h2><p>Compare PID and LQR on equal terms.</p><span class="chip">Level 3</span></li>
-<li class="card"><h2><a href="lesson-09.html">9. Robustness</a></h2><p>See how weaker braking, delay and noise change the outcome, and where collisions start.</p><span class="chip">Level 3</span></li>
-<li class="card"><h2><a href="lesson-10.html">10. Replay, errata and testing control code</a></h2><p>Reproduce a bug as written, and see what makes a test worth trusting.</p><span class="chip">Level 1</span></li>
+<p class="lead">Ten lessons that take the adaptive-cruise-control problem from first principles to observer-based optimal control. Each lesson has six layers: intuition, derivation, implementation, an interactive experiment, a research-level insight and a knowledge check. Everything marked <em>analytic</em> is computed live in your browser from the linear model; everything marked <em>precomputed</em> comes from the verified Python simulator.</p>
+<p><a class="btn primary" href="../labs/index.html">Open the four laboratories</a></p>
+<ol class="lessons">
+<li class="card"><h2><a href="lesson-01.html">1. The ACC problem from first principles</a></h2><p>Turn &quot;keep a safe distance behind the car in front&quot; into one signal, e, with a sign, a unit and a requirement that can be checked.</p><span class="chip">Levels 1 to 3</span> <span class="small muted">about 40 min</span></li>
+<li class="card"><h2><a href="lesson-02.html">2. Dynamics and linearization</a></h2><p>Derive the force balance of the follower, linearise it at 20 m/s, and see exactly where the linear model stops being trustworthy.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 50 min</span></li>
+<li class="card"><h2><a href="lesson-03.html">3. From PID to pole placement</a></h2><p>Choose three closed-loop poles, compute the three PID gains that produce them, and check the report&#x27;s requirements honestly: which are met and which are not.</p><span class="chip">Level 2</span> <span class="small muted">about 55 min</span></li>
+<li class="card"><h2><a href="lesson-04.html">4. Saturation and anti-windup</a></h2><p>See what the integrator does while the input is stuck at a limit, why that makes things worse, and what a back-calculation term does about it.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 40 min</span></li>
+<li class="card"><h2><a href="lesson-05.html">5. State-space and LQR</a></h2><p>Write the problem in state-space form with an integrator, define what LQR minimises, and read the resulting gain and poles correctly, including the claim in the source that is not true.</p><span class="chip">Level 2</span> <span class="small muted">about 55 min</span></li>
+<li class="card"><h2><a href="lesson-06.html">6. Lyapunov and the geometry of LQR</a></h2><p>See the LQR cost as an energy bowl in state space, read V = xᵀPx as a measure of distance from the goal, and understand what the energy argument proves and what it is too pessimistic to say.</p><span class="chip">Level 2 (with a Level 3 remark on saturation)</span> <span class="small muted">about 65 min</span></li>
+<li class="card"><h2><a href="lesson-07.html">7. Observers</a></h2><p>Estimate the rate of the gap from the gap alone, derive the exact equation that the estimation error obeys, and explain with numbers why the error grows when the model is wrong.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 60 min</span></li>
+<li class="card"><h2><a href="lesson-08.html">8. Frequency domain and the Gang of Four</a></h2><p>Read a loop in the frequency domain: gain and phase margins, the delay margin, the four closed-loop transfer functions that actually matter, and the sign mistakes that make a Bode plot lie.</p><span class="chip">Level 2</span> <span class="small muted">about 65 min</span></li>
+<li class="card"><h2><a href="lesson-09.html">9. A fair comparison of PID and LQR</a></h2><p>Compare two controllers without cheating: the same plant, limits, observer, step and scenario, and metrics that mean the same thing for both, including what to do when one run ends early.</p><span class="chip">Level 3</span> <span class="small muted">about 45 min</span></li>
+<li class="card"><h2><a href="lesson-10.html">10. Robustness, failure and verification</a></h2><p>Find out where the design breaks, and why you can trust the numbers on this site: reproduce a historical bug, test the tests, and see what a delay, weaker brakes and a collision look like.</p><span class="chip">Levels 1 to 3</span> <span class="small muted">about 50 min</span></li>
 </ol></main>
 <footer class="site"><div class="wrap">
 <p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>

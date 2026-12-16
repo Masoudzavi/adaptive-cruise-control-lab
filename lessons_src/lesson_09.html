@@ -1,0 +1,39 @@
+<!--meta {"title":"A fair comparison of PID and LQR","goal":"Compare two controllers without cheating: the same plant, limits, observer, step and scenario, and metrics that mean the same thing for both, including what to do when one run ends early.","level":"Level 3","minutes":45,"source":"Author's HW8 report, section 1.6 (comparison of the two designs) and the discussion of the results; both scripts' simulation blocks.","errata":"E7","python":"acc_lab.metrics, acc_lab.experiments (matrix), acc_lab.site_data.run_case","tests":"tests/test_metrics.py, tests/test_p3c.py (undefined metrics, termination), tests/browser/check_collision_playback.mjs"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> A race needs one track</h2>
+<p>If one runner has a head start, a lighter pair of shoes and a shorter course, the winner is decided before the gun. Comparing controllers has the same traps: a different model, a different input limit, a different observer, a different step. The only honest comparison holds everything fixed except the controller and then reports <em>several</em> measures, because no single number says which is "better".</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> What is held fixed, what is measured</h2>
+<p><strong>Held fixed:</strong> the plant (level 2 or 3), the input limits $[-1.2,\,{{v:u_ceiling}}]$, the same observer poles for both controllers, the same time step, the same leader profile and the same initial condition.</p>
+<p><strong>Measured</strong> (all are written into the run files by <code>metrics.py</code>, none are typed in this lesson): the error integral $\text{IAE}=\int|e|\,dt$ and the $\text{RMS}$; the peaks of $e$ in both directions; the <em>minimum bumper gap</em>; overshoot, settling (±0.5 m band) and 63 % time after the braking starts; the time at the input limit while moving and while standing; the minimum time-to-collision and the minimum time headway.</p>
+<p>With $g_b$ the bumper gap and $T$ the duration of the run, the three integral and event metrics are</p>
+$$\text{IAE}=\int_0^{T}|e(t)|\,dt,\qquad \text{RMS}=\sqrt{\frac1T\int_0^{T}e(t)^2\,dt},\qquad \text{TTC}(t)=\frac{g_b(t)}{-\dot g_b(t)}\ \ \text{only where } g_b>0\text{ and }\dot g_b<0 .$$
+<div class="callout warn"><strong>When a run ends early the numbers are not comparable</strong>A collision stops the run, so a controller that collides at 40 s has a smaller IAE than one that survives to 70 s. The table below shows both durations and refuses to compare an IAE across them. The time-to-collision is defined only when the gap is positive <em>and</em> the cars are closing; otherwise the table prints "undefined", not a large number. The standstill error is undefined for runs that never reach standstill.</div>
+<p><strong>The requirement verdicts, for the same two controllers</strong> (constant leader acceleration, lesson 3): the PID has no overshoot and a slowest-pole time constant of {{v:tau_pid}} s; the LQR with observer shows a {{v:opp_lqr}} % opposite excursion and a slowest-pole time constant of {{v:tau_lqr}} s, outside the ±10 % tolerance of the target. The report's closing statement that both designs meet the no-overshoot requirement is <strong>not supported</strong> by this check. We report it; we do not edit it away. If you think the tolerance or the definition is unfair, <a href="../method.html">the assumption is in the configuration</a> and can be changed in one line.</p>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> The matched comparison</h2>
+<p>The script reads the saved results matrix for the realistic stop at 15 m on the nonlinear plant. Run it and compare with the interactive table below, which reads the per-run files.</p>
+{{code:lesson_09.py}}
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> The comparison table</h2>
+<p>Switch the model, the scenario and the spacing. Rows that are undefined for a given run say so.</p>
+<!--demo:fair-->
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> The finding, and how far to trust it</h2>
+<ul>
+<li><strong>A collision threshold.</strong> In the realistic stop at 15 m on the nonlinear plant, with a brake scale that sweeps the available deceleration, the PID collides up to a brake scale of {{v:thr_pid}} and the LQR up to {{v:thr_lqr}}; both are identical at three step sizes ({{v:conv_pid}} for the PID at the finest). It is a local, scenario-specific finding about two particular tunings, not a ranking of PID against LQR.</li>
+<li><strong>What differs is the tuning, not the family.</strong> Weights and poles were chosen independently; a different LQR weighting or PID pole set would move the numbers. A fair comparison along a Pareto front of effort against error is a natural extension.</li>
+<li><strong>The scenario decides.</strong> On the source-style profiles the linear and the nonlinear plants disagree, because the leader is faster than the nonlinear follower can ever be; the comparison is only meaningful on the realistic profiles.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>9.1 Controller A has IAE 90 over 40 s and collides; B has IAE 110 over 70 s. Which has the smaller error?</summary><div><details class="solution"><summary>Show the solution</summary><p>The question cannot be answered from those numbers: the runs have different durations. Compare RMS, the peaks and, first of all, the fact that A collided.</p></details></div></details>
+<details class="exercise"><summary>9.2 Why is time-to-collision undefined when the leader is faster than the follower?</summary><div><details class="solution"><summary>Show the solution</summary><p>The gap is opening: dividing the gap by a negative or zero closing speed would produce a negative or infinite time that means "no threat", not a number you can minimise. The code returns "undefined" for those samples and the table prints it.</p></details></div></details>
+<details class="exercise"><summary>9.3 Select the realistic stop at 15 m on the nonlinear model. Which controller keeps more bumper gap, and by how much?</summary><div><details class="solution"><summary>Show the solution</summary><p>Read the "min bumper gap" row. The script above prints the same numbers; the lesson build fails if the sentence that the LQR keeps more room is no longer true.</p></details></div></details>
+<details class="exercise"><summary>9.4 (Advanced) Propose one more metric that is defined for runs of any length and explain what it would add.</summary><div><details class="solution"><summary>Show the solution</summary><p>For example the energy $\int u^2\,dt$ per second of run, or the worst bumper gap normalised by speed. Whatever you choose, state when it is undefined and what the code returns then.</p></details></div></details>
+</section>

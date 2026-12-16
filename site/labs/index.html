@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratories | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../labs/index.html" aria-current="page">Labs</a>
+<a href="../lessons/index.html">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<h1>Laboratories</h1><p class="lead">Four interactive laboratories, each tied to a lesson. They run entirely in your browser; the numbers they compute are checked against the Python results (see Method).</p><ul class="lab-cards"><li class="card"><h2><a href="pid.html">PID and pole-placement laboratory</a></h2><p>Design a PID by choosing the closed-loop poles, and watch the error after a constant leader acceleration.</p><p class="small muted">Used in <a href="../lessons/lesson-03.html">lesson 3</a></p></li><li class="card"><h2><a href="lqr.html">LQR and Lyapunov-geometry laboratory</a></h2><p>Change the weights, solve the Riccati equation live and see the energy bowl V = xᵀPx in three dimensions.</p><p class="small muted">Used in <a href="../lessons/lesson-06.html">lesson 6</a></p></li><li class="card"><h2><a href="observer.html">Observer laboratory</a></h2><p>Place the observer poles, choose what the observer does not know and see the estimation error and the noise price.</p><p class="small muted">Used in <a href="../lessons/lesson-07.html">lesson 7</a></p></li><li class="card"><h2><a href="gof.html">Gang-of-Four laboratory</a></h2><p>Four synchronised frequency responses, margins, delay and loop gain for three loops.</p><p class="small muted">Used in <a href="../lessons/lesson-08.html">lesson 8</a></p></li></ul></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/stub.js"></script>
+</body></html>

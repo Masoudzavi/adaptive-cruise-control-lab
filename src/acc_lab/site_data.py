@@ -244,6 +244,69 @@ def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path
     return body
 
 
+def _obs_L(ctx):
+    from .observer import observer_gain, plant_matrices
+    Ao, _, Co = plant_matrices(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m)
+    return observer_gain(Ao, Co, ctx.obs_poles)
+
+
+def build_model(ctx: ex.Context, out: pathlib.Path) -> dict:
+    """Constants and verified reference values for the interactive laboratories (site/assets/js/numeric.js recomputes everything else in
+    the browser; tests/js/check_numeric.mjs compares the two). Nothing here is hand-typed: values come from the configs and the design code."""
+    from .config import load_config
+    lin, veh, d = ctx.lin, ctx.veh, ctx.design
+    cc = load_config("controllers.yaml")
+    g = ctx.gains
+    body = {
+        "plant": {"m": veh.m, "F_L": lin.F_L, "G_L": lin.G_L, "u_ref": lin.u_ref, "v_lin": veh.v_lin, "g": veh.g},
+        "vehicle": {"alpha": veh.alpha, "Tm": veh.Tm, "omega_m": veh.omega_m, "beta": veh.beta, "Cr": veh.Cr, "rho": veh.rho, "Cd": veh.Cd,
+                    "A_fr": veh.A_fr, "theta0": veh.theta0},
+        "limits": {"u_min": ctx.u_lim[0], "u_max": ctx.u_lim[1], "u_max_source": ctx.u_lim_source[1]},
+        "pid": {"zeta": cc["pid"]["zeta"]["value"], "wn": cc["pid"]["wn"]["value"], "tau0": cc["pid"]["tau0"]["value"],
+                "kP": g.kP, "kI": g.kI, "kD": g.kD, "Tt": ctx.m("pid_Tt")},
+        "lqr": {"Q_ratio": [float(x) for x in np.diag(d.Q) / cc["lqr"]["alpha_scale"]["value"]], "alpha_scale": cc["lqr"]["alpha_scale"]["value"],
+                "R": float(d.R[0, 0]), "K": d.K.ravel().tolist(), "P": d.P.tolist(), "poles": [[float(z.real), float(z.imag)] for z in d.poles],
+                "tau_bound": d.tau_bound, "k_aw": ctx.m("lqr_k_aw")},
+        "observer": {"poles": [float(x) for x in ctx.obs_poles], "L": _obs_L(ctx).ravel().tolist()},
+    }
+    (out / "model.json").write_text(json.dumps(body, indent=1), encoding="utf8")
+    return body
+
+
+def build_lesson_data(ctx: ex.Context, out: pathlib.Path) -> None:
+    """Precomputed (verified simulator) data for lesson demonstrations: anti-windup on/off and the LQR weight sweep."""
+    from .config import load_config
+    from .controllers import LQRObserverController, PIDController, lqr_design
+    from .observer import Observer
+    from .simulate import simulate
+    cc = load_config("controllers.yaml")["lqr"]
+    lo, hi = ctx.u_lim
+    obs = lambda: Observer(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.obs_poles)  # noqa: E731
+    scn, _ = ex.matrix_scenarios(ctx)["src_standard"]
+    plant = ex.make_plant("nonlinear", ctx)
+    aw = {"scenario": "src_standard", "plant": "nonlinear", "gap_m": ctx.gaps["gap15"], "dt_out": DT_OUT, "u_max": hi, "u_min": lo, "runs": {}}
+    for label, Tt in (("with_aw", ctx.m("pid_Tt")), ("without_aw", None)):
+        c = PIDController(ctx.gains, lo, hi, Tt, rate_source="observer", observer=obs())
+        r = simulate(plant, c, scn, ctx.gaps["gap15"], ctx.m("dt"))
+        st = _step(ctx, r)
+        ix = _export_index(r, st)
+        _, met = r, ex.metrics(r, scn)
+        aw["runs"][label] = {"t": _r(r.t[ix], 3), "e": _r(r.e[ix]), "u_req": _r(r.u_unsat[ix]), "u": _r(r.u[ix]), "eta": _r(r.extras["eta"][ix]),
+                             "iae": round(met["iae_m_s"], 3), "peak_abs_e": round(float(np.abs(r.e).max()), 3),
+                             "time_at_limit_s": round(met["time_at_saturation_s"], 3)}
+    scn2, _ = ex.matrix_scenarios(ctx)["realistic_stop"]
+    sweep = {"scenario": "realistic_stop", "plant": "nonlinear", "gap_m": ctx.gaps["gap15"], "R": cc["R"]["value"], "Q_ratio": cc["Q_ratio"]["value"], "rows": []}
+    for a in (4, 8, 16, 32, 64, 128, 256, 512):
+        dsg = lqr_design(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, cc["Q_ratio"]["value"], a, cc["R"]["value"])
+        c = LQRObserverController(dsg, obs(), lo, hi, ctx.m("lqr_k_aw"))
+        r = simulate(plant, c, scn2, ctx.gaps["gap15"], ctx.m("dt"))
+        met = ex.metrics(r, scn2)
+        sweep["rows"].append({"alpha_scale": a, "K": dsg.K.ravel().tolist(), "poles": [[float(z.real), float(z.imag)] for z in dsg.poles],
+                              "iae": round(met["iae_m_s"], 3), "peak_abs_u": round(float(np.abs(r.u).max()), 4), "rms_u": round(float(np.sqrt(np.mean(r.u ** 2))), 4), "peak_abs_e": round(float(np.abs(r.e).max()), 3),
+                              "min_bumper_gap_m": round(met["min_bumper_gap_m"], 3), "collision": bool(r.collision_time is not None)})
+    (out / "lesson_data.json").write_text(json.dumps({"anti_windup": aw, "lqr_sweep": sweep}, indent=1), encoding="utf8")
+
+
 def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     commit, dirty = _git_commit(root)
     if dirty and not allow_dirty:
@@ -257,6 +320,8 @@ def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     build_findings(ctx, out, res)
     (out / "top_speed.json").write_text((res / "top_speed.json").read_text(encoding="utf8"), encoding="utf8")
     build_pages_data(ctx, root, out)
+    build_model(ctx, out)
+    build_lesson_data(ctx, out)
     (out / "manifest.json").write_text(json.dumps({"git_commit": commit, "git_dirty": dirty,
                                                   "source": "scripts/p3_export_site_data.py"}, indent=1), encoding="utf8")
 

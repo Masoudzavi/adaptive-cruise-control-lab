@@ -8,3 +8,4 @@
 
 No third-party code is copied into `src/`, `scripts/` or `site/`. The site uses system fonts and no external scripts, fonts or images.
 All code in this repository so far was written by Claude (AI); the README contribution section is for the author to write.
+| KaTeX | 0.16.11 (npm registry, https://github.com/KaTeX/KaTeX) | MIT | Math typesetting. `tools/vendor/katex/katex.min.js` renders formulas to static HTML+MathML at BUILD time (`scripts/p3d_math.mjs`); `site/assets/vendor/katex/` ships its CSS and woff2 fonts only. No runtime JavaScript, no network. | CSS and fonts shipped; renderer is a build tool |

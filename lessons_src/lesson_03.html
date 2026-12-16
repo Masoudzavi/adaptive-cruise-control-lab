@@ -1,0 +1,50 @@
+<!--meta {"title":"From PID to pole placement","goal":"Choose three closed-loop poles, compute the three PID gains that produce them, and check the report's requirements honestly: which are met and which are not.","level":"Level 2","minutes":55,"source":"Author's HW8 report, section 1.2 (PID design by pole placement, requirement discussion); MATLAB script for the PID part, gain computation block.","errata":"E3","python":"acc_lab.analysis.pid_gains / closed_loop_poles, acc_lab.verification.requirements_assessment","tests":"tests/test_analysis.py, tests/test_p3c.py (requirements), tests/js/check_numeric.mjs (the browser lab reproduces the gains, poles and step response)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> Three knobs, three poles</h2>
+<p>A PID controller turns the error into a command with three terms: <strong>P</strong> reacts to how far you are, <strong>I</strong> to how long you have been off (it adds up the error), and <strong>D</strong> to how fast the error is changing. Tuning three knobs by feel works, but it hides what you are choosing. A cleaner view: the closed loop, with this plant, has exactly <em>three</em> poles. Three knobs, three poles: you can place the poles where you want and compute the knobs.</p>
+<p>A pole is a decay rate. A pole at $-2$ means a transient that dies like $e^{-2t}$, with a time constant of 0.5 s. A slow pole at $-0.215$ dies with a time constant of {{v:tau_pid}} s: it is the pole that decides how long you wait. Choosing "a quick pair and one slow pole" is how this design achieves no overshoot and the requested time constant.</p>
+{{fig:loop}}
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> Placing the poles</h2>
+<p>From lesson 2, with $\ddot e = a_A-\frac{F_L}{m}\dot e-\frac{G_L}{m}u$, the transfer function from the command to <em>minus</em> the error is</p>
+$$P(s)=\frac{G_L}{m s^2+F_L s}=\frac{G_L}{s\,(m s+F_L)} .$$
+<p>It has an integrator ($1/s$): the plant is a type-1 system. The PID is $C(s)=k_P+\dfrac{k_I}{s}+k_D s$ and the loop is $L=PC$ with negative feedback. The characteristic polynomial is the numerator of $1+L$, multiplied by $s^2$-type terms:</p>
+$$m s^3+(F_L+G_Lk_D)\,s^2+G_Lk_P\,s+G_Lk_I \;=\; 0 .$$
+<p>We want this to equal $m\,(s+\tau_0)\,(s^2+2\zeta\omega_n s+\omega_n^2)$, a real pole at $-\tau_0^{\,\prime}$ chosen below and a pair with damping $\zeta$ and natural frequency $\omega_n$. Matching coefficients of $s^2$, $s$ and $1$ gives three equations, which can be solved one at a time:</p>
+$$k_D=\frac{(2\zeta\omega_n+\tau_0)\,m-F_L}{G_L},\qquad k_P=\frac{(\omega_n^2+2\zeta\omega_n\tau_0)\,m}{G_L},\qquad k_I=\frac{\omega_n^2\tau_0\,m}{G_L}.$$
+<p>(In this form $\tau_0$ is the <em>real pole location</em>, $s=-\tau_0$, a positive number.) With the design values $\zeta={{v:zeta}}$, $\omega_n={{v:wn}}$ rad/s and $\tau_0={{v:tau0}}$ s⁻¹ the gains are</p>
+$$k_P={{v:kP}},\qquad k_I={{v:kI}},\qquad k_D={{v:kD}}.$$
+<p>The code and these formulas agree; the formulas printed in the report text have the pieces in a different order, which is errata E3. The poles of this loop are $-{{v:pole1}}$ and, because $\zeta>1$, a <em>pair of real poles</em> at $-{{v:pole2}}$ and $-{{v:pole3}}$ s⁻¹: the slowest, $-{{v:pole2}}$, sets the time constant $1/{{v:pole2}}={{v:tau_pid}}$ s.</p>
+<div class="callout insight"><strong>Why ζ = 1.2?</strong>A damping ratio above 1 puts the pair on the real axis, so there is no oscillation in the homogeneous response. For a constant leader acceleration the response to the disturbance then has no oscillatory part, which is the route the report takes to "no overshoot".</div>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> Gains and poles in Python</h2>
+<p>The same three formulas are in <code>analysis.pid_gains</code>, and the poles are the roots of the closed-loop polynomial. The browser laboratory below uses its own JavaScript copy; a test compares both to 10 digits.</p>
+{{code:lesson_03.py}}
+<h3>Are the requirements met? An honest check</h3>
+<p>Lesson 1 listed two requirements. The assessment script applies them to a constant leader acceleration at both ends of the interval $[-g/2,+g/3]$ and prints the verdict for each loop. Three verdicts are possible: <em>met</em>, <em>not met</em> and <em>not applicable</em> (for the realistic, time-varying profiles, where the premise of a constant disturbance does not hold).</p>
+{{code:lesson_03b.py}}
+<p>The PID has no overshoot (it never crosses zero) and its slowest pole sits where the report designed it. It <strong>does not meet the report's own "time to 37 % after the peak" figure</strong>: it takes {{v:t63_pid}} s, not about {{v:pid_t63_target}} s, because the peak itself is reached late and the decay after a late peak is not that of a single pole. We report this as a result, we did not retune anything to hide it.</p>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> The PID and pole-placement laboratory</h2>
+<p>Move $\zeta$, $\omega_n$ and the real pole, and watch the gains, the three poles and the error after a constant leader acceleration. The verdict chips apply the same two requirements as the script above. Try $\zeta=0.7$: the pair becomes complex, the response crosses zero, and the "no overshoot" chip turns red. Everything here is <em>analytic</em>: computed in your browser from the linear model.</p>
+<!--demo:pid-->
+<p>The laboratory is also available <a href="../labs/pid.html">on its own page</a>.</p>
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> What pole placement does not tell you</h2>
+<ul>
+<li><strong>It tells you nothing about the input.</strong> Faster poles mean larger gains, and larger gains mean a larger command. Lesson 4 shows what happens when the command hits its limit.</li>
+<li><strong>The derivative needs the rate.</strong> $k_D$ multiplies $\dot e$, which is not measured. The ideal PID uses it as if it were; the implementable one uses the observer of lesson 7. The verdicts above differ by a few hundredths of a second between the two, which is the cost of estimating it.</li>
+<li><strong>A constant disturbance is a design device.</strong> The report's requirements are stated for a constant $a_A$. A real leader brakes and accelerates; the analysis is a benchmark, and lesson 9 compares controllers on time-varying profiles.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>3.1 Why is a PID, with three gains, able to place three poles but a PI could not?</summary><div><details class="solution"><summary>Show the solution</summary><p>The closed loop is third order ($ms^2+F_Ls$ from the plant, one more power of $s$ from the integrator). Three coefficients of the characteristic polynomial need three free gains. A PI has two, so it can place two of three.</p></details></div></details>
+<details class="exercise"><summary>3.2 In the laboratory, double $\omega_n$ to 0.8. What happens to $k_P$ and to the size of the command?</summary><div><details class="solution"><summary>Show the solution</summary><p>$k_P$ grows with $\omega_n^2$, so it roughly quadruples; a given error produces a command four times as large, and the input plot gets close to or touches the limits. Faster is not free.</p></details></div></details>
+<details class="exercise"><summary>3.3 Compute $k_D$ by hand for $\zeta=1.2$, $\omega_n=0.4$, $\tau_0=2$.</summary><div><details class="solution"><summary>Show the solution</summary><p>$2\zeta\omega_n=0.96$; $(0.96+2)\cdot{{v:m}}={{v:m}}\cdot2.96=2960$; subtract $F_L={{v:FL}}$: $2937.29$; divide by $G_L={{v:GL}}$: $k_D={{v:kD}}$ as printed.</p></details></div></details>
+<details class="exercise"><summary>3.4 (Advanced) Why does the verdict "slowest-pole time constant met" not guarantee "37 % after the peak met"?</summary><div><details class="solution"><summary>Show the solution</summary><p>The error response to a constant disturbance is a sum of three exponentials with different weights. The slowest pole dominates only after the faster ones have died; the peak occurs while all three are still active, so the time from the peak to 37 % of the peak depends on the weights, not only on the slowest pole. The two checks measure different things, and the report's criterion is the second.</p></details></div></details>
+</section>
