@@ -58,11 +58,11 @@ def index_body():
                   for i in ("matched-comparison", "braking-boundary", "gang-of-four"))
     return f'''<div class="hero-band"><div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow" style="color:#9ccdff">Control of Mechanical Systems · HW8 · rebuilt as a reproducible lab</p>
+<p class="eyebrow" style="color:#9ccdff">HW8 · Control of Mechanical Systems · rebuilt as a reproducible lab</p>
 <h1 id="h1">Adaptive Cruise Control Lab<span class="sub-h">From PID to observer-based optimal control</span></h1>
 <p class="lead">A follower car must hold a set distance behind a leader that speeds up and then brakes, measuring only the gap. See how a PID and an LQR controller with an observer cope, derive every step, run it in your browser, and find where it breaks.</p>
 <div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a></div>
-<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>MSc, Control of Mechanical Systems · University of Rome Tor Vergata</span><span>Author of the original HW8 analysis; this site is its open, verified reconstruction.</span></div></div>
+<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span><span>Author of the original HW8 analysis; this site is its open, verified reconstruction.</span></div></div>
 </div>
 <div class="hero-visual"><div id="home-banner" class="banner" role="status"></div><div id="home-lane"></div><p class="note" id="home-note"></p></div>
 </div></div>

@@ -188,7 +188,7 @@ def fig_requirements(th):
     fig, ax = plt.subplots(1, 2, figsize=(8.8, 3.6))
     ks = list(names); cs = [col["pid_radar"], col["pid_obs"], col["lqr_obs"]]
     ax[0].bar(range(3), [R[k]["slowest_pole_time_constant_s"] for k in ks], color=cs, width=.55); ax[0].axhspan(4.66 * 0.9, 4.66 * 1.1, color=c["good"], alpha=.18, lw=0)
-    ax[0].set_xticks(range(3)); ax[0].set_xticklabels([names[k] for k in ks], fontsize=8.8); ax[0].set_ylabel("slowest-pole time constant [s]"); ax[0].set_title("Target 4.66 s ± 10 %"); ax[0].grid(axis="x", visible=False)
+    ax[0].set_xticks(range(3)); ax[0].set_xticklabels([names[k] for k in ks], fontsize=8.8); ax[0].set_ylabel("slowest-pole time constant [s]"); ax[0].set_title("Slowest-pole time constant, band = source target ±10 % (assumed)"); ax[0].grid(axis="x", visible=False)
     ax[1].bar(range(3), [R[k]["a_plus_g_over_3"]["opposite_excursion_fraction"] * 100 for k in ks], color=cs, width=.55)
     ax[1].set_xticks(range(3)); ax[1].set_xticklabels([names[k] for k in ks], fontsize=8.8); ax[1].set_ylabel("opposite excursion [% of peak]"); ax[1].set_title("No-overshoot requirement"); ax[1].grid(axis="x", visible=False)
     fig.tight_layout(); save(fig, "requirements", th)
@@ -205,7 +205,7 @@ def build():
         (fig_antiwindup, "anti-windup", "Anti-windup on and off", "Controller request, integrator state and distance error with and without back-calculation.", "The dotted lines are the input limits. Without the correction the integrator grows further while the command is stuck at a limit and the recovery is slower.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 4, None),
         (fig_sweep, "lqr-weight-sweep", "LQR weight sweep", "Tracking cost, slowest pole and peak effort as the weight on the error grows.", "The slowest pole stays near the plant's own damping while the cost falls and the effort saturates: weighting the error harder buys accuracy, not speed.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 5, None),
         (fig_boundary, "braking-boundary", "Local braking boundary", "Minimum bumper gap against braking authority with collisions marked.", "Crosses are collisions, where the simulator stops. One transition per controller, found by bisection and identical at three step sizes. It is a local finding, not a general ranking.", "Level 3 (nonlinear)", ["site/data/robust_explorer.json"], 10, None),
-        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops against the report's two requirements.", "The green band is the ±10 % assumed tolerance around the 4.66 s target. The LQR's complex slow poles produce an opposite excursion, which the report's text did not mention.", "Level 2 (linear)", ["results/p3c_verification.json"], 3, "labs/pid.html"),
+        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.", "The green band is the design target from the MATLAB source with an assumed ±10 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce an opposite excursion, which the report's text did not mention.", "Level 2 (linear)", ["results/p3c_verification.json"], 3, "labs/pid.html"),
     ]
     for fn, fid, title, cap, how, level, src, lesson, lab in jobs:
         for th in THEMES: fn(th)

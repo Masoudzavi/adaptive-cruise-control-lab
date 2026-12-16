@@ -275,10 +275,10 @@ main.flow>section{margin:0 0 var(--sp-7)}
 .lessons-grid b{display:block;margin-bottom:2px}.lessons-grid span{color:var(--ink-2);font-size:.9rem}
 .cols3{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .fig-pair img{width:100%;height:auto;display:block;background:var(--surface)}
-.only-dark{display:none}
-:root[data-theme="dark"] .only-light{display:none}
-:root[data-theme="dark"] .only-dark{display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .only-light{display:none}:root:not([data-theme="light"]) .only-dark{display:block}}
+.only-dark{display:none!important}
+:root[data-theme="dark"] .only-light{display:none!important}
+:root[data-theme="dark"] .only-dark{display:block!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .only-light{display:none!important}:root:not([data-theme="light"]) .only-dark{display:block!important}}
 /* gallery */
 .gal{display:grid;gap:var(--sp-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
 .gal.one{grid-template-columns:minmax(0,1fr)}

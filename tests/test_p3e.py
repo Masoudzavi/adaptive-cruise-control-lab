@@ -51,7 +51,7 @@ def test_diagrams_are_accessible_svgs():
 
 def test_homepage_identity_nav_and_numbers_from_data():
     h = (ROOT / "site/index.html").read_text(encoding="utf8"); V = d3.values()
-    assert "Masoud Esmaeili" in h and "Tor Vergata" in h and "AI assistance" in h
+    assert "Masoud Esmaeili" in h and "MSc Mechatronics Engineering, University of Rome Tor Vergata" in h and "HW8 in Control of Mechanical Systems (2024-25)" in h and "AI assistance" in h
     assert "gallery.html" in h and "labs/lqr.html" in h and "labs/gof.html" in h
     for k in ("kP", "kI", "kD", "tau_bound", "thr_pid", "thr_lqr"):
         assert V[k] in h, k
@@ -66,7 +66,7 @@ def test_readme_numbers_match_data():
     for k in run:
         assert str(run[k]["metrics"]["min_bumper_gap_m"]) in r or f'{run[k]["metrics"]["min_bumper_gap_m"]:g}' in r
     assert (ROOT / "docs/assets/replay.gif").stat().st_size < 1_500_000
-    assert "not yet chosen" in r and "simulation-only" in r.lower() and "not driver-assistance" in r.lower()
+    assert "[MIT](LICENSE)" in r and "[CC BY 4.0](LICENSE-content)" in r and "Masoud Esmaeili" in r and "simulation-only" in r.lower() and "not driver-assistance" in r.lower()
 
 
 def test_readme_is_regenerated_identically():
@@ -91,3 +91,22 @@ def test_license_and_private_material_not_in_site():
 def test_negative_missing_figure_is_detected(tmp_path):
     f = dict(FIGS[0]); f["files"] = {"light": {"svg": "assets/gallery/nope.svg", "png": "x"}, "dark": f["files"]["dark"]}
     assert not (ROOT / "site" / f["files"]["light"]["svg"]).exists()
+
+
+def test_licences_present_and_correct():
+    mit = (ROOT / "LICENSE").read_text(encoding="utf8"); cc = (ROOT / "LICENSE-content").read_text(encoding="utf8")
+    assert mit.startswith("MIT License") and "Masoud Esmaeili" in mit and "WITHOUT WARRANTY OF ANY KIND" in mit
+    assert "Attribution 4.0 International" in cc and "Section 6 -- Term and Termination" in cc and "CC BY 4.0" in cc
+
+
+def test_figures_are_theme_paired_with_one_visible_image():
+    for page in ("index.html", "gallery.html"):
+        t = (ROOT / "site" / page).read_text(encoding="utf8")
+        assert t.count('class="only-light"') == t.count('class="only-dark"') > 0
+    css = (ROOT / "site/assets/style.css").read_text(encoding="utf8")
+    assert ':root[data-theme="dark"] .only-light{display:none!important}' in css and ".only-dark{display:none!important}" in css
+
+
+def test_time_constant_is_compared_not_scored():
+    t = (ROOT / "site/lessons/lesson-09.html").read_text(encoding="utf8")
+    assert "compared here and not scored" in t and "outside the ±10 % tolerance" not in t
