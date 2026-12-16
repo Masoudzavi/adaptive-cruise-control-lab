@@ -4,7 +4,7 @@
  "min_gap_m": 2.0,
  "u_limits": [
   -1.2,
-  1.0
+  0.936386281396081
  ],
  "standstill_speed_mps": 0.1,
  "top_speed_mps": 40.644,

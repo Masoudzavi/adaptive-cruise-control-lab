@@ -972,6 +972,14 @@
  },
  {
   "file": "study.yaml",
+  "name": "matched.settling_band_m",
+  "value": 0.5,
+  "unit": "m",
+  "source": "assumed",
+  "note": "|e| band used for the settling-time metric; no value in the source"
+ },
+ {
+  "file": "study.yaml",
   "name": "matched.timeseries_decimation",
   "value": 0.25,
   "unit": "s",

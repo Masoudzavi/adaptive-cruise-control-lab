@@ -7,13 +7,13 @@ Line style, marker shape and direct text are the secondary encodings; every char
 
 ```
 Palette (light, surface #ffffff, categorical): 3 slots
-  [PASS] Lightness band         all 3 inside L 0.43â€“0.78
+  [PASS] Lightness band         all 3 inside L 0.43–0.78
   [PASS] Chroma floor           all 3 >= 0.1
-  [PASS] CVD separation         worst adjacent #00977aâ†”#d9570f Î”E 12.9 (deutan) Â· tritan 32.4
-  [PASS] Normal-vision floor    worst adjacent #00977aâ†”#d9570f Î”E 26.8 (normal)
+  [PASS] CVD separation         worst adjacent #00977a↔#d9570f ΔE 12.9 (deutan) · tritan 32.4
+  [PASS] Normal-vision floor    worst adjacent #00977a↔#d9570f ΔE 26.8 (normal)
   [PASS] Contrast vs surface    all 3 >= 3:1
 
-  â†’ ALL CHECKS PASS  (CVD in the 6â€“8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
   scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
 ```
 
@@ -21,13 +21,13 @@ Palette (light, surface #ffffff, categorical): 3 slots
 
 ```
 Palette (dark, surface #191919, categorical): 3 slots
-  [PASS] Lightness band         all 3 inside L 0.48â€“0.7
+  [PASS] Lightness band         all 3 inside L 0.48–0.7
   [PASS] Chroma floor           all 3 >= 0.1
-  [PASS] CVD separation         worst adjacent #00a888â†”#e76624 Î”E 12.8 (deutan) Â· tritan 32.9
-  [PASS] Normal-vision floor    worst adjacent #00a888â†”#e76624 Î”E 27.4 (normal)
+  [PASS] CVD separation         worst adjacent #00a888↔#e76624 ΔE 12.8 (deutan) · tritan 32.9
+  [PASS] Normal-vision floor    worst adjacent #00a888↔#e76624 ΔE 27.4 (normal)
   [PASS] Contrast vs surface    all 3 >= 3:1
 
-  â†’ ALL CHECKS PASS  (CVD in the 6â€“8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
   scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
 ```
 

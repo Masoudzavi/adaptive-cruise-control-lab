@@ -10,20 +10,20 @@
   "profiles": {
     "src_standard": {
       "leader_max_speed_mps": 32.69999999999926,
-      "follower_max_speed_mps": 34.394471322641,
-      "max_abs_e_m": 5.139223956595515,
+      "follower_max_speed_mps": 34.36760282560183,
+      "max_abs_e_m": 5.139226732743708,
       "leader_exceeds_top_speed": false
     },
     "src_rolling": {
       "leader_max_speed_mps": 81.75000000000071,
       "follower_max_speed_mps": 40.64385480394592,
-      "max_abs_e_m": 1475.4659553016186,
+      "max_abs_e_m": 1475.6414282279643,
       "leader_exceeds_top_speed": true
     },
     "src_stop": {
       "leader_max_speed_mps": 81.75000000000071,
       "follower_max_speed_mps": 40.64385480394592,
-      "max_abs_e_m": 1475.4659553016186,
+      "max_abs_e_m": 1475.6414282279643,
       "leader_exceeds_top_speed": true
     },
     "q2_rolling": {
@@ -35,7 +35,7 @@
     "q2_stop": {
       "leader_max_speed_mps": 81.75000000000071,
       "follower_max_speed_mps": 40.64385480394592,
-      "max_abs_e_m": 1680.9763324243836,
+      "max_abs_e_m": 1681.1419498267164,
       "leader_exceeds_top_speed": true
     },
     "realistic_rolling": {

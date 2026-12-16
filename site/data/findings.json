@@ -33,8 +33,8 @@
   },
   "scenario": "realistic_stop",
   "gap_m": 15.0,
-  "text": "Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width 0.0005; scale 1 = default braking, -5617 N at the lowest command). PID: collides at brake-gain scale 0.5844, no collision at 0.5848; LQR + observer: collides at brake-gain scale 0.5582, no collision at 0.5586.",
-  "note": "bisection on the brake-gain scale (1 = default G_L, braking force -5617 N at the lowest command); below the first value the run collides, from the second value it does not"
+  "text": "Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width 0.0005; scale 1 = default brake gain: brake actuator force -5319 N at the lowest command, which is -5617 N net at 20 m/s after the 298 N of resistance). PID: collides at brake-gain scale 0.5844, no collision at 0.5848; LQR + observer: collides at brake-gain scale 0.5582, no collision at 0.5586.",
+  "note": "bisection on the brake-gain scale (1 = default G_L; at the lowest command the brake actuator force is -5319 N and the NET force at 20 m/s is -5617 N); below the first value the run collides, from the second value it does not"
  },
  "reversing_leader_replay": {
   "leader_min_speed_mps": -39.24,

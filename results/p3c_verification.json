@@ -1,0 +1,765 @@
+{
+ "actuator_chain": {
+  "u_ref": 0.06361371860391891,
+  "u_limits_source": [
+   -1.2,
+   1.0
+  ],
+  "u_limits_corrected": [
+   -1.2,
+   0.936386281396081
+  ],
+  "throttle_ceiling_increment": 0.936386281396081,
+  "min_total_command": -1.136386281396081,
+  "brake_actuator_force_at_min_command_N": -5319.498911564626,
+  "resistance_at_v_lin_N": 297.78000000000003,
+  "net_force_at_v_lin_and_min_command_N": -5617.278911564626
+ },
+ "structure": {
+  "controllability_rank_augmented": 3,
+  "observability_rank_observer": 2,
+  "care_residual_frobenius": 1.1540388487859811e-12,
+  "care_residual_relative_to_Q": 2.0033241986053886e-15,
+  "lyapunov_identity_residual": 1.017237300901148e-12,
+  "vdot_formula_max_abs_diff": 5.4569682106375694e-12,
+  "P_symmetric_positive_definite": true,
+  "K": [
+   -2.778755644343161,
+   -5.755986909816457,
+   -0.6531972647421792
+  ],
+  "K_equals_Rinv_BtP": true,
+  "lqr_poles": [
+   [
+    -26.480001439115007,
+    0.0
+   ],
+   [
+    -0.2434302622260277,
+    0.23709116480206846
+   ],
+   [
+    -0.2434302622260277,
+    -0.23709116480206846
+   ]
+  ],
+  "observer_poles_requested": [
+   -2.0,
+   -6.0
+  ],
+  "observer_poles_achieved": [
+   -5.999999999999994,
+   -1.9999999999999982
+  ],
+  "observer_gain": [
+   7.9772912728946075,
+   11.81884586944365
+  ]
+ },
+ "frequency": {
+  "pid_ideal_rate": {
+   "S_plus_T_minus_1_max": 4.440892098500626e-16,
+   "closed_loop_eigs_hand": [
+    [
+     -1.999999999999999,
+     0.0
+    ],
+    [
+     -0.7453299832284319,
+     0.0
+    ],
+    [
+     -0.2146700167715681,
+     0.0
+    ]
+   ],
+   "closed_loop_eigs_vs_control_max_diff": 2.220446049250313e-16,
+   "all_closed_loop_poles_stable": true,
+   "gain_crossovers": [
+    {
+     "w_gc_rad_s": 2.983830978922002,
+     "phase_margin_deg": 76.92600009870546,
+     "delay_margin_s": 0.44996247830262553
+    }
+   ],
+   "n_gain_crossovers": 1,
+   "delay_margin_s_min_over_crossovers": 0.44996247830262553,
+   "stable_for_all_k_from_grid": true,
+   "k_min_stability_boundary": 0.04464570059868025,
+   "k_checked_range": [
+    0.001,
+    1000.0
+   ]
+  },
+  "pid_obs": {
+   "S_plus_T_minus_1_max": 4.440892098500626e-16,
+   "closed_loop_eigs_hand": [
+    [
+     -5.999999999999991,
+     0.0
+    ],
+    [
+     -2.000000000000001,
+     -1.778735666700954e-07
+    ],
+    [
+     -2.000000000000001,
+     1.778735666700954e-07
+    ],
+    [
+     -0.7453299832284219,
+     0.0
+    ],
+    [
+     -0.21467001677156644,
+     0.0
+    ]
+   ],
+   "closed_loop_eigs_vs_control_max_diff": 7.9522852840356e-08,
+   "all_closed_loop_poles_stable": true,
+   "gain_crossovers": [
+    {
+     "w_gc_rad_s": 1.4219144485595876,
+     "phase_margin_deg": 47.72125637254629,
+     "delay_margin_s": 0.5857546828734927
+    }
+   ],
+   "n_gain_crossovers": 1,
+   "delay_margin_s_min_over_crossovers": 0.5857546828734927,
+   "stable_for_all_k_from_grid": false,
+   "k_min_stability_boundary": 0.09691429855118289,
+   "k_checked_range": [
+    0.001,
+    1000.0
+   ]
+  },
+  "lqr_obs": {
+   "S_plus_T_minus_1_max": 4.440892098500626e-16,
+   "closed_loop_eigs_hand": [
+    [
+     -26.480001439114993,
+     0.0
+    ],
+    [
+     -6.000000000000001,
+     0.0
+    ],
+    [
+     -2.0000000000000027,
+     0.0
+    ],
+    [
+     -0.2434302622260238,
+     -0.23709116480208234
+    ],
+    [
+     -0.2434302622260238,
+     0.23709116480208234
+    ]
+   ],
+   "closed_loop_eigs_vs_control_max_diff": 9.662488866749028e-15,
+   "all_closed_loop_poles_stable": true,
+   "gain_crossovers": [
+    {
+     "w_gc_rad_s": 1.8123574388496568,
+     "phase_margin_deg": 64.50873797476964,
+     "delay_margin_s": 0.6212294825686572
+    }
+   ],
+   "n_gain_crossovers": 1,
+   "delay_margin_s_min_over_crossovers": 0.6212294825686572,
+   "stable_for_all_k_from_grid": true,
+   "k_min_stability_boundary": 0.10398332070374758,
+   "k_checked_range": [
+    0.001,
+    1000.0
+   ]
+  }
+ },
+ "observer_error": {
+  "l1": 7.9772912728946075,
+  "l2": 11.81884586944365,
+  "delta_standstill_mps2": -5.617278911564625,
+  "err_ss_formula": [
+   -0.46810657596371974,
+   -3.734222503219957
+  ],
+  "standstill_bias_formula_mps": 3.734222503219957,
+  "windows": [
+   {
+    "controller": "pid_obs",
+    "window": "cruise, leader at constant speed",
+    "t0": 30.0,
+    "t1": 44.0,
+    "max_abs_measured_error_mps": 0.2785713045636816,
+    "max_abs_error_from_delta_mps": 0.2784895193392807,
+    "max_abs_unknown_leader_acceleration_mps": 5.2070320357155984e-14,
+    "max_abs_omitted_leader_speed_term_mps": 0.15096177546360584,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 0.12752774387562402,
+    "max_abs_delta_mps2": 0.4188422376031365
+   },
+   {
+    "controller": "pid_obs",
+    "window": "leader braking",
+    "t0": 45.0,
+    "t1": 55.0,
+    "max_abs_measured_error_mps": 2.3796865055952487,
+    "max_abs_error_from_delta_mps": 2.353055167182997,
+    "max_abs_unknown_leader_acceleration_mps": 1.9943228143350398,
+    "max_abs_omitted_leader_speed_term_mps": 0.27695549232815886,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 0.1470679830614402,
+    "max_abs_delta_mps2": 6.176894679896072
+   },
+   {
+    "controller": "pid_obs",
+    "window": "after the leader has stopped",
+    "t0": 60.0,
+    "t1": 70.0,
+    "max_abs_measured_error_mps": 3.7340163717551222,
+    "max_abs_error_from_delta_mps": 3.7340121649929245,
+    "max_abs_unknown_leader_acceleration_mps": 9.289292788487065e-05,
+    "max_abs_omitted_leader_speed_term_mps": 0.30192355092721085,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 3.432088614065554,
+    "max_abs_delta_mps2": 5.617278911564625
+   },
+   {
+    "controller": "lqr_obs",
+    "window": "cruise, leader at constant speed",
+    "t0": 30.0,
+    "t1": 44.0,
+    "max_abs_measured_error_mps": 0.2806332857296993,
+    "max_abs_error_from_delta_mps": 0.28040105808472715,
+    "max_abs_unknown_leader_acceleration_mps": 5.2070320357155984e-14,
+    "max_abs_omitted_leader_speed_term_mps": 0.15096177546360584,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 0.12943928262107046,
+    "max_abs_delta_mps2": 0.4215804621410708
+   },
+   {
+    "controller": "lqr_obs",
+    "window": "leader braking",
+    "t0": 45.0,
+    "t1": 55.0,
+    "max_abs_measured_error_mps": 2.4467701770748853,
+    "max_abs_error_from_delta_mps": 2.420321559148812,
+    "max_abs_unknown_leader_acceleration_mps": 1.9943228143350398,
+    "max_abs_omitted_leader_speed_term_mps": 0.27695549232815886,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 0.14904325248561354,
+    "max_abs_delta_mps2": 6.302110189020636
+   },
+   {
+    "controller": "lqr_obs",
+    "window": "after the leader has stopped",
+    "t0": 60.0,
+    "t1": 70.0,
+    "max_abs_measured_error_mps": 3.734208455978177,
+    "max_abs_error_from_delta_mps": 3.7342081692997713,
+    "max_abs_unknown_leader_acceleration_mps": 9.289292788487065e-05,
+    "max_abs_omitted_leader_speed_term_mps": 0.30192355092721085,
+    "max_abs_nonlinearity_and_command_mismatch_mps": 3.432284618372401,
+    "max_abs_delta_mps2": 5.617278911564625
+   }
+  ]
+ },
+ "bisection": {
+  "tolerance": 0.0005,
+  "dts": [
+   0.02,
+   0.01,
+   0.005
+  ],
+  "per_dt": {
+   "0.02": {
+    "pid_obs": {
+     "collides_up_to": 0.583984375,
+     "no_collision_from": 0.58447265625
+    },
+    "lqr_obs": {
+     "collides_up_to": 0.55810546875,
+     "no_collision_from": 0.55859375
+    }
+   },
+   "0.01": {
+    "pid_obs": {
+     "collides_up_to": 0.583984375,
+     "no_collision_from": 0.58447265625
+    },
+    "lqr_obs": {
+     "collides_up_to": 0.55810546875,
+     "no_collision_from": 0.55859375
+    }
+   },
+   "0.005": {
+    "pid_obs": {
+     "collides_up_to": 0.583984375,
+     "no_collision_from": 0.58447265625
+    },
+    "lqr_obs": {
+     "collides_up_to": 0.55810546875,
+     "no_collision_from": 0.55859375
+    }
+   }
+  }
+ },
+ "local_scan": {
+  "grid": [
+   0.5,
+   0.51,
+   0.52,
+   0.53,
+   0.54,
+   0.55,
+   0.56,
+   0.57,
+   0.58,
+   0.59,
+   0.6,
+   0.61,
+   0.62,
+   0.63,
+   0.64,
+   0.65
+  ],
+  "per_controller": {
+   "pid_obs": {
+    "collision": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "min_bumper_gap_m": [
+     -0.0187,
+     -0.0165,
+     -0.0195,
+     -0.0144,
+     -0.005,
+     -0.0002,
+     -0.0119,
+     -0.0044,
+     -0.0003,
+     0.7399,
+     1.7222,
+     2.4383,
+     2.9914,
+     3.4345,
+     3.7986,
+     4.1031
+    ],
+    "n_transitions_on_grid": 1
+   },
+   "lqr_obs": {
+    "collision": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "min_bumper_gap_m": [
+     -0.0009,
+     -0.0123,
+     -0.001,
+     -0.0123,
+     -0.0043,
+     -0.0085,
+     0.2995,
+     2.192,
+     3.3925,
+     4.1173,
+     4.6202,
+     4.9925,
+     5.2767,
+     5.4952,
+     5.6495,
+     5.7261
+    ],
+    "n_transitions_on_grid": 1
+   }
+  }
+ },
+ "before_after": [
+  {
+   "scenario": "realistic_rolling",
+   "controller": "pid_obs",
+   "before": {
+    "iae_m_s": 37.21980907564766,
+    "rms_e_m": 0.8897796988767692,
+    "peak_pos_e_m": 1.2431288270928746,
+    "peak_neg_e_m": -3.7958238444598464,
+    "min_bumper_gap_m": 6.704176155540154,
+    "standstill_error_m": null,
+    "min_ttc_s": 4.694247950578872,
+    "min_headway_s": 0.3005455741092807,
+    "settling_time_brake_phase_s": 13.270000000000003,
+    "overshoot_brake_phase_m": 1.0795214672662041,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.3621304647474398
+   },
+   "after": {
+    "iae_m_s": 37.21980907564766,
+    "rms_e_m": 0.8897796988767692,
+    "peak_pos_e_m": 1.2431288270928746,
+    "peak_neg_e_m": -3.7958238444598464,
+    "min_bumper_gap_m": 6.704176155540154,
+    "standstill_error_m": null,
+    "min_ttc_s": 4.694247950578872,
+    "min_headway_s": 0.3005455741092807,
+    "settling_time_brake_phase_s": 13.270000000000003,
+    "overshoot_brake_phase_m": 1.0795214672662041,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.3621304647474398
+   }
+  },
+  {
+   "scenario": "realistic_rolling",
+   "controller": "lqr_obs",
+   "before": {
+    "iae_m_s": 33.03089968829168,
+    "rms_e_m": 0.7687339562036469,
+    "peak_pos_e_m": 1.1803321754171066,
+    "peak_neg_e_m": -3.0639925126047274,
+    "min_bumper_gap_m": 7.436007487395273,
+    "standstill_error_m": null,
+    "min_ttc_s": 6.7265747506861135,
+    "min_headway_s": 0.3190656757358637,
+    "settling_time_brake_phase_s": 14.149999999999999,
+    "overshoot_brake_phase_m": 1.1803321754171066,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.36230404243229763
+   },
+   "after": {
+    "iae_m_s": 33.03089968829168,
+    "rms_e_m": 0.7687339562036469,
+    "peak_pos_e_m": 1.1803321754171066,
+    "peak_neg_e_m": -3.0639925126047274,
+    "min_bumper_gap_m": 7.436007487395273,
+    "standstill_error_m": null,
+    "min_ttc_s": 6.7265747506861135,
+    "min_headway_s": 0.3190656757358637,
+    "settling_time_brake_phase_s": 14.149999999999999,
+    "overshoot_brake_phase_m": 1.1803321754171066,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.36230404243229763
+   }
+  },
+  {
+   "scenario": "realistic_stop",
+   "controller": "pid_obs",
+   "before": {
+    "iae_m_s": 66.27007402961269,
+    "rms_e_m": 1.3527221356242243,
+    "peak_pos_e_m": 1.2431288270928746,
+    "peak_neg_e_m": -3.8149384182779613,
+    "min_bumper_gap_m": 6.685061581722039,
+    "standstill_error_m": -1.5776773614343256,
+    "min_ttc_s": 4.694247950578872,
+    "min_headway_s": 0.3005455741092807,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": 0.0,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.3621304647474398
+   },
+   "after": {
+    "iae_m_s": 66.27007402961269,
+    "rms_e_m": 1.3527221356242243,
+    "peak_pos_e_m": 1.2431288270928746,
+    "peak_neg_e_m": -3.8149384182779613,
+    "min_bumper_gap_m": 6.685061581722039,
+    "standstill_error_m": -1.5776773614343256,
+    "min_ttc_s": 4.694247950578872,
+    "min_headway_s": 0.3005455741092807,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": 0.0,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.3621304647474398
+   }
+  },
+  {
+   "scenario": "realistic_stop",
+   "controller": "lqr_obs",
+   "before": {
+    "iae_m_s": 51.36433008325977,
+    "rms_e_m": 1.0661491206263127,
+    "peak_pos_e_m": 1.0381303997404245,
+    "peak_neg_e_m": -3.1536145845968804,
+    "min_bumper_gap_m": 7.34638541540312,
+    "standstill_error_m": -1.0403828674307078,
+    "min_ttc_s": 6.7265747506861135,
+    "min_headway_s": 0.3190656757358637,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": 0.0,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.36230404243229763
+   },
+   "after": {
+    "iae_m_s": 51.36433008325977,
+    "rms_e_m": 1.0661491206263127,
+    "peak_pos_e_m": 1.0381303997404245,
+    "peak_neg_e_m": -3.1536145845968804,
+    "min_bumper_gap_m": 7.34638541540312,
+    "standstill_error_m": -1.0403828674307078,
+    "min_ttc_s": 6.7265747506861135,
+    "min_headway_s": 0.3190656757358637,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": 0.0,
+    "termination_reason": "horizon",
+    "duration_s": 70.0,
+    "time_requested_above_actuator_ceiling_s": 0.0,
+    "max_applied_increment": 0.36230404243229763
+   }
+  },
+  {
+   "scenario": "src_standard",
+   "controller": "pid_obs",
+   "before": {
+    "iae_m_s": 110.8749344480593,
+    "rms_e_m": 3.575730225059814,
+    "peak_pos_e_m": 7.674725398452971,
+    "peak_neg_e_m": -4.56485859316615,
+    "min_bumper_gap_m": 5.93514140683385,
+    "standstill_error_m": -1.8754918149620607,
+    "min_ttc_s": 3.985996371261172,
+    "min_headway_s": 0.24946243269561946,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 37.0,
+    "time_requested_above_actuator_ceiling_s": 4.88,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 110.01107244049962,
+    "rms_e_m": 3.6080541038504452,
+    "peak_pos_e_m": 7.675035069901206,
+    "peak_neg_e_m": -4.517260537319316,
+    "min_bumper_gap_m": 5.982739462680684,
+    "standstill_error_m": -1.863214534417466,
+    "min_ttc_s": 3.9917038521383406,
+    "min_headway_s": 0.25171394423102417,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 37.0,
+    "time_requested_above_actuator_ceiling_s": 4.3500000000000005,
+    "max_applied_increment": 0.936386281396081
+   }
+  },
+  {
+   "scenario": "src_standard",
+   "controller": "lqr_obs",
+   "before": {
+    "iae_m_s": 82.13525588506445,
+    "rms_e_m": 2.5293075865584678,
+    "peak_pos_e_m": 5.139223956595448,
+    "peak_neg_e_m": -3.4497027944670435,
+    "min_bumper_gap_m": 7.0502972055329565,
+    "standstill_error_m": -1.134136912307099,
+    "min_ttc_s": 6.191907253125619,
+    "min_headway_s": 0.2280044452671989,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 37.0,
+    "time_requested_above_actuator_ceiling_s": 4.15,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 82.28258930052525,
+    "rms_e_m": 2.5421418062559025,
+    "peak_pos_e_m": 5.139226732743641,
+    "peak_neg_e_m": -3.4630928916756147,
+    "min_bumper_gap_m": 7.036907108324385,
+    "standstill_error_m": -1.1373976076276904,
+    "min_ttc_s": 6.404523605615086,
+    "min_headway_s": 0.23513659419292365,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 37.0,
+    "time_requested_above_actuator_ceiling_s": 4.21,
+    "max_applied_increment": 0.936386281396081
+   }
+  },
+  {
+   "scenario": "q2_rolling",
+   "controller": "pid_obs",
+   "before": {
+    "iae_m_s": 143787.99996863413,
+    "rms_e_m": 1736.9730789601304,
+    "peak_pos_e_m": 2503.539464732245,
+    "peak_neg_e_m": -3.197442310920451e-14,
+    "min_bumper_gap_m": 10.499999999999968,
+    "standstill_error_m": null,
+    "min_ttc_s": 204.51527531482327,
+    "min_headway_s": 0.5085661560155204,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 93.31,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 143787.99996863413,
+    "rms_e_m": 1736.9730789601304,
+    "peak_pos_e_m": 2503.539464732245,
+    "peak_neg_e_m": -3.197442310920451e-14,
+    "min_bumper_gap_m": 10.499999999999968,
+    "standstill_error_m": null,
+    "min_ttc_s": 204.51527531482327,
+    "min_headway_s": 0.5085661560155204,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 93.31,
+    "max_applied_increment": 0.936386281396081
+   }
+  },
+  {
+   "scenario": "q2_rolling",
+   "controller": "lqr_obs",
+   "before": {
+    "iae_m_s": 143603.56958370484,
+    "rms_e_m": 1735.2982874371035,
+    "peak_pos_e_m": 2501.515521020376,
+    "peak_neg_e_m": -3.197442310920451e-14,
+    "min_bumper_gap_m": 10.499999999999968,
+    "standstill_error_m": null,
+    "min_ttc_s": 204.32530508769028,
+    "min_headway_s": 0.46540671974691744,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 92.71000000000001,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 143603.56958370484,
+    "rms_e_m": 1735.2982874371035,
+    "peak_pos_e_m": 2501.515521020376,
+    "peak_neg_e_m": -3.197442310920451e-14,
+    "min_bumper_gap_m": 10.499999999999968,
+    "standstill_error_m": null,
+    "min_ttc_s": 204.32530508769028,
+    "min_headway_s": 0.46540671974691744,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 92.71000000000001,
+    "max_applied_increment": 0.936386281396081
+   }
+  },
+  {
+   "scenario": "q2_stop",
+   "controller": "pid_obs",
+   "before": {
+    "iae_m_s": 81899.83657429811,
+    "rms_e_m": 1001.2359592487876,
+    "peak_pos_e_m": 1683.148658431558,
+    "peak_neg_e_m": 0.0,
+    "min_bumper_gap_m": 10.5,
+    "standstill_error_m": null,
+    "min_ttc_s": 9.194035320339765,
+    "min_headway_s": 0.4484451567020058,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 94.39,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 81922.2074622687,
+    "rms_e_m": 1001.4256790457666,
+    "peak_pos_e_m": 1683.380588845704,
+    "peak_neg_e_m": 0.0,
+    "min_bumper_gap_m": 10.5,
+    "standstill_error_m": null,
+    "min_ttc_s": 9.199741728230983,
+    "min_headway_s": 0.45673407102874347,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 93.99,
+    "max_applied_increment": 0.936386281396081
+   }
+  },
+  {
+   "scenario": "q2_stop",
+   "controller": "lqr_obs",
+   "before": {
+    "iae_m_s": 81685.0099365664,
+    "rms_e_m": 999.4596924381616,
+    "peak_pos_e_m": 1680.9763324243795,
+    "peak_neg_e_m": 0.0,
+    "min_bumper_gap_m": 10.5,
+    "standstill_error_m": null,
+    "min_ttc_s": 9.140587486294102,
+    "min_headway_s": 0.3817531185103439,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 93.71000000000001,
+    "max_applied_increment": 1.0
+   },
+   "after": {
+    "iae_m_s": 81701.31813973677,
+    "rms_e_m": 999.5950764164348,
+    "peak_pos_e_m": 1681.1419498267128,
+    "peak_neg_e_m": 0.0,
+    "min_bumper_gap_m": 10.5,
+    "standstill_error_m": null,
+    "min_ttc_s": 9.14466233113317,
+    "min_headway_s": 0.38816129353405066,
+    "settling_time_brake_phase_s": null,
+    "overshoot_brake_phase_m": null,
+    "termination_reason": "horizon",
+    "duration_s": 100.0,
+    "time_requested_above_actuator_ceiling_s": 93.71000000000001,
+    "max_applied_increment": 0.936386281396081
+   }
+  }
+ ]
+}
