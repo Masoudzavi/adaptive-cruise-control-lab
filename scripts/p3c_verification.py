@@ -64,7 +64,7 @@ def write_requirements_md(r: dict) -> None:
                     f"{c['slowest_pole_time_constant_s']:.3f} | {a['t63_after_peak_s']:.2f} | {a['R2b_t63_after_peak']} / {a['R2b_t63_after_peak_at_25pct']} |")
     rows += ["", "R2a is the asymptotic decay rate (slowest closed-loop pole). R2b is the report's own measurement definition (time from the peak of |e| until |e| <= 37 % of the peak).",
              "They differ because the response is a sum of exponentials: the tail decays with tau, but the peak-to-37 % time includes the faster modes.", ""]
-    pathlib.Path(ROOT / "docs" / "generated").mkdir(parents=True, exist_ok=True)
+    (ROOT / "docs" / "generated").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "generated" / "hw8_requirements.md").write_text("\n".join(rows), encoding="utf-8")
 
 
