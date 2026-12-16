@@ -106,7 +106,7 @@ export async function mountFair(host, { base = "" } = {}) {
     const d = await getJSON(`${base}data/runs/${sp.value}__${ss.value}__${sg.value}.json`), cs = ["pid_obs", "lqr_obs"];
     tbl.replaceChildren(el("caption", { text: `${d.scenario_label ?? ss.value}: matched PID and LQR, same plant, limits, observer and step` }), el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Metric" }), el("th", { scope: "col", text: "PID (gap only)" }), el("th", { scope: "col", text: "LQR + observer" }))));
     const tb = el("tbody"); tbl.append(tb);
-    for (const [k, name, f] of FAIR) tb.append(el("tr", {}, el("th", { scope: "row", text: name, style: "text-align:left;white-space:normal;font-weight:400" }), ...cs.map(c => { const v = d.controllers[c].metrics[k]; return el("td", { text: v === null || v === undefined || Number.isNaN(v) ? "undefined" : f(v) }); })));
+    for (const [k, name, f] of FAIR) tb.append(el("tr", {}, el("th", { scope: "row", text: name, style: "text-align:left;white-space:normal;font-weight:400" }), ...cs.map(c => { const v = d.controllers[c].metrics[k]; return el("td", { text: v === null || v === undefined || Number.isNaN(v) ? "not defined" : f(v) }); })));
     const lens = cs.map(c => d.controllers[c].metrics.duration_s);
     note.textContent = lens[0] === lens[1] ? "Both runs have the same duration, so the integrated errors are comparable." : `The runs have different durations (${lens.map(v => fmt(v, 2)).join(" s and ")} s): do not compare IAE directly; use RMS and the event metrics.`;
   }
@@ -131,5 +131,105 @@ export async function mountDelay(host, { base = "" } = {}) {
       tb.append(el("tr", {}, el("th", { scope: "row", text: names[id], style: "text-align:left;white-space:normal;font-weight:400" }), el("td", { text: fmt(cr.phase_margin_deg, 1) }), el("td", { text: fmt(cr.w, 3) }), el("td", { text: fmt(cr.delay_margin_s, 3) }), el("td", { class: ok ? "ok" : "bad", text: ok ? "✔ stable in the nominal linear loop" : "✖ unstable: delay exceeds the margin" })));
     }
   }
+  draw();
+}
+
+// ---- Demo 11: matched controller comparison (precomputed, verified simulator)
+const CMP = [["pid_obs", "PID, gap only (observer rate)", "var(--s1)"], ["lqr_obs", "LQR + observer (gap only)", "var(--s2)"], ["pid_radar", "PID, measured rate (radar)", "var(--s3)"]];
+export async function mountCompare(host, { base = "" } = {}) {
+  const { controls, view } = labShell(host, { title: "Matched controller comparison", kind: "precomputed" });
+  const sel = (id, label, opts) => { const s = el("select", { id }); opts.forEach(([v, t]) => s.append(el("option", { value: v, text: t }))); controls.append(el("div", { class: "sl" }, el("label", { for: id, text: label }), s)); return s; };
+  const sp = sel("cmp-scn", "Leader profile", [["realistic_stop", "realistic stop"], ["realistic_rolling", "realistic rolling traffic"]]);
+  const sg = sel("cmp-gap", "Desired spacing", [["gap15", "15 m"], ["gap100", "100 m"]]);
+  let D, T = 0, timer = null;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tsl = slider(controls, { label: "Time cursor", min: 0, max: 70, step: "any", value: 0, digits: 1, unit: "s", onInput: x => { T = x; draw(); } });
+  const play = el("button", { type: "button", class: "btn", text: reduce ? "Play (disabled: reduced motion is on)" : "▶ Play" }); play.disabled = reduce;
+  const stop = () => { clearInterval(timer); timer = null; play.textContent = reduce ? "Play (disabled: reduced motion is on)" : "▶ Play"; };
+  play.addEventListener("click", () => { if (timer) return stop(); if (T >= D.tmax - 0.05) T = 0; play.textContent = "❚❚ Pause"; timer = setInterval(() => { T = Math.min(D.tmax, T + 0.2); tsl.set(T); draw(); if (T >= D.tmax) stop(); }, 60); });
+  controls.append(play);
+  const R = readout(controls, [["pid_obs", "PID, gap only: gap · speed"], ["lqr_obs", "LQR + observer: gap · speed"], ["pid_radar", "PID, measured rate: gap · speed"]]);
+  const svg = svgEl("svg", { viewBox: "0 0 640 250", role: "img", class: "diagram", "aria-label": "Three lanes, one per controller. In each lane the leader car sits ahead of the follower car at the true bumper gap; the scale is metres." });
+  const note = el("p", { class: "note", role: "status" });
+  const mk = (title, ylabel, h = 190) => new Live(view, { title, xlabel: "time [s]", ylabel, series: [{ name: "x", color: "var(--s1)", x: [0, 1], y: [0, 1] }], height: h, xfmt: v => fmt(v, 0), summary: title });
+  view.prepend(svg, note);
+  const cE = mk("Distance error e", "e [m]"), cV = mk("Follower speed", "v [m/s]"), cA = mk("Follower acceleration (finite difference of the speed, 0.2 s grid)", "a [m/s²]"), cU = mk("Actuator effort: applied command increment u (limits are the corrected ones)", "u");
+  const expl = el("div", { class: "callout insight" }); view.append(expl);
+  const dataTable = el("table", { class: "mtable" }); view.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Comparison metrics" }, dataTable));
+  const idx = (t, T) => { let i = 0; while (i < t.length - 1 && t[i + 1] <= T + 1e-9) i++; return i; };
+  function drawScene() {
+    svg.replaceChildren(); const k = 560 / 40;
+    CMP.forEach(([id, name, col], n) => {
+      const c = D.controllers[id], i = idx(c.t, T), y = 20 + n * 78, gap = c.bumper_gap[i], over = T > c.end.time_s + 1e-9;
+      const dead = c.end.reason === "collision" && T >= c.end.time_s - 1e-9;
+      svg.append(svgEl("rect", { x: 0, y: y + 38, width: 640, height: 4, fill: "var(--road)" }));
+      const lab = svgEl("text", { x: 8, y: y + 8, fill: "var(--ink)", "font-size": 13 }); lab.textContent = name; svg.append(lab);
+      const x0 = 40, car = (x, w, fill, t) => { svg.append(svgEl("rect", { x, y: y + 14, width: w, height: 22, rx: 5, fill, stroke: dead ? "var(--bad)" : "var(--ink-2)", "stroke-width": dead ? 2.5 : 1 })); const q = svgEl("text", { x: x + w / 2, y: y + 30, "text-anchor": "middle", fill: "#fff", "font-size": 11 }); q.textContent = t; svg.append(q); };
+      const L = 4.5 * k; car(x0, L, col, "follower"); car(x0 + L + Math.max(gap, 0) * k, L, "var(--leader)", "leader");
+      const g = svgEl("text", { x: x0 + L + Math.max(gap, 0) * k / 2, y: y + 56, "text-anchor": "middle", fill: dead ? "var(--bad)" : "var(--ink)", "font-size": 12 });
+      g.textContent = dead ? `✕ collision at ${fmt(c.end.time_s, 2)} s` : `gap ${fmt(gap, 1)} m`; svg.append(g);
+      R[id].textContent = `${fmt(gap, 2)} m · ${fmt(c.vB[i], 1)} m/s${over ? " (run ended)" : ""}`;
+    });
+  }
+  function draw() { drawScene(); const vl = [{ x: T, label: "cursor" }]; for (const ch of [cE, cV, cA, cU]) ch.chart.vlines = vl; for (const ch of [cE, cV, cA, cU]) ch.chart.render(); }
+  async function load() {
+    stop(); D = await getJSON(`${base}data/runs/nonlinear__${sp.value}__${sg.value}.json`);
+    D.tmax = Math.max(...CMP.map(([id]) => D.controllers[id].end.time_s)); T = 0; tsl.input.max = D.tmax; tsl.set(0);
+    const mkS = f => CMP.map(([id, name, col, ], n) => { const c = D.controllers[id]; const [x, y] = f(c); return { name, color: col, dash: n === 2 ? "2 4" : n === 1 ? "7 4" : undefined, x, y }; });
+    const vl = [{ x: 0, label: "cursor" }];
+    cE.set({ series: mkS(c => [c.t, c.e]), vlines: vl, hlines: [{ y: 0, label: "e = 0" }] }); cV.set({ series: mkS(c => [c.t, c.vB]), vlines: vl, hlines: [] });
+    cA.set({ series: mkS(c => [c.t.slice(1), c.vB.slice(1).map((v, i) => (v - c.vB[i]) / (c.t[i + 1] - c.t[i]))]), vlines: vl, hlines: [{ y: 0, label: "0" }] });
+    cU.set({ series: mkS(c => [c.t, c.u]), vlines: vl, hlines: [] });
+    const M = id => D.controllers[id].metrics, rms = id => M(id).rms_e_m, best = CMP.map(([id]) => id).sort((a, b) => rms(a) - rms(b))[0];
+    dataTable.replaceChildren(el("caption", { text: `Same plant, limits and step. ${D.scenario_label ?? sp.value}, spacing ${sg.value === "gap15" ? 15 : 100} m` }), el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Metric" }), ...CMP.map(([, n]) => el("th", { scope: "col", text: n })))));
+    const tb = el("tbody"); dataTable.append(tb);
+    for (const [k, name, f] of [["rms_e_m", "RMS e [m]", v => fmt(v, 3)], ["peak_neg_e_m", "peak −e [m]", v => fmt(v, 2)], ["min_bumper_gap_m", "min bumper gap [m]", v => fmt(v, 2)], ["iae_m_s", "IAE [m·s]", v => fmt(v, 1)], ["peak_decel_mps2", "peak deceleration [m/s²]", v => fmt(v, 2)]])
+      tb.append(el("tr", {}, el("th", { scope: "row", text: name, style: "text-align:left;white-space:normal;font-weight:400" }), ...CMP.map(([id]) => el("td", { text: M(id)[k] == null ? "not defined" : f(M(id)[k]) }))));
+    expl.replaceChildren(el("strong", { text: "Why better information can beat a smarter controller" }),
+      el("p", { text: `The third lane runs the same PID as the first, but it is given the measured gap rate instead of the observer's estimate. In this run it has the ${best === "pid_radar" ? "smallest" : "not the smallest"} RMS error of the three (${CMP.map(([id, n]) => `${n}: ${fmt(rms(id), 3)} m`).join("; ")}). The LQR is the more sophisticated design, but it is fed the same biased estimate as the first PID (lesson 7): the observer error enters every controller that uses it, and a better controller cannot correct for information it does not have.` }),
+      el("p", { text: "Caution: the measured-rate PID is a reference, not an implementable design in this project (the only sensor is the gap). The comparison isolates the cost of estimation; it does not rank PID against LQR in general. See lesson 9 for the fair-comparison rules." }));
+    draw();
+  }
+  [sp, sg].forEach(s => s.addEventListener("change", load)); await load();
+}
+
+// ---- Demo 12: robustness and failure explorer (precomputed, verified simulator)
+export async function mountRobust(host, { base = "" } = {}) {
+  const D = await getJSON(base + "data/robust_explorer.json");
+  const { controls, view } = labShell(host, { title: "Robustness and failure explorer", kind: "precomputed" });
+  const st = { i: 0 };
+  const scales = D.brake_scales;
+  const sl = slider(controls, { label: "Braking authority (fraction of the nominal brake gain)", min: 0, max: scales.length - 1, step: 1, value: scales.indexOf("0.60"), digits: 0, onInput: x => { st.i = Math.round(x); draw(); } });
+  sl.input.setAttribute("aria-valuetext", scales[scales.indexOf("0.60")]);
+  const lab = el("p", { class: "note", role: "status" }); controls.append(lab);
+  const R = readout(controls, [["pid", "PID, gap only"], ["lqr", "LQR + observer"]]);
+  const svg = svgEl("svg", { viewBox: "0 0 640 130", role: "img", class: "diagram", "aria-label": "Bumper gap at the end of the run for the two controllers at the chosen braking authority." });
+  const mk = (title, ylabel, h = 220, xl = "time [s]") => new Live(view, { title, xlabel: xl, ylabel, series: [{ name: "x", color: "var(--s1)", x: [0, 1], y: [0, 1] }], height: h, xfmt: v => fmt(v, 0), summary: title });
+  const cG = mk("Bumper gap: the ✕ marks the instant of collision, where the run stops", "bumper gap [m]"), cS = mk("Local braking boundary: minimum bumper gap against braking authority (scan of 16 values, 0.50 to 0.65)", "min gap [m]", 220, "braking authority (× nominal brake gain)");
+  const expl = el("div", { class: "callout warn" }); view.append(expl);
+  const tbl = el("table", { class: "mtable" }), tbl2 = el("table", { class: "mtable" });
+  view.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Noise and delay experiments" }, tbl), el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Boundary resolution" }, tbl2));
+  const sc = D.boundary.scan, pc = sc.per_controller;
+  cS.set({ series: [{ name: "PID, gap only", color: "var(--s1)", marker: "circle", x: sc.grid, y: pc.pid_obs.min_bumper_gap_m, flags: pc.pid_obs.collision }, { name: "LQR + observer", color: "var(--s2)", dash: "7 4", marker: "square", x: sc.grid, y: pc.lqr_obs.min_bumper_gap_m, flags: pc.lqr_obs.collision }], hlines: [{ y: 0, label: "bumper gap = 0 (collision)" }] });
+  function draw() {
+    const key = scales[st.i], run = D.runs[key]; lab.textContent = `Braking authority ${key} × nominal.`;
+    sl.input.setAttribute("aria-valuetext", `${key} times nominal`); sl.input.parentElement.querySelector("output").textContent = `${key} ×`;
+    const ser = [["pid_obs", "PID, gap only", "var(--s1)", undefined], ["lqr_obs", "LQR + observer", "var(--s2)", "7 4"]].map(([id, name, col, dash]) => { const r = run[id], n = r.t.length; return { name, color: col, dash, x: r.t, y: r.bumper_gap, marker: undefined, flags: r.t.map((_, i) => r.collision && i === n - 1) }; });
+    cG.set({ series: ser, hlines: [{ y: 0, label: "bumper gap = 0" }] });
+    R.pid.textContent = run.pid_obs.collision ? `✕ collision at ${fmt(run.pid_obs.end.time_s, 2)} s` : `no collision, min gap ${fmt(run.pid_obs.min_bumper_gap_m, 2)} m`;
+    R.lqr.textContent = run.lqr_obs.collision ? `✕ collision at ${fmt(run.lqr_obs.end.time_s, 2)} s` : `no collision, min gap ${fmt(run.lqr_obs.min_bumper_gap_m, 2)} m`;
+  }
+  const b = D.boundary.bisection, fine = b.per_dt[String(b.dts[b.dts.length - 1])];
+  expl.append(el("strong", { text: "What this does and does not show" }),
+    el("p", { text: `Boundary (bisection, tolerance ${b.tolerance}): PID collides up to ${fmt(fine.pid_obs.collides_up_to, 4)} and not from ${fmt(fine.pid_obs.no_collision_from, 4)}; LQR collides up to ${fmt(fine.lqr_obs.collides_up_to, 4)} and not from ${fmt(fine.lqr_obs.no_collision_from, 4)}. The values are the same at ${b.dts.join(", ")} s steps, so they are not a numerical-step artefact.` }),
+    el("p", { text: "Numerical uncertainty: the last digit is not meaningful, the bracket is as wide as the tolerance. The 16-point scan shows exactly one transition per controller." }),
+    el("ul", {}, ...D.limits.map(t => el("li", { text: t }))));
+  const rows = D.summary_rows.filter(r => r.category !== "braking");
+  tbl.append(el("caption", { text: `Noise and delay experiments (${D.scenario}); precomputed, seeded` }), el("thead", {}, el("tr", {}, ...["Experiment", "value", "controller", "collisions / runs", "worst min gap [m]", "worst max |e| [m]"].map(h => el("th", { scope: "col", text: h })))));
+  const tb = el("tbody"); tbl.append(tb);
+  for (const r of rows) tb.append(el("tr", {}, el("th", { scope: "row", text: r.category.replace("_", " "), style: "text-align:left;font-weight:400" }), el("td", { text: r.param === "-" ? "nominal" : `${r.param} = ${r.value}` }), el("td", { text: r.controller === "pid_obs" ? "PID" : "LQR + obs." }), el("td", { class: r.collisions ? "bad" : "ok", text: `${r.collisions} / ${r.n_runs}` }), el("td", { text: fmt(r.worst_min_bumper_gap_m, 2) }), el("td", { text: fmt(r.worst_max_abs_e_m, 2) })));
+  tbl2.append(el("caption", { text: "Boundary resolution by integration step" }), el("thead", {}, el("tr", {}, ...["step dt [s]", "PID collides up to", "LQR collides up to"].map(h => el("th", { scope: "col", text: h })))));
+  const t2 = el("tbody"); tbl2.append(t2);
+  for (const dt of b.dts) t2.append(el("tr", {}, el("th", { scope: "row", text: String(dt), style: "text-align:left;font-weight:400" }), el("td", { text: fmt(b.per_dt[String(dt)].pid_obs.collides_up_to, 4) }), el("td", { text: fmt(b.per_dt[String(dt)].lqr_obs.collides_up_to, 4) })));
   draw();
 }

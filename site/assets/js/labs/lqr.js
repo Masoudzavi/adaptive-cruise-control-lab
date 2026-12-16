@@ -18,20 +18,22 @@ const quad = (P, x) => x.reduce((s, xi, i) => s + xi * P[i].reduce((q, pij, j) =
 export async function mountLQR(host, { base = "" } = {}) {
   const M = await loadModel(base), p = { m: M.plant.m, F_L: M.plant.F_L, G_L: M.plant.G_L };
   const { controls, view } = labShell(host, { title: "LQR and Lyapunov geometry laboratory", kind: "analytic" });
-  const st = { alpha: M.lqr.alpha_scale, R: M.lqr.R, q: [1, 1, 1], x0: [4, 2, 6], yaw: 0.9, pitch: 0.45, t: 0 };
+  const st = { alpha: M.lqr.alpha_scale, R: M.lqr.R, q: [1, 1, 1], x0: [4, 2, 6], yaw: 0.9, pitch: 0.45, zoom: 1, t: 0 };
   const s = {};
   s.alpha = slider(controls, { label: "State weight scale α (Q = α·diag)", min: 1, max: 1000, value: st.alpha, log: true, digits: 0, onInput: v => { st.alpha = v; solve(); }, hint: "bigger α: the controller cares more about the error than about effort" });
   s.R = slider(controls, { label: "Input weight R", min: 1, max: 200, value: st.R, log: true, digits: 1, onInput: v => { st.R = v; solve(); }, hint: "bigger R: gentler, slower control" });
   ["e", "ė", "η"].forEach((n, i) => { s["q" + i] = slider(controls, { label: `Relative weight on ${n}`, min: 0.1, max: 10, value: 1, log: true, digits: 2, onInput: v => { st.q[i] = v; solve(); } }); });
   ["e₀ [m]", "ė₀ [m/s]", "η₀ [m·s]"].forEach((n, i) => { s["x" + i] = slider(controls, { label: `Initial ${n}`, min: -10, max: 10, step: 0.5, value: st.x0[i], digits: 1, onInput: v => { st.x0[i] = v; simulate(); } }); });
-  s.yaw = slider(controls, { label: "View: rotate", min: -3.14, max: 3.14, step: 0.05, value: st.yaw, digits: 2, onInput: v => { st.yaw = v; paint(); } });
+  s.yaw = slider(controls, { label: "View: rotate", min: -3.1, max: 3.1, step: 0.05, value: st.yaw, digits: 2, onInput: v => { st.yaw = v; paint(); } });
   s.pitch = slider(controls, { label: "View: tilt", min: -1.4, max: 1.4, step: 0.05, value: st.pitch, digits: 2, onInput: v => { st.pitch = v; paint(); } });
+  s.zoom = slider(controls, { label: "View: zoom", min: 0.5, max: 3, step: 0.05, value: 1, digits: 2, unit: "×", onInput: v => { st.zoom = v; paint(); } });
   s.t = slider(controls, { label: "Time", min: 0, max: 30, step: 0.1, value: 0, digits: 1, unit: "s", onInput: v => { st.t = v; paint(); } });
   const play = el("button", { class: "btn", type: "button", text: "Play" }), rst = el("button", { class: "btn", type: "button", text: "Reset to the report's design" });
-  controls.append(el("div", { class: "lab-row" }, play, rst));
+  const rview = el("button", { class: "btn", type: "button", text: "Reset view" });
+  controls.append(el("div", { class: "lab-row" }, play, rview, rst));
   const R = readout(controls, [["K", "K = R⁻¹BᵀP"], ["poles", "closed-loop poles"], ["lam", "eigenvalues of P"], ["kappa", "√(λmax/λmin) of P"], ["tau", "energy bound τ = 2λmax(P)/λmin(Q̄)"], ["res", "CARE residual"]]);
   const verd = el("div", { class: "verdicts", role: "status" }); controls.append(verd);
-  const cv = el("canvas", { class: "view3d", width: 640, height: 360, tabindex: "0", role: "img", "aria-label": "Three-dimensional view of the Lyapunov level set and the state trajectory. Use the rotate and tilt sliders or the arrow keys to turn it." });
+  const cv = el("canvas", { class: "view3d", width: 640, height: 360, tabindex: "0", role: "img", "aria-label": "Three-dimensional view of the Lyapunov level set and the state trajectory. Drag or use the arrow keys to turn it, the mouse wheel, pinch or the plus and minus keys to zoom, and zero to reset the view; the same controls exist as sliders." });
   const cap = el("p", { class: "note", id: "cap3d" });
   view.append(el("h3", { text: "The energy bowl: V(x) = xᵀPx in the state space (e, ė, η)" }), cv, cap);
   const vChart = new Live(view, { title: "Lyapunov energy V(t) and its guaranteed decay (log scale)", xlabel: "time [s]", ylabel: "V", logy: true, series: [{ name: "V", color: "var(--s1)", x: [0, 1], y: [1, 1] }], height: 230, xfmt: v => fmt(v, 0), summary: "Lyapunov energy against time." });
@@ -65,6 +67,7 @@ export async function mountLQR(host, { base = "" } = {}) {
   // ---- 3-D drawing (orthographic projection, no libraries)
   function paint() {
     if (!D || !traj) return;
+    if (!(V[0] > 1e-9)) { const c2 = cv.getContext("2d"); c2.clearRect(0, 0, cv.width, cv.height); c2.fillStyle = cssVar("--ink-2") || "#888"; c2.font = "15px system-ui,sans-serif"; c2.fillText("The starting state is the origin: there is nothing to draw (V = 0).", 16, 30); return; }
     const ctx = cv.getContext("2d"), W = cv.width = Math.max(300, Math.round(cv.clientWidth || 640)), H = cv.height = Math.round(W * 0.56);
     const ink = cssVar("--ink-2") || "#888", acc = cssVar("--s1") || "#2a9", acc2 = cssVar("--s2") || "#e80", grid = cssVar("--grid") || "#8884";
     ctx.clearRect(0, 0, W, H);
@@ -72,7 +75,7 @@ export async function mountLQR(host, { base = "" } = {}) {
     const Pinv = N.solve(D.P, N.eye(3)), h = [0, 1, 2].map(i => Math.sqrt(c0 * Pinv[i][i]));      // half-extent of the starting level set per axis
     const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
     const proj = x => { const u = [x[0] / h[0], x[1] / h[1], x[2] / h[2]]; const a = [cy * u[0] - sy * u[1], sy * u[0] + cy * u[1], u[2]]; return [a[0], cp * a[2] - sp * a[1]]; };
-    const S = Math.min(W, H) * 0.34, X = q => W / 2 + q[0] * S, Y = q => H / 2 - q[1] * S;
+    const S = Math.min(W, H) * 0.34 * st.zoom, X = q => W / 2 + q[0] * S, Y = q => H / 2 - q[1] * S;
     const line = (pts, col, wd, dash = []) => { ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q), Y(q)) : ctx.moveTo(X(q), Y(q)))); ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]); };
     // axes
     [["e", 0], ["ė", 1], ["η", 2]].forEach(([n, i]) => { const e1 = [0, 0, 0], e2 = [0, 0, 0]; e1[i] = -h[i] * 1.15; e2[i] = h[i] * 1.15; line([proj(e1), proj(e2)], ink, 1); const q = proj(e2); ctx.fillStyle = ink; ctx.font = "13px system-ui,sans-serif"; ctx.fillText(`${n} ±${fmt(h[i], 1)}`, X(q) + 4, Y(q) - 4); });
@@ -95,11 +98,22 @@ export async function mountLQR(host, { base = "" } = {}) {
     const st0 = proj(traj.x[0]); ctx.beginPath(); ctx.arc(X(st0), Y(st0), 4, 0, 7); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.stroke();
   }
   new ResizeObserver(paint).observe(cv); document.addEventListener("themechange", paint);
-  cv.addEventListener("keydown", e => { const d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (d) { e.preventDefault(); st.yaw += d[0]; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + d[1])); s.yaw.set(st.yaw); s.pitch.set(st.pitch); paint(); } });
-  let drag = null;
-  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener("pointermove", e => { if (!drag) return; st.yaw += (e.clientX - drag[0]) * 0.01; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; s.yaw.set(Math.max(-3.14, Math.min(3.14, st.yaw))); s.pitch.set(st.pitch); paint(); });
-  cv.addEventListener("pointerup", () => { drag = null; });
+  cv.addEventListener("keydown", e => { const d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (e.key === "+" || e.key === "=") { e.preventDefault(); st.zoom = clampZoom(st.zoom * 1.1); setView(); return; } if (e.key === "-") { e.preventDefault(); st.zoom = clampZoom(st.zoom / 1.1); setView(); return; } if (e.key === "0") { e.preventDefault(); Object.assign(st, { yaw: 0.9, pitch: 0.45, zoom: 1 }); setView(); return; } if (d) { e.preventDefault(); st.yaw += d[0]; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + d[1])); s.yaw.set(st.yaw); s.pitch.set(st.pitch); paint(); } });
+  const setView = () => { s.yaw.set(Math.max(-3.1, Math.min(3.1, st.yaw))); s.pitch.set(st.pitch); s.zoom.set(st.zoom); paint(); };
+  const clampZoom = z => Math.max(0.5, Math.min(3, z));
+  const ptrs = new Map(); let pinch0 = null;
+  cv.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: st.zoom }; } });
+  cv.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size >= 2 && pinch0) { const [a, b] = [...ptrs.values()]; st.zoom = clampZoom(pinch0.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(pinch0.d, 1)); setView(); return; }
+    st.yaw += (e.clientX - prev[0]) * 0.01; st.pitch = Math.max(-1.4, Math.min(1.4, st.pitch + (e.clientY - prev[1]) * 0.01)); setView();
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { e.preventDefault(); st.zoom = clampZoom(st.zoom * Math.exp(-e.deltaY * 0.0015)); setView(); }, { passive: false });
+  cv.addEventListener("dblclick", () => { Object.assign(st, { yaw: 0.9, pitch: 0.45, zoom: 1 }); setView(); });
+  rview.addEventListener("click", () => { Object.assign(st, { yaw: 0.9, pitch: 0.45, zoom: 1 }); setView(); });
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play"; };
   play.addEventListener("click", () => {

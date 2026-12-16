@@ -307,6 +307,31 @@ def build_lesson_data(ctx: ex.Context, out: pathlib.Path) -> None:
     (out / "lesson_data.json").write_text(json.dumps({"anti_windup": aw, "lqr_sweep": sweep}, indent=1), encoding="utf8")
 
 
+ROBUST_BRAKE_SCALES = (0.35, 0.50, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, 0.70, 0.85, 1.00)
+
+
+def build_robust_explorer(ctx: ex.Context, out: pathlib.Path, results: pathlib.Path) -> None:
+    """Data for the robustness and failure explorer: the verified runs per braking authority (reusing run_case),
+    the sensor-noise and delay summaries already computed for the robustness page, and the local boundary scan / bisection results."""
+    runs = {}
+    for sc in ROBUST_BRAKE_SCALES:
+        row = {}
+        for c in ("pid_obs", "lqr_obs"):
+            r, m = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, brake_scale=sc, T_end=ctx.rb("horizon"))
+            ser = _series(r, 20)
+            row[c] = {"t": ser["t"], "bumper_gap": ser["bumper_gap"], "vB": ser["vB"], "vA": ser["vA"], "u": ser["u"], "end": ser["end"],
+                      "min_bumper_gap_m": _clean(m).get("min_bumper_gap_m"), "collision": bool(m.get("collision"))}
+        runs[f"{sc:.2f}"] = row
+    rob = json.loads((out / "robustness.json").read_text(encoding="utf8"))
+    sub = [x for x in rob if x["scenario"] == "realistic_stop" and x["gap"] == "gap15" and x["category"] in ("nominal", "noise", "sensor_delay", "actuator_delay", "braking")]
+    ver = json.loads((results / "p3c_verification.json").read_text(encoding="utf8"))
+    doc = {"scenario": "realistic stop, 15 m spacing, nonlinear plant", "brake_scales": [f"{x:.2f}" for x in ROBUST_BRAKE_SCALES], "runs": runs,
+           "summary_rows": sub, "boundary": {"scan": ver["local_scan"], "bisection": ver["bisection"]},
+           "limits": ["local to this scenario and these two tunings", "vehicle length 4.5 m, brake gain scale and sensor models are assumptions",
+                      "no formal guarantee: bisection resolution is the stated tolerance", "the sampled-data and noise results come from seeded runs"]}
+    (out / "robust_explorer.json").write_text(json.dumps(doc), encoding="utf8")
+
+
 def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     commit, dirty = _git_commit(root)
     if dirty and not allow_dirty:
@@ -322,6 +347,7 @@ def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     build_pages_data(ctx, root, out)
     build_model(ctx, out)
     build_lesson_data(ctx, out)
+    build_robust_explorer(ctx, out, res)
     (out / "manifest.json").write_text(json.dumps({"git_commit": commit, "git_dirty": dirty,
                                                   "source": "scripts/p3_export_site_data.py"}, indent=1), encoding="utf8")
 

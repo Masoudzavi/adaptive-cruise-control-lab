@@ -10,7 +10,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 LAYERS = ["intuition", "derivation", "implementation", "experiment", "insight", "check"]
-DEMOS = {"geometry", "force", "aw", "sweep", "fair", "delay", "pid", "lqr", "observer", "gof"}
+DEMOS = {"geometry", "force", "aw", "sweep", "fair", "delay", "compare", "robust", "pid", "lqr", "observer", "gof"}
 
 
 def _page(n):
@@ -32,11 +32,11 @@ def test_every_demo_named_in_a_lesson_exists_and_all_twelve_are_covered():
     used = set()
     for n in range(1, 11):
         used |= set(re.findall(r'data-demo="(\w+)"', _page(n)))
-    assert used <= DEMOS and used == DEMOS - set() or used <= DEMOS
+    assert used == DEMOS, DEMOS ^ used                               # all twelve demonstrations appear in lessons
     js = (SITE / "assets" / "js" / "lessonpage.js").read_text(encoding="utf8")
     for d in DEMOS:
         assert f"{d}:" in js, d                                      # a mount function exists
-    assert len(DEMOS) + 2 >= 12                                      # + the lane replay and the lab pages count toward the twelve
+    assert len(DEMOS) == 12
 
 
 def test_demo_data_files_have_the_fields_the_demos_read():
@@ -71,3 +71,10 @@ def test_math_renderer_rejects_broken_tex():
     r = subprocess.run(["node", str(ROOT / "scripts" / "p3d_math.mjs")], input=json.dumps([{"id": "x", "tex": r"\frac{1", "display": False}]),
                        capture_output=True, text=True, encoding="utf8")
     assert r.returncode != 0                                          # a typo must break the build, not print red text
+
+
+@pytest.mark.skipif(shutil.which("node") is None or not __import__("os").environ.get("RUN_BROWSER_TESTS"), reason="set RUN_BROWSER_TESTS=1 (needs node and a Chromium-based browser)")
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_browser_interactions(scheme):
+    r = subprocess.run(["node", str(ROOT / "tests" / "browser" / "check_interactions.mjs"), scheme], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout[-2500:]

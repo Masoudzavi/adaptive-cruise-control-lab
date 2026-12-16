@@ -9,7 +9,7 @@
 <p><strong>Measured</strong> (all are written into the run files by <code>metrics.py</code>, none are typed in this lesson): the error integral $\text{IAE}=\int|e|\,dt$ and the $\text{RMS}$; the peaks of $e$ in both directions; the <em>minimum bumper gap</em>; overshoot, settling (±0.5 m band) and 63 % time after the braking starts; the time at the input limit while moving and while standing; the minimum time-to-collision and the minimum time headway.</p>
 <p>With $g_b$ the bumper gap and $T$ the duration of the run, the three integral and event metrics are</p>
 $$\text{IAE}=\int_0^{T}|e(t)|\,dt,\qquad \text{RMS}=\sqrt{\frac1T\int_0^{T}e(t)^2\,dt},\qquad \text{TTC}(t)=\frac{g_b(t)}{-\dot g_b(t)}\ \ \text{only where } g_b>0\text{ and }\dot g_b<0 .$$
-<div class="callout warn"><strong>When a run ends early the numbers are not comparable</strong>A collision stops the run, so a controller that collides at 40 s has a smaller IAE than one that survives to 70 s. The table below shows both durations and refuses to compare an IAE across them. The time-to-collision is defined only when the gap is positive <em>and</em> the cars are closing; otherwise the table prints "undefined", not a large number. The standstill error is undefined for runs that never reach standstill.</div>
+<div class="callout warn"><strong>When a run ends early the numbers are not comparable</strong>A collision stops the run, so a controller that collides at 40 s has a smaller IAE than one that survives to 70 s. The table below shows both durations and refuses to compare an IAE across them. The time-to-collision is defined only when the gap is positive <em>and</em> the cars are closing; otherwise the table prints "not defined", not a large number. The standstill error is undefined for runs that never reach standstill.</div>
 <p><strong>The requirement verdicts, for the same two controllers</strong> (constant leader acceleration, lesson 3): the PID has no overshoot and a slowest-pole time constant of {{v:tau_pid}} s; the LQR with observer shows a {{v:opp_lqr}} % opposite excursion and a slowest-pole time constant of {{v:tau_lqr}} s, outside the ±10 % tolerance of the target. The report's closing statement that both designs meet the no-overshoot requirement is <strong>not supported</strong> by this check. We report it; we do not edit it away. If you think the tolerance or the definition is unfair, <a href="../method.html">the assumption is in the configuration</a> and can be changed in one line.</p>
 </section>
 <section class="layer" id="implementation" data-tag="Implementation">
@@ -19,8 +19,11 @@ $$\text{IAE}=\int_0^{T}|e(t)|\,dt,\qquad \text{RMS}=\sqrt{\frac1T\int_0^{T}e(t)^
 </section>
 <section class="layer" id="experiment" data-tag="Experiment">
 <h2><span class="layer-tag">4 · Interactive experiment</span> The comparison table</h2>
-<p>Switch the model, the scenario and the spacing. Rows that are undefined for a given run say so.</p>
+<p>Switch the model, the scenario and the spacing. Rows that are not defined for a given run say so.</p>
 <!--demo:fair-->
+<h3>Watch the three controllers side by side</h3>
+<p>The table gives numbers; the demonstration below shows the same three runs as motion, with a time cursor you control. It adds a PID that is given the <em>measured</em> rate, as a reference for what estimating the rate costs.</p>
+<!--demo:compare-->
 </section>
 <section class="layer" id="insight" data-tag="Research insight">
 <h2><span class="layer-tag">5 · Research-level insight</span> The finding, and how far to trust it</h2>
@@ -33,7 +36,7 @@ $$\text{IAE}=\int_0^{T}|e(t)|\,dt,\qquad \text{RMS}=\sqrt{\frac1T\int_0^{T}e(t)^
 <section class="layer" id="check" data-tag="Knowledge check">
 <h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
 <details class="exercise"><summary>9.1 Controller A has IAE 90 over 40 s and collides; B has IAE 110 over 70 s. Which has the smaller error?</summary><div><details class="solution"><summary>Show the solution</summary><p>The question cannot be answered from those numbers: the runs have different durations. Compare RMS, the peaks and, first of all, the fact that A collided.</p></details></div></details>
-<details class="exercise"><summary>9.2 Why is time-to-collision undefined when the leader is faster than the follower?</summary><div><details class="solution"><summary>Show the solution</summary><p>The gap is opening: dividing the gap by a negative or zero closing speed would produce a negative or infinite time that means "no threat", not a number you can minimise. The code returns "undefined" for those samples and the table prints it.</p></details></div></details>
+<details class="exercise"><summary>9.2 Why is time-to-collision undefined when the leader is faster than the follower?</summary><div><details class="solution"><summary>Show the solution</summary><p>The gap is opening: dividing the gap by a negative or zero closing speed would produce a negative or infinite time that means "no threat", not a number you can minimise. The code returns "not defined" for those samples and the table prints it.</p></details></div></details>
 <details class="exercise"><summary>9.3 Select the realistic stop at 15 m on the nonlinear model. Which controller keeps more bumper gap, and by how much?</summary><div><details class="solution"><summary>Show the solution</summary><p>Read the "min bumper gap" row. The script above prints the same numbers; the lesson build fails if the sentence that the LQR keeps more room is no longer true.</p></details></div></details>
 <details class="exercise"><summary>9.4 (Advanced) Propose one more metric that is defined for runs of any length and explain what it would add.</summary><div><details class="solution"><summary>Show the solution</summary><p>For example the energy $\int u^2\,dt$ per second of run, or the worst bumper gap normalised by speed. Whatever you choose, state when it is undefined and what the code returns then.</p></details></div></details>
 </section>
