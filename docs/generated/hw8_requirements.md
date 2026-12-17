@@ -6,11 +6,12 @@ The original specification (report section 1.1.5) is stated for an **unknown CON
 
 Target time constant tau = 4.66 s. Tolerance for a 'met' verdict: +/-10 % (assumed; the source gives none). No-overshoot tolerance: opposite excursion <= 1e-06 of the peak (numerical zero).
 
-| Controller | R1 no overshoot | opposite excursion / peak | R2a dominant-pole tau | slowest pole tau [s] | R2b t63 after peak [s] | R2b verdict (10 % / 25 %) |
-|---|---|---:|---|---:|---:|---|
-| pid_ideal_rate | met | 0.0000 | met | 4.658 | 6.19 | not met / not met |
-| pid_obs | met | 0.0000 | met | 4.658 | 6.23 | not met / not met |
-| lqr_obs | not met | 0.0397 | not met | 4.108 | 5.19 | not met / met |
+| Controller | R1 no overshoot | opposite excursion / peak | R2a dominant-pole tau | slowest pole tau [s] | R2b time to 37 % of initial excursion (report definition) [s] | R2b verdict (10 % / 25 %) | Q2 script measure (t63 from peak) [s] |
+|---|---|---:|---|---:|---:|---|---:|
+| pid_ideal_rate | met | 0.0000 | met | 4.658 | 0.30 | not met / not met | 6.19 |
+| pid_obs | met | 0.0000 | met | 4.658 | 0.71 | not met / not met | 6.23 |
+| lqr_obs | not met | 0.0397 | not met | 4.108 | 0.52 | not met / not met | 5.19 |
 
-R2a is the asymptotic decay rate (slowest closed-loop pole). R2b is the report's own measurement definition (time from the peak of |e| until |e| <= 37 % of the peak).
-They differ because the response is a sum of exponentials: the tail decays with tau, but the peak-to-37 % time includes the faster modes.
+R2a is the asymptotic decay rate (slowest closed-loop pole).
+R2b uses the report's own definition (HW8 report (author's copy), section 1.1.5): the time for |e| to fall to about 37 % of its **initial excursion**. Implemented as the response to an initial offset e0 (e'(0) = 0, no disturbance, nothing else excited), first time |e| <= 0.37 |e0|. How 'initial excursion' applies to a disturbance-driven response is an open question for the author (see docs/OPEN_QUESTIONS.md).
+The last column is the measure used in the Q2 script, **Q2 script measure (t63 from peak)**: time from the peak of |e| to 37 % of that peak, for the constant leader acceleration at the upper end of the interval. It is ours to report, not the report's definition. The response is a sum of exponentials, so none of these equals the asymptotic tau of the slowest pole.

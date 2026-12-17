@@ -13,7 +13,8 @@
   "min_total_command": -1.136386281396081,
   "brake_actuator_force_at_min_command_N": -5319.498911564626,
   "resistance_at_v_lin_N": 297.78000000000003,
-  "net_force_at_v_lin_and_min_command_N": -5617.278911564626
+  "net_force_at_v_lin_and_min_command_N": -5617.278911564626,
+  "u_min_needed_for_minus_g_over_2": -1.0478383026134135
  },
  "structure": {
   "controllability_rank_augmented": 3,
@@ -276,32 +277,32 @@
   "per_dt": {
    "0.02": {
     "pid_obs": {
-     "collides_up_to": 0.583984375,
-     "no_collision_from": 0.58447265625
+     "collides_up_to": 0.5843750000000001,
+     "no_collision_from": 0.5848388671875001
     },
     "lqr_obs": {
-     "collides_up_to": 0.55810546875,
-     "no_collision_from": 0.55859375
+     "collides_up_to": 0.5583984375,
+     "no_collision_from": 0.5588623046875
     }
    },
    "0.01": {
     "pid_obs": {
-     "collides_up_to": 0.583984375,
-     "no_collision_from": 0.58447265625
+     "collides_up_to": 0.5843750000000001,
+     "no_collision_from": 0.5848388671875001
     },
     "lqr_obs": {
-     "collides_up_to": 0.55810546875,
-     "no_collision_from": 0.55859375
+     "collides_up_to": 0.5583984375,
+     "no_collision_from": 0.5588623046875
     }
    },
    "0.005": {
     "pid_obs": {
-     "collides_up_to": 0.583984375,
-     "no_collision_from": 0.58447265625
+     "collides_up_to": 0.5843750000000001,
+     "no_collision_from": 0.5848388671875001
     },
     "lqr_obs": {
-     "collides_up_to": 0.55810546875,
-     "no_collision_from": 0.55859375
+     "collides_up_to": 0.5583984375,
+     "no_collision_from": 0.5588623046875
     }
    }
   }
@@ -773,6 +774,8 @@
    -4.905,
    3.27
   ],
+  "t_end_s": 400.0,
+  "n_samples": 40001,
   "tau_target_s": 4.66,
   "tau_tolerance_rel": 0.1,
   "overshoot_tol_rel": 1e-06,
@@ -800,6 +803,10 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "not met"
     },
+    "t37_initial_excursion_s": 0.3,
+    "initial_excursion_check_e_at_0": 1.0,
+    "R2b_report_definition": "not met",
+    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.2146700167715681,
      0.0
@@ -830,6 +837,10 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "not met"
     },
+    "t37_initial_excursion_s": 0.71,
+    "initial_excursion_check_e_at_0": 1.0,
+    "R2b_report_definition": "not met",
+    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.21467001677156644,
      0.0
@@ -860,6 +871,10 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "met"
     },
+    "t37_initial_excursion_s": 0.52,
+    "initial_excursion_check_e_at_0": 1.0,
+    "R2b_report_definition": "not met",
+    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.2434302622260238,
      0.23709116480208234
@@ -902,5 +917,22 @@
    "leader_accel_mps2": 3.27,
    "leader_peak_mps": 101.75000000000419
   }
- ]
+ ],
+ "limit_sensitivity": {
+  "scenario": "realistic_stop",
+  "gap": "gap15",
+  "per_controller": {
+   "pid_obs": {
+    "iae_corrected": 66.27007402961269,
+    "iae_source_limit": 66.27007402961269,
+    "relative_difference": 0.0
+   },
+   "lqr_obs": {
+    "iae_corrected": 51.36433008325977,
+    "iae_source_limit": 51.36433008325977,
+    "relative_difference": 0.0
+   }
+  },
+  "max_relative_difference_pct": 0.0
+ }
 }
