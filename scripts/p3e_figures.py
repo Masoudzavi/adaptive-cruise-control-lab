@@ -43,8 +43,29 @@ def save(fig, fid, th):
     plt.close(fig)
 
 
+def extra(fid):
+    """Configuration, units and limitations of each figure (numbers come from site/data/constants.json, never typed)."""
+    K = J("site/data/constants.json")
+    gap, v0 = f"{K['gap_short_m']:g} m", f"{K['v_lin_mps']:g} m/s"
+    E = {
+        "lyapunov-ellipsoid": ("Level 2 closed loop with the design weights; starting state e, de/dt, eta = (4, 2, 6); no saturation, no disturbance.", "e in m, de/dt in m/s, eta in m s; V is the remaining optimal cost (dimensionless weights).",
+                               "Nominal unsaturated linear loop only. The level sets are coordinate dependent: rescaling a state changes P. The region of attraction of the saturated system is not established."),
+        "matched-comparison": (f"Nonlinear plant, realistic stop, desired spacing {gap}, default brake gain, no noise or delay; the controllers share plant, limits and leader.", "speed in m/s, gap in m, error e in m, time in s.",
+                               "One scenario. The measured-rate PID sees the relative speed and is an informational reference, not a matched sensing configuration."),
+        "gang-of-four": (f"Level 2 linear loops at the {v0} operating point, nominal parameters, correct feedback sign.", "frequency in rad/s; magnitudes are gains (dimensionless for S and T).", "Nominal linear loops: no saturation, delay, sampling or model error."),
+        "poles-and-delay-margins": (f"Level 2 nominal linear loops at {v0}.", "poles in 1/s; delay margin in s.", "The delay margin is a nominal stability statement, not a safety limit; it ignores saturation, noise and sampling."),
+        "observer-error": ("Nonlinear verified run (LQR + observer, realistic stop) and its phases.", "error = true rate minus estimate, in m/s; time in s.", "The two-state observer of the original design; no variant is shown. Phase boundaries are those of this run."),
+        "anti-windup": ("Nonlinear plant, source-style over-speed profile, with and without back-calculation.", "u is the command increment (dimensionless), eta in m s, e in m, time in s.", "One profile; the leader outruns the follower's top speed, so a lag remains that no controller can remove."),
+        "lqr-weight-sweep": ("Nonlinear plant, realistic stop, weight scale on the state cost varied, same R.", "IAE in m s, pole magnitude in 1/s, peak command dimensionless.", "A sweep of one weight family on one scenario; it does not show that the weighting is optimal."),
+        "braking-boundary": (f"Nonlinear plant, realistic stop, desired spacing {gap}; brake authority scaled from the default; crosses mark runs that end in a collision.", "scale is a fraction of the default brake gain; gap in m.", "A local, scenario-dependent numerical transition inside the scanned interval; it implies nothing outside it."),
+        "requirements": ("Level 2 linear loops, constant leader acceleration, both ends of the stated interval.", "time constants in s; excursion as a percentage of the peak.", "Peak-to-37 % is the Q2 script's operational definition adopted here; the modal time constant is a different quantity."),
+    }
+    c, u, l = E[fid]
+    return {"configuration": c, "units": u, "limitations": l}
+
+
 def register(fid, title, caption, how, level, sources, lesson, lab=None, script="scripts/p3e_figures.py"):
-    FIGS.append(dict(id=fid, title=title, caption=caption, how_to_read=how, level=level, sources=sources, lesson=lesson, lab=lab, script=script,
+    FIGS.append(dict(id=fid, title=title, caption=caption, how_to_read=how, level=level, sources=sources, lesson=lesson, lab=lab, script=script, **extra(fid),
                      files={t: {e: f"assets/gallery/{fid}-{t}.{e}" for e in ("svg", "png")} for t in THEMES}))
 
 
@@ -202,17 +223,19 @@ def build():
         (fig_ellipsoid, "lyapunov-ellipsoid", "The Lyapunov energy bowl of the LQR design", "Nested level sets of V = xᵀPx in the (e, ė, η) space, with the closed-loop trajectory sliding to the origin.", "Every point on one ellipsoid has the same remaining optimal cost. The trajectory crosses each ellipsoid inward, which is V̇ < 0. The long axis is the direction in which the bowl is flattest (smallest eigenvalue of P).", "Level 2 (linear, unsaturated)", ["site/data/model.json (P, K, plant)"], 6, "labs/lqr.html"),
         (fig_comparison, "matched-comparison", "Matched controller comparison, realistic stop", "Speed, bumper gap and distance error of the three controllers on the same plant, limits and leader.", "The leader brakes to a stop from 30 m/s. Lower curves of |e| and a higher minimum gap are better. The measured-rate PID is a reference that isolates the cost of estimating the rate.", "Level 3 (nonlinear)", ["site/data/runs/nonlinear__realistic_stop__gap15.json"], 9, "lab.html"),
         (fig_gof, "gang-of-four", "The Gang of Four", "Sensitivity, complementary sensitivity, load sensitivity and noise-to-effort gain of the three loops.", "S is the attenuation of output disturbances, T the tracking and the noise path to the output, PS a force disturbance, CS how much control effort noise causes. S + T = 1 at every frequency.", "Level 2 (nominal linear)", ["site/data/frequency.json"], 8, "labs/gof.html"),
-        (fig_poles_margins, "poles-and-delay-margins", "Closed-loop poles and delay margins", "Pole map of the three loops and the largest extra delay each tolerates.", "Poles to the left of the dashed axis are stable (symmetric-log horizontal scale). The delay margin is the phase margin divided by the crossover frequency.", "Level 2 (nominal linear)", ["site/data/frequency.json", "results/margins.json"], 8, "labs/gof.html"),
-        (fig_observer, "observer-error", "Observer error by phase of the run", "Estimation error of the rate on the verified run, and its largest value in each phase.", "Error is true minus estimate. It is small in cruise, larger while the leader brakes (unknown leader acceleration) and largest at standstill under the lowest command, where the model is wrong.", "Level 3 (nonlinear)", ["site/data/observer.json", "results/p3c_verification.json"], 7, "labs/observer.html"),
+        (fig_poles_margins, "poles-and-delay-margins", "Closed-loop poles and delay margins", "Pole map of the three loops and the largest extra delay each tolerates.", "Poles to the left of the dashed axis are stable (symmetric-log horizontal scale). The delay margin is the phase margin divided by the crossover frequency.", "Level 2 (nominal linear)", ["site/data/frequency.json", "site/data/margins.json"], 8, "labs/gof.html"),
+        (fig_observer, "observer-error", "Observer error by phase of the run", "Estimation error of the rate on the verified run, and its largest value in each phase.", "Error is true minus estimate. It is small in cruise, larger while the leader brakes (unknown leader acceleration) and largest at standstill under the lowest command, where the model is wrong.", "Level 3 (nonlinear)", ["site/data/observer.json", "site/data/p3c_verification.json"], 7, "labs/observer.html"),
         (fig_antiwindup, "anti-windup", "Anti-windup on and off", "Controller request, integrator state and distance error with and without back-calculation.", "The dotted lines are the input limits. Without the correction the integrator grows further while the command is stuck at a limit and the recovery is slower.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 4, None),
         (fig_sweep, "lqr-weight-sweep", "LQR weight sweep", "Tracking cost, slowest pole and peak effort as the weight on the error grows.", "The slowest pole stays near the plant's own damping while the cost falls and the effort saturates: weighting the error harder buys accuracy, not speed.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 5, None),
         (fig_boundary, "braking-boundary", "Local braking boundary", "Minimum bumper gap against braking authority with collisions marked.", "Crosses are collisions, where the simulator stops. One transition per controller, found by bisection and identical at three step sizes. It is a local finding, not a general ranking.", "Level 3 (nonlinear)", ["site/data/robust_explorer.json"], 10, None),
-        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.", "The green band is the design target from the MATLAB source with an assumed ±10 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce a small excursion opposite in sign, the bump the report noted on leaving saturation.", "Level 2 (linear)", ["results/p3c_verification.json"], 3, "labs/pid.html"),
+        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.", "The green band is the design target from the MATLAB source with an assumed ±10 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce a small excursion opposite in sign, the bump the report noted on leaving saturation.", "Level 2 (linear)", ["site/data/p3c_verification.json"], 3, "labs/pid.html"),
     ]
     for fn, fid, title, cap, how, level, src, lesson, lab in jobs:
         for th in THEMES: fn(th)
         register(fid, title, cap, how, level, src, lesson, lab)
         print("figure", fid)
+    import shutil
+    shutil.copyfile(ROOT / "results" / "p3c_verification.json", ROOT / "site" / "data" / "p3c_verification.json")   # downloadable data for the figures that read it
     (ROOT / "site" / "data" / "figures.json").write_text(json.dumps(FIGS, indent=1), encoding="utf8")
     # frames of the rotating ellipsoid are produced by scripts/p3e_readme.py
 

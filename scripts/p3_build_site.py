@@ -142,7 +142,7 @@ PAGES["method.html"] = ("Method", "method", "method.js", NOSCRIPT + '''<h1>Metho
 <li>Vehicle length, standstill gap, realistic-profile timings, sweep grids and the brake-limit radius are assumptions, tagged "assumed".</li>
 <li>The shared observer is built on the linear model and is biased when the leader accelerates and at standstill (see lesson 6).</li>
 <li>Level 3 uses an extrapolated engine torque curve and no gear shifting.</li></ul></section>
-<section aria-labelledby="m6"><h2 id="m6">Credits</h2><p>All code in this repository was written by Claude (AI). Third-party libraries are listed in <code>THIRD_PARTY.md</code>. The contribution statement is for the author to write.</p></section>
+<section aria-labelledby="m6"><h2 id="m6">Credits</h2><p>Third-party libraries and fonts are listed in <code>THIRD_PARTY.md</code>. The original study is Masoud Esmaeili's; how the software reconstruction was done is described in the <a href="https://github.com/Masoudzavi/adaptive-cruise-control-lab/blob/main/docs/DEVELOPMENT.md" rel="noopener">development notes</a>.</p></section>
 ''')
 
 

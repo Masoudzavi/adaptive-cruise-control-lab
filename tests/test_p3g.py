@@ -89,14 +89,6 @@ def test_bump_wording_and_quote_in_errata():
         assert not re.search(r"claim that both controllers meet|did not mention|closing statement that both", t), n
 
 
-def test_report_time_constant_definition_is_used_and_q2_measure_is_labelled():
-    r = json.loads((ROOT / "results/p3c_verification.json").read_text(encoding="utf8"))["requirements"]
-    for c in r["controllers"].values():
-        assert c["t37_initial_excursion_s"] > 0 and abs(c["initial_excursion_check_e_at_0"] - 1.0) < 1e-9
-    md_ = (ROOT / "docs/generated/hw8_requirements.md").read_text(encoding="utf8")
-    assert "Q2 script measure (t63 from peak)" in md_ and "initial excursion" in md_
-
-
 # ------------------------------------------------------------------ 8. one canonical bracket
 def test_collision_bracket_is_one_consistent_source():
     f = json.loads((ROOT / "site/data/findings.json").read_text(encoding="utf8"))["brake_threshold"]["per_controller"]
@@ -196,15 +188,17 @@ def test_third_party_check_can_fail():
 
 
 # ------------------------------------------------------------------ 13. README structure
-def test_readme_headings_and_contribution_placeholder():
+def test_readme_headings_are_well_formed_and_in_the_planned_order():
     r = (ROOT / "README.md").read_text(encoding="utf8")
     for line in r.splitlines():
         assert not re.search(r"\S\s+## ", line), f"heading glued to text: {line[:80]}"
-    for h in ("## Licence", "## Contribution", "## Provenance"):
-        assert re.search(rf"^{re.escape(h)}\s*$", r, re.M), h
-    sec = r[r.index("## Contribution"):r.index("## Licence")]
-    assert "to be written by the author" in sec.lower() and len(re.sub(r"<!--.*?-->|_[^_]*_", "", sec, flags=re.S).split()) < 6
-    assert "pending" not in r.lower()
+    heads = re.findall(r"^## (.+)$", r, re.M)
+    want = ["The engineering problem", "Explore the interactive lab", "What the experiments reveal", "From physics to feedback", "Four interactive laboratories",
+            "The learning path", "Research Gallery", "Under the hood", "Reproduce the results", "What the model does not capture", "Behind the project",
+            "References and development notes", "Licence"]
+    facts_n = __import__("facts").counts()["labs"]; want[4] = f"{facts_n} interactive laboratories"
+    assert heads == want, heads
+    assert "pending" not in r.lower() and "to be written" not in r.lower()
 
 
 # ------------------------------------------------------------------ 14. lesson references to errata
@@ -264,3 +258,156 @@ def test_no_stale_comments_or_page_numbers():
 def test_pid_lab_leader_acceleration_slider_reaches_both_interval_ends():
     js = (ROOT / "site/assets/js/labs/pid.js").read_text(encoding="utf8")
     assert "step: (g0 / 3 + g0 / 2) / 500" in js and "step: 0.05, value: st.a" not in js
+
+
+# ------------------------------------------------------------------ P3H: complete-response shape analysis (positive and negative cases)
+def _shape(e):
+    import numpy as np
+    from acc_lab import verification as v
+    t = np.linspace(0, 20, 20001)
+    return v.response_shape(t, e(t))
+
+
+def test_shape_monotone_response_has_no_reversal_no_rebound():
+    import numpy as np
+    r = _shape(lambda t: np.exp(-t) * (1 - np.exp(-5 * t)))
+    assert r == {"opposite_excursion_fraction": 0.0, "same_sign_rebound_fraction": 0.0, "sign_reversals": 0, "oscillatory": False}
+
+
+def test_shape_detects_overshoot_and_oscillation():
+    import numpy as np
+    r = _shape(lambda t: np.exp(-0.3 * t) * np.sin(t))
+    assert r["opposite_excursion_fraction"] > 0.3 and r["sign_reversals"] >= 2 and r["oscillatory"]
+
+
+def test_shape_detects_a_reversal_BEFORE_the_peak_that_an_after_peak_check_misses():
+    import numpy as np
+    pre = lambda t: np.where(t < 1, -0.05 * np.sin(np.pi * t), 0.0) + np.where(t >= 1, np.exp(-(t - 1) / 3) * (1 - np.exp(-(t - 1) * 3)), 0.0)  # noqa: E731
+    t = np.linspace(0, 20, 20001); e = pre(t); k = int(np.argmax(np.abs(e)))
+    after_peak_only = max(0.0, float(np.max(-np.sign(e[k]) * e[k:])) / abs(e[k]))
+    assert after_peak_only == 0.0                                    # the previous implementation would have called this "met"
+    r = _shape(pre)
+    assert r["opposite_excursion_fraction"] == pytest.approx(0.05 / float(np.max(np.abs(e))), rel=0.01) and r["sign_reversals"] == 1 and not r["oscillatory"]
+
+
+def test_shape_separates_a_same_sign_bump_from_a_sign_reversal():
+    import numpy as np
+    r = _shape(lambda t: np.exp(-t / 4) * (1 - np.exp(-3 * t)) + 0.05 * np.exp(-(t - 8) ** 2))
+    assert r["opposite_excursion_fraction"] == 0.0 and r["sign_reversals"] == 0 and r["same_sign_rebound_fraction"] > 5e-4
+
+
+def test_shape_ignores_numerical_zeros():
+    import numpy as np
+    r = _shape(lambda t: np.exp(-t) * (1 - np.exp(-5 * t)) - 1e-9)
+    assert r["opposite_excursion_fraction"] == 0.0 and r["sign_reversals"] == 0
+
+
+def test_generated_requirements_use_the_complete_response_and_the_q2_measure():
+    r = json.loads((ROOT / "results/p3c_verification.json").read_text(encoding="utf8"))["requirements"]["controllers"]
+    assert all("t37_initial_excursion_s" not in c and "R2b_report_definition" not in c for c in r.values())
+    assert r["pid_ideal_rate"]["a_minus_g_over_2"]["R1_no_overshoot"] == "met" and r["lqr_obs"]["a_minus_g_over_2"]["R1_no_overshoot"] == "not met"
+    for c in r.values():
+        assert c["tau_modal_s"] == c["slowest_pole_time_constant_s"] > 0 and c["a_minus_g_over_2"]["t63_after_peak_s"] != pytest.approx(c["tau_modal_s"], abs=0.2)
+    t = (ROOT / "docs/generated/hw8_requirements.md").read_text(encoding="utf8")
+    assert "not mathematically identical" in t and "initial excursion" not in t
+
+
+# ------------------------------------------------------------------ P3H
+def _node():
+    import shutil
+    n = shutil.which("node")
+    assert n, "Node.js is required (see .nvmrc); the JavaScript numerical checks must not be skipped silently"
+    return n
+
+
+def test_node_version_matches_nvmrc_major():
+    want = (ROOT / ".nvmrc").read_text(encoding="utf8").strip().lstrip("v").split(".")[0]
+    got = subprocess.run([_node(), "--version"], capture_output=True, text=True).stdout.strip().lstrip("v").split(".")[0]
+    assert int(got) >= int(want), (got, want)
+
+
+def test_javascript_numerics_run_and_pass_with_a_real_check_count():
+    r = subprocess.run([_node(), "tests/js/check_numeric.mjs"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0 and "all passed" in r.stdout, r.stdout[-400:] + r.stderr[-400:]
+    assert r.stdout.count("PASS") >= 40 and "FAIL" not in r.stdout
+
+
+def test_version_is_consistent_for_the_release_candidate():
+    py = (ROOT / "pyproject.toml").read_text(encoding="utf8")
+    assert re.search(r'^version = "1\.0\.0"', py, re.M)
+
+
+def test_readme_opening_and_behind_the_project_are_exact():
+    r = (ROOT / "README.md").read_text(encoding="utf8")
+    assert r.startswith("# Adaptive Cruise Control Lab\n\n**How do you control a vehicle when you don't know what the driver ahead will do next?**\n\n")
+    assert "An interactive exploration of vehicle dynamics, feedback control, optimal control and state estimation — from Newton's laws to Riccati equations.\n\nDerive the mathematics. Experiment with the controllers. Explore their limitations.\n\nBuilt for engineers who want to understand not just whether a control system works, but why." in r
+    behind = ("## Behind the project\n\nThis project started during my MSc in Mechatronics Engineering at the University of Rome Tor Vergata, with a deceptively simple problem: keeping two moving vehicles at a constant distance.\n\n"
+              "What interested me most was the mathematics behind it — how poles shape motion, how observers recover missing information, and how optimal control balances performance against physical constraints.\n\n"
+              "I revisited my original MATLAB study to investigate its assumptions, challenge its results and turn it into the kind of interactive control-engineering resource I would have loved to have as a student.\n\n"
+              "— **Masoud Esmaeili** | Mechatronics & Robotics Engineer\n")
+    assert behind in r
+    assert "docs/DEVELOPMENT.md" in r and (ROOT / "docs/DEVELOPMENT.md").is_file()
+    d = (ROOT / "docs/DEVELOPMENT.md").read_text(encoding="utf8")
+    assert "The original academic study and engineering direction are by Masoud Esmaeili. AI-assisted development tools were used during the software reconstruction, testing and documentation." in d
+    import p3e_readme
+    assert r == p3e_readme.readme()
+
+
+def test_public_pages_carry_no_ai_branding_and_the_new_identity():
+    for n in ("site/index.html", "site/gallery.html", "site/method.html", "site/reference.html", "README.md"):
+        t = (ROOT / n).read_text(encoding="utf8")
+        assert not re.search(r"Claude|Generated with|Co-Authored|written by Claude|AI assistance", t), n
+    h = (ROOT / "site/index.html").read_text(encoding="utf8")
+    assert "Mechatronics &amp; Robotics Engineer" in h and "github.com/Masoudzavi/adaptive-cruise-control-lab" in h
+    assert "How do you control a vehicle when you don't know what the driver ahead will do next?" in h
+
+
+def test_gallery_cards_have_configuration_units_limitations_and_data():
+    g = (ROOT / "site/gallery.html").read_text(encoding="utf8")
+    for f in json.loads((ROOT / "site/data/figures.json").read_text(encoding="utf8")):
+        assert f["configuration"] and f["units"] and f["limitations"] and f["script"]
+    assert g.count("<strong>Configuration.</strong>") == g.count("<strong>Limitations.</strong>") == g.count("<strong>Units.</strong>") >= 9
+    assert 'href="data/model.json" download' in g and 'href="data/p3c_verification.json" download' in g
+    assert (ROOT / "site/data/p3c_verification.json").is_file()
+
+
+P3H_BASE = "d4aa16b"   # last commit before the attribution policy changed; earlier history is not rewritten
+
+
+def test_no_commit_after_the_policy_change_carries_an_ai_coauthor_trailer():
+    r = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%B%x01", f"{P3H_BASE}..HEAD"], capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("history before the policy change is not available in this checkout")
+    for body in r.stdout.split("\x01"):
+        assert "Co-Authored-By" not in body and "Generated with" not in body, body[:80]
+
+
+def test_trailer_check_can_fail():
+    assert "Co-Authored-By" in "fix\n\nCo-Authored-By: Someone <a@b.invalid>"
+
+
+def test_privacy_audit_of_tracked_files():
+    docs, personal = [], re.compile(r"[A-Za-z]:\\Users\\|/Users/[a-z]|OneDrive|@gmail\.|@hotmail\.|@outlook\.|@yahoo\.|BEGIN (RSA|OPENSSH|PRIVATE)|ghp_[A-Za-z0-9]{20}|api[_-]?key\s*[:=]", re.I)
+    files = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines()
+    for n in files:
+        assert not n.lower().endswith((".docx", ".doc", ".pdf", ".mlx", ".slx", ".mat", ".pptx", ".xlsx")), f"private document type tracked: {n}"
+        assert not n.startswith("private_sources/"), n
+    for n, t in tracked_text_files():
+        if n in ("CLAUDE.md", "tests/test_p3g.py"):      # the second one contains the patterns themselves
+            continue
+        assert not personal.search(t), f"personal path, address or credential pattern in {n}"
+    assert "private_sources/" in (ROOT / ".gitignore").read_text(encoding="utf8")
+
+
+def test_privacy_audit_can_fail():
+    rx = re.compile(r"[A-Za-z]:\\Users\\|OneDrive|@gmail\.", re.I)
+    assert rx.search("C:\\Users\\someone\\file") and rx.search("a@gmail.com") and not rx.search("site/data/model.json")
+
+
+def test_image_metadata_has_no_local_paths():
+    from PIL import Image
+    for n in subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines():
+        if n.lower().endswith((".png", ".gif")):
+            with Image.open(ROOT / n) as im:
+                blob = " ".join(str(v) for v in im.info.values())
+            assert not re.search(r"Users|OneDrive|masou|C:\\\\", blob), n

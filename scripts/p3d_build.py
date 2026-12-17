@@ -73,7 +73,7 @@ def values() -> dict:
         f(f"dm_{lab}", MG[k]["delay_margin_s"], 3); f(f"pm_{lab}", MG[k]["phase_margin_deg"], 1); f(f"ms_{lab}", MG[k]["Ms"], 3); f(f"mt_{lab}", MG[k]["Mt"], 3)
         f(f"kmin_{lab}", MG[k]["gain_margin"], 4); f(f"wgc_{lab}", MG[k]["w_gc"], 3)
     f("opp_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["opposite_excursion_fraction"] * 100, 1)
-    f("t37_pid", cr["pid_ideal_rate"]["t37_initial_excursion_s"], 2); f("t37_lqr", cr["lqr_obs"]["t37_initial_excursion_s"], 2); f("t63_pid", cr["pid_ideal_rate"]["a_plus_g_over_3"]["t63_after_peak_s"], 2); f("t63_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["t63_after_peak_s"], 2)
+    f("t63_pid", cr["pid_ideal_rate"]["a_plus_g_over_3"]["t63_after_peak_s"], 2); f("t63_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["t63_after_peak_s"], 2)
     f("peak_aminus", abs(cr["pid_ideal_rate"]["a_minus_g_over_2"]["peak_e_m"]), 2); f("peak_aplus", cr["pid_ideal_rate"]["a_plus_g_over_3"]["peak_e_m"], 2)
     f("lag_pred", uc["predicted_lag_m"], 1); f("lag_meas", uc["max_abs_e_simulated_m"], 1); f("vcrit", uc["v_crit_mps"], 1); f("lead_acc", uc["leader_accel_mps2"], 2)
     f("thr_pid", thr["pid_obs"]["collides_up_to"], 4); f("thr_lqr", thr["lqr_obs"]["collides_up_to"], 4)
@@ -107,6 +107,13 @@ def values() -> dict:
     f("tol_tex_m", bt["tolerance"] / 1e-4, 0); d["tol_tex"] = f"{bt['tolerance'] / 1e-4:.0f}\\times10^{{-4}}"
     f("brake_torque", K["brake_torque_nm"], 0); f("wheel_r", K["wheel_radius_m"], 2); d["noise_seeds"] = str(K["noise_seeds"])
     f("lim_iae_pct", R["limit_sensitivity"]["max_relative_difference_pct"], 2)
+    from types import SimpleNamespace
+    from acc_lab.controllers import pid_gains
+    lin_ = SimpleNamespace(F_L=M["plant"]["F_L"], G_L=M["plant"]["G_L"])
+    g1 = pid_gains(lin_, M["plant"]["m"], M["pid"]["zeta"], M["pid"]["wn"], M["pid"]["tau0"])
+    g2 = pid_gains(lin_, M["plant"]["m"], M["pid"]["zeta"], 2 * M["pid"]["wn"], M["pid"]["tau0"])
+    f("wn2", 2 * M["pid"]["wn"], 1); f("kP_ratio", g2.kP / g1.kP, 6); f("kI_ratio", g2.kI / g1.kI, 3); f("kD_ratio", g2.kD / g1.kD, 3)
+    f("kP_w1", g1.kP, 5); f("kP_w2", g2.kP, 5); f("kI_w1", g1.kI, 5); f("kI_w2", g2.kI, 5)
     f("pole_obs_fast", K["observer_pole_fast"], 0); f("pole_obs_slow", K["observer_pole_slow"], 0)
     return d
 

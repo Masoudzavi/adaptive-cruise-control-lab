@@ -31,7 +31,7 @@ export async function mountPID(host, { base = "" } = {}) {
   const reset = el("button", { class: "btn", type: "button", text: "Reset to the report's design" });
   reset.addEventListener("click", () => { Object.assign(st, { zeta: M.pid.zeta, wn: M.pid.wn, tau0: M.pid.tau0, a: g0 / 3 }); for (const k of Object.keys(s)) s[k].set(st[k]); draw(); });
   controls.append(reset);
-  const R = readout(controls, [["kP", "kP"], ["kI", "kI"], ["kD", "kD"], ["poles", "closed-loop poles"], ["tau", "slowest pole: time constant"], ["peak", "peak |e|"], ["t63", "Q2 script measure (t63 from peak)"], ["ctl", "peak |u| (needs ≤ limits)"]]);
+  const R = readout(controls, [["kP", "kP"], ["kI", "kI"], ["kD", "kD"], ["poles", "closed-loop poles"], ["tau", "slowest pole: time constant"], ["peak", "peak |e|"], ["t63", "peak-to-37 % response time (Q2 script measure)"], ["ctl", "peak |u| (needs ≤ limits)"]]);
   const verd = el("div", { class: "verdicts", role: "status" }); controls.append(verd);
   const stepChart = new Live(view, { title: "Distance error e(t) after the leader starts accelerating at a_A", xlabel: "time [s]", ylabel: "e [m]", series: [{ name: "e", color: "var(--s1)", x: [0, 1], y: [0, 0] }], xfmt: v => fmt(v, 0), height: 250, summary: "Distance error against time." });
   const poleChart = new Live(view, { title: "Closed-loop poles (s-plane)", xlabel: "real part [1/s]", ylabel: "imaginary part [1/s]", series: [{ name: "poles", color: "var(--s1)", marker: "circle", lines: false, x: [-1], y: [0] }], vlines: [{ x: 0, label: "stability boundary" }], height: 220, summary: "Pole map." });

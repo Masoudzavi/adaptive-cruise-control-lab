@@ -187,7 +187,7 @@ export async function mountCompare(host, { base = "" } = {}) {
       tb.append(el("tr", {}, el("th", { scope: "row", text: name, style: "text-align:left;white-space:normal;font-weight:400" }), ...CMP.map(([id]) => el("td", { text: M(id)[k] == null ? "not defined" : f(M(id)[k]) }))));
     expl.replaceChildren(el("strong", { text: "Why better information can beat a smarter controller" }),
       el("p", { text: `The third lane runs the same PID as the first, but it is given the measured gap rate instead of the observer's estimate. In this run it has the ${best === "pid_radar" ? "smallest" : "not the smallest"} RMS error of the three (${CMP.map(([id, n]) => `${n}: ${fmt(rms(id), 3)} m`).join("; ")}). The LQR is the more sophisticated design, but it is fed the same biased estimate as the first PID (lesson 7): the observer error enters every controller that uses it, and a better controller cannot correct for information it does not have.` }),
-      el("p", { text: "Caution: the measured-rate PID is a reference, not an implementable design in this project (the only sensor is the gap). The comparison isolates the cost of estimation; it does not rank PID against LQR in general. See lesson 9 for the fair-comparison rules." }));
+      el("p", { text: "Caution: the measured-rate PID is an informational reference, not a matched sensing configuration (the matched controllers see only the gap). In this scenario it shows what better state information is worth; it does not rank PID against LQR in general. See lesson 9 for the fair-comparison rules." }));
     draw();
   }
   [sp, sg].forEach(s => s.addEventListener("change", load)); await load();

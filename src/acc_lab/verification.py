@@ -246,6 +246,34 @@ def _a_to_e(ctx, Cc: Ctl):
     return Pa * ct.feedback(1, P * C)
 
 
+def response_shape(t, e, tol: float = 1e-6) -> dict:
+    """Shape of a disturbance response e(t) over its COMPLETE record (the response starts at rest and is NOT cut at the peak).
+
+    Samples with |e| <= tol * peak count as numerical zeros (documented tolerance: configs/study.yaml overshoot_tol_rel).
+      opposite_excursion_fraction : largest excursion opposite in sign to the PEAK, anywhere in the complete record (before or after the peak), / peak
+      same_sign_rebound_fraction  : after the peak and before any zero crossing, the largest re-growth of |e| above its running minimum, / peak
+                                    (non-monotone decay WITHOUT a sign change)
+      sign_reversals              : number of sign changes between significant samples
+      oscillatory                 : at least two sign reversals
+    These are different phenomena: a saturation-release bump is typically a same-sign rebound, an overshoot is a sign reversal."""
+    e = np.asarray(e, float).ravel()
+    pk = float(np.max(np.abs(e)))
+    if pk == 0.0:
+        return {"opposite_excursion_fraction": 0.0, "same_sign_rebound_fraction": 0.0, "sign_reversals": 0, "oscillatory": False}
+    sig = np.abs(e) > tol * pk
+    s = np.where(sig, np.sign(e), 0.0)
+    k = int(np.argmax(np.abs(e)))
+    s0 = np.sign(e[k])                       # reference sign: that of the peak
+    opp = float(max(0.0, np.max(-s0 * e)) / pk) if np.any(-s0 * e > tol * pk) else 0.0
+    nz = s[np.nonzero(s)[0]]
+    reversals = int(np.sum(nz[1:] != nz[:-1]))
+    seg = s0 * e[k:]
+    cross = np.nonzero(seg <= tol * pk)[0]
+    seg = seg[: cross[0]] if cross.size else seg
+    rebound = float(np.max(seg - np.minimum.accumulate(seg)) / pk) if seg.size else 0.0
+    return {"opposite_excursion_fraction": opp, "same_sign_rebound_fraction": rebound, "sign_reversals": reversals, "oscillatory": reversals >= 2}
+
+
 def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
     """Original HW8 requirements (report section 1.1.5): for an unknown CONSTANT leader acceleration a_A in [-g/2, +g/3],
     (R1) no overshoot: e never crosses zero; (R2) a desired time constant tau: after the peak of |e|, |e| falls to 37 % of it in about tau.
@@ -264,31 +292,22 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
             _, e = ct.forced_response(H, T=t, U=np.full_like(t, a))
             e = np.asarray(e).ravel()
             k = int(np.argmax(np.abs(e)))
-            sgn = np.sign(e[k])
-            opp = float(max(0.0, np.max(-sgn * e[k:])) / abs(e[k]))           # opposite-sign excursion after the peak / peak
+            shape = response_shape(t, e, tol_os)
+            opp = shape["opposite_excursion_fraction"]                      # over the COMPLETE response, not only after the peak
             below = np.nonzero(np.abs(e[k:]) <= 0.37 * abs(e[k]))[0]
-            t63 = float(t[k + below[0]] - t[k]) if below.size else float("nan")
-            row[label] = {"peak_e_m": float(e[k]), "time_of_peak_s": float(t[k]), "opposite_excursion_fraction": opp,
+            t63 = float(t[k + below[0]] - t[k]) if below.size else float("nan")   # Q2 script measure: peak -> first |e| <= 37 % of the peak
+            row[label] = {"peak_e_m": float(e[k]), "time_of_peak_s": float(t[k]), "opposite_excursion_fraction": opp, "same_sign_rebound_fraction": shape["same_sign_rebound_fraction"],
+                          "sign_reversals": shape["sign_reversals"], "oscillatory": shape["oscillatory"],
                           "t63_after_peak_s": t63, "final_abs_e_m": float(abs(e[-1])),
                           "R1_no_overshoot": "met" if opp <= tol_os else "not met",
                           "R2a_dominant_pole_time_constant": "met" if abs(-1.0 / max(Cc.closed_poles().real) - tau_t) <= tol_tau * tau_t else "not met",
                           "R2b_t63_after_peak": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= tol_tau * tau_t else "not met",
                           "R2b_t63_after_peak_at_25pct": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= 0.25 * tau_t else "not met"}
-        # The report's own definition (section 1.1.5): the time for |e| to fall to about 37 % of its INITIAL excursion.
-        # Initial excursion = an initial offset e0 with e'(0)=0, nothing else excited and no disturbance. For t > 0 that response equals
-        # e0 times the impulse response of s*H(s) (H: a_A -> e), whose value at 0+ is 1.
-        _, eh = ct.impulse_response(ct.tf([1.0, 0.0], [1.0]) * H, T=t)
-        eh = np.asarray(eh).ravel()
-        hit = np.nonzero(np.abs(eh) <= 0.37 * abs(eh[0]))[0]
-        t37 = float(t[hit[0]]) if hit.size else float("nan")
-        row["t37_initial_excursion_s"] = t37
-        row["initial_excursion_check_e_at_0"] = float(eh[0])
-        row["R2b_report_definition"] = "met" if np.isfinite(t37) and abs(t37 - tau_t) <= tol_tau * tau_t else "not met"
-        row["R2b_report_definition_at_25pct"] = "met" if np.isfinite(t37) and abs(t37 - tau_t) <= 0.25 * tau_t else "not met"
         poles = Cc.closed_poles()
         slow = poles[np.argmax(poles.real)]
         row["slowest_pole"] = [float(slow.real), float(slow.imag)]
-        row["slowest_pole_time_constant_s"] = float(-1.0 / slow.real)
+        row["slowest_pole_time_constant_s"] = float(-1.0 / slow.real)   # tau_modal = -1 / Re(lambda_dominant)
+        row["tau_modal_s"] = row["slowest_pole_time_constant_s"]
         row["all_poles_real"] = bool(np.all(np.abs(poles.imag) < 1e-9))
         out["controllers"][name] = row
     return out

@@ -22,7 +22,7 @@ $$\text{IAE}=\int_0^{T}|e(t)|\,dt,\qquad \text{RMS}=\sqrt{\frac1T\int_0^{T}e(t)^
 <p>Switch the model, the scenario and the spacing. Rows that are not defined for a given run say so.</p>
 <!--demo:fair-->
 <h3>Watch the three controllers side by side</h3>
-<p>The table gives numbers; the demonstration below shows the same three runs as motion, with a time cursor you control. It adds a PID that is given the <em>measured</em> rate, as a reference for what estimating the rate costs.</p>
+<p>The table gives numbers; the demonstration below shows the same three runs as motion, with a time cursor you control. It adds a PID that is given the <em>measured</em> rate. That third controller is an informational reference, not a matched sensing configuration: the two matched controllers see the gap only, the reference also sees the rate. In the investigated realistic stopping scenario, the measured-rate PID outperforms the two gap-only observer-based configurations on the selected tracking metrics. This illustrates how access to better state information can matter more than controller complexity in a particular engineering problem; it does not show that PID is better than LQR, or the reverse, in general.</p>
 <!--demo:compare-->
 </section>
 <section class="layer" id="insight" data-tag="Research insight">

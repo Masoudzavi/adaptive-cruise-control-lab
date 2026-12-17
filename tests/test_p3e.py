@@ -51,7 +51,7 @@ def test_diagrams_are_accessible_svgs():
 
 def test_homepage_identity_nav_and_numbers_from_data():
     h = (ROOT / "site/index.html").read_text(encoding="utf8"); V = d3.values()
-    assert "Masoud Esmaeili" in h and "MSc Mechatronics Engineering, University of Rome Tor Vergata" in h and "HW8 in Control of Mechanical Systems (2024-25)" in h and "AI assistance" in h
+    assert "Masoud Esmaeili" in h and "MSc Mechatronics Engineering, University of Rome Tor Vergata" in h and "HW8 in Control of Mechanical Systems (2024-25)" in h
     assert "gallery.html" in h and "labs/lqr.html" in h and "labs/gof.html" in h
     for k in ("kP", "kI", "kD", "tau_bound", "thr_pid", "thr_lqr"):
         assert V[k] in h, k

@@ -43,9 +43,13 @@ core, a static GitHub Pages lab and a ten-lesson tutorial. Not ADAS software; no
 | Saved MATLAB outputs (printed precision only) | PID standard IAE 31.56, peak \|u\| 0.9044; Q2 stop max\|e\| 4.946 | saved output |
 | Python replay values (not MATLAB references) | IAE 31.5579, max\|e\| 4.94574 | our replay |
 
+Decision (P3H, Masoud): the Q2 script's peak-to-37 % response time is the operational definition used in this reconstruction (labelled as such, and compared with the modal time constant tau = -1/Re(lambda_dominant), which is a different quantity). The report's own wording does not uniquely fix every detail.
+
+Commits made from P3H on carry no AI co-author trailer and no tool footer (Masoud's instruction); earlier history is not rewritten.
+
 Report facts to respect: the report itself noted the LQR "not strictly monotone… very small bump" and attributed it
-to exiting saturation (author's copy, LQR results section). The report defines the time constant as the time for
-|e| to fall to about 37 % of its **initial excursion**. The peak-based t63 measure exists only in the Q2 script.
+to exiting saturation (author's copy, LQR results section). The report states the time constant in words as the time for
+|e| to fall to about 37 % of its excursion. The peak-based t63 measure is implemented only in the Q2 script.
 
 Do not reference "Research Kit v2" publicly; it is a private planning artifact. State the profile finding directly:
 the as-written leader profile (overlapping masks) reproduces the saved output; the intended profile does not.

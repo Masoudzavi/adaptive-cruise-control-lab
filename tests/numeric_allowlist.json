@@ -1,9 +1,44 @@
 [
-  {"file": "lesson_01.html", "literal": "37 %", "context": "initial excursion", "reason": "the report's own DEFINITION of its time constant (section 1.1.5): a definition, not a result"},
-  {"file": "lesson_01.html", "literal": "63 %", "context": "familiar 63 % settling", "reason": "the textbook equivalent of the report's 37 % definition"},
-  {"file": "lesson_03.html", "literal": "37 %", "context": "initial excursion", "reason": "the report's own DEFINITION of its time constant (section 1.1.5)"},
-  {"file": "lesson_03.html", "literal": "37 %", "context": "from the peak to 37 % of the peak", "reason": "the Q2 script's definition (t63 from peak), labelled as ours"},
-  {"file": "lesson_09.html", "literal": "63 %", "context": "63 % time after", "reason": "name of the Q2 script's t63 metric (a definition)"},
-  {"file": "lesson_09.html", "literal": "40", "context": "collides at 40 s", "reason": "illustrative example of why IAE needs equal durations; not data"},
-  {"file": "lesson_09.html", "literal": "70", "context": "survives to 70 s", "reason": "illustrative example of why IAE needs equal durations; not data"}
+  {
+    "file": "lesson_01.html",
+    "literal": "37 %",
+    "context": "to fall to about 37 % of its excursion",
+    "reason": "the report's own DEFINITION of its time constant (section 1.1.5): a definition, not a result"
+  },
+  {
+    "file": "lesson_01.html",
+    "literal": "63 %",
+    "context": "63 % settling",
+    "reason": "the textbook equivalent of the report's 37 % definition"
+  },
+  {
+    "file": "lesson_09.html",
+    "literal": "63 %",
+    "context": "63 % time after",
+    "reason": "name of the Q2 script's t63 metric (a definition)"
+  },
+  {
+    "file": "lesson_09.html",
+    "literal": "40",
+    "context": "collides at 40 s",
+    "reason": "illustrative example of why IAE needs equal durations; not data"
+  },
+  {
+    "file": "lesson_09.html",
+    "literal": "70",
+    "context": "survives to 70 s",
+    "reason": "illustrative example of why IAE needs equal durations; not data"
+  },
+  {
+    "file": "lesson_03.html",
+    "literal": "37 %",
+    "context": "Peak-to-37 % response time",
+    "reason": "the name and definition of the Q2 script's measure, adopted as the operational definition"
+  },
+  {
+    "file": "lesson_03.html",
+    "literal": "37 %",
+    "context": "from the peak to 37 % of the peak",
+    "reason": "the definition of the peak-to-37 % measure, in the explanation of why it differs from the modal time constant"
+  }
 ]

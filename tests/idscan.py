@@ -1,31 +1,28 @@
-"""CI-safe scan for the student ID. The ID itself is NEVER written in this repository.
+"""CI-safe scan for the student ID. The ID itself is NEVER written in this repository and never printed.
 
-It is supplied from outside, by one of two environment variables (a CI secret):
-  STUDENT_ID_PATTERN  : a regular expression for the ID (used as is);
-  STUDENT_ID_SHA256 + STUDENT_ID_LENGTH : the SHA-256 of the ID and its length; every run of exactly that many digits is hashed and compared.
-(Keep the hash secret too: a short numeric ID can be recovered from its hash by brute force.)
-The working tree (tracked and untracked-but-not-ignored files, and their names) and every object of the full git history (blobs, trees, commits)
-are scanned."""
+It is supplied from outside by ONE environment variable, filled from the single GitHub Actions secret STUDENT_ID_PATTERN, and is treated as a
+LITERAL search string (not a regular expression). The working tree (tracked and untracked-but-not-ignored files, and their names) and every
+object of the full git history (blobs, trees, commits, tags) are scanned. The history scan needs a COMPLETE checkout (fetch-depth: 0); on a
+shallow clone it is reported as unavailable instead of passing. Results are reported as counts only: no value, excerpt or object is shown."""
 from __future__ import annotations
 
-import hashlib
 import os
-import re
 import subprocess
 
 
-def make_matcher(pattern: str | None = None, sha256: str | None = None, length: int | None = None):
-    if pattern:
-        rx = re.compile(pattern.encode("utf8"))
-        return lambda data: bool(rx.search(data))
-    if sha256 and length:
-        rx = re.compile(rb"(?<!\d)\d{%d}(?!\d)" % int(length))
-        return lambda data: any(hashlib.sha256(m).hexdigest() == sha256.lower() for m in rx.findall(data))
-    return None
+def make_matcher(literal: str | None = None):
+    if not literal:
+        return None
+    needle = literal.encode("utf8")
+    return lambda data: needle in data
 
 
 def matcher_from_env():
-    return make_matcher(os.environ.get("STUDENT_ID_PATTERN"), os.environ.get("STUDENT_ID_SHA256"), int(os.environ.get("STUDENT_ID_LENGTH", "0") or 0) or None)
+    return make_matcher(os.environ.get("STUDENT_ID_PATTERN"))
+
+
+def is_shallow(repo) -> bool:
+    return _git(repo, "rev-parse", "--is-shallow-repository").stdout.decode().strip() == "true"
 
 
 def _git(repo, *args, **kw):
@@ -41,11 +38,11 @@ def scan_tree(repo, matcher) -> list[str]:
         name = raw.decode("utf8", "replace")
         path = os.path.join(str(repo), name)
         if matcher(raw) :
-            hits.append(f"file name: {name}")
+            hits.append("file name")
         try:
             with open(path, "rb") as fh:
                 if matcher(fh.read()):
-                    hits.append(f"file content: {name}")
+                    hits.append("file content")
         except OSError:
             pass
     return hits
@@ -64,6 +61,6 @@ def scan_history(repo, matcher) -> list[str]:
         size = int(header[2])
         body = out.read(size); out.read(1)
         if matcher(body):
-            hits.append(f"history object {oid} ({header[1].decode()})")
+            hits.append("history object")
     p.wait()
     return hits

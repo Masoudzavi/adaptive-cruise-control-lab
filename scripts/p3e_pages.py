@@ -59,12 +59,12 @@ def index_body():
                   for i in ("matched-comparison", "braking-boundary", "gang-of-four"))
     return f'''<div class="hero-band"><div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow" style="color:#9ccdff">HW8 · Control of Mechanical Systems · rebuilt as a reproducible lab</p>
+<p class="eyebrow" style="color:#9ccdff">An interactive control-engineering laboratory</p>
 <h1 id="h1">Adaptive Cruise Control Lab<span class="sub-h">From PID to observer-based optimal control</span></h1>
-<p class="lead">A follower car must hold a set distance behind a leader that speeds up and then brakes, measuring only the gap. See how a PID and an LQR controller with an observer cope, derive every step, run it in your browser, and find where it breaks.</p>
-<div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a></div>
-<p class="note" id="terms"><strong>HW8</strong> is the course homework this project rebuilds. <strong>Level 1, 2 and 3</strong> say how a result was made: the original script as written, a corrected linear model, or a nonlinear extension.</p>
-<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span><span>Author of the original HW8 analysis; this site is its open, verified reconstruction.</span></div></div>
+<p class="lead"><strong>How do you control a vehicle when you don't know what the driver ahead will do next?</strong> An interactive exploration of vehicle dynamics, feedback control, optimal control and state estimation, from Newton's laws to Riccati equations. Derive the mathematics, experiment with the controllers and explore their limits.</p>
+<div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a><a class="btn" href="https://github.com/Masoudzavi/adaptive-cruise-control-lab" rel="noopener">GitHub repository</a></div>
+<p class="note" id="terms"><strong>HW8</strong> is my master's-level control engineering project: an adaptive cruise controller designed in MATLAB for the course Control of Mechanical Systems. This site rebuilds it with the mathematics derived, the code tested and every result reproducible. Results are labelled by how they were made: <strong>Level 1</strong>, historical reproduction of the original script as written; <strong>Level 2</strong>, corrected linear analysis; <strong>Level 3</strong>, nonlinear extension.</p>
+<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>Mechatronics &amp; Robotics Engineer</span><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span></div></div>
 </div>
 <div class="hero-visual"><div id="home-banner" class="banner" role="status"></div><div id="home-lane"></div><p class="note" id="home-note"></p></div>
 </div></div>
@@ -82,8 +82,18 @@ def index_body():
 <section aria-labelledby="scope-h"><div class="sec-head"><h2 id="scope-h">What this is, and is not</h2></div>
 <div class="cols3"><div class="card"><h3>A reproducible study</h3><p>Every number is produced by a script from configuration files that name their source. Tests recompute samples and fail on drift.</p></div>
 <div class="card"><h3>Not driver-assistance software</h3><p>Simulation only. No safety claims. The vehicle length, brake scale and sensor models are labelled assumptions.</p></div>
-<div class="card"><h3>Honest about its origin</h3><p>The analysis is the author's HW8. The reconstruction, tests and site were prepared with AI assistance (Claude Code); the contribution statement awaits the author's confirmation.</p></div></div></section>
+<div class="card"><h3>Where it comes from</h3><p>The analysis is my own HW8 study; the software rebuilds it and checks it against the original. The <a href="https://github.com/Masoudzavi/adaptive-cruise-control-lab/blob/main/docs/DEVELOPMENT.md" rel="noopener">development notes</a> separate the original work, the software reconstruction and the third-party components.</p></div></div></section>
 </div>'''
+
+
+def data_links(f):
+    """Download links for the data files a figure is drawn from (they live under site/data)."""
+    out = []
+    for s in f["sources"]:
+        path = s.split(" (")[0]
+        if path.startswith("site/data/"):
+            out.append(f'<a class="btn sm" href="{path[len("site/"):]}" download>Data: {E(path.split("/")[-1])}</a>')
+    return "".join(out)
 
 
 def gallery_body(base=""):
@@ -100,8 +110,8 @@ def gallery_body(base=""):
         for i in ids:
             f = by[i]; lab = f'<a class="btn sm" href="{f["lab"]}">Open the laboratory</a>' if f.get("lab") else ""
             out.append(f'<figure class="gcard" id="{i}"><div class="img fig-pair">{pair(f, "svg", f["title"] + ". " + f["caption"])}</div><figcaption><h3>{E(f["title"])}</h3><span>{E(f["caption"])}</span>'
-                       f'<span><strong>How to read it.</strong> {E(f["how_to_read"])}</span><span class="meta"><span>{E(f["level"])}</span><span>Data: {E(", ".join(f["sources"]))}</span></span>'
-                       f'<span class="links"><a class="btn sm" href="lessons/lesson-{f["lesson"]:02d}.html">Lesson {f["lesson"]}</a>{lab}<a class="btn sm" href="{f["files"]["light"]["svg"]}" download>SVG (light)</a><a class="btn sm" href="{f["files"]["dark"]["svg"]}" download>SVG (dark)</a><a class="btn sm" href="{f["files"]["light"]["png"]}" download>PNG</a></span></figcaption></figure>')
+                       f'<span><strong>How to read it.</strong> {E(f["how_to_read"])}</span><span><strong>Configuration.</strong> {E(f["configuration"])}</span><span><strong>Units.</strong> {E(f["units"])}</span><span><strong>Limitations.</strong> {E(f["limitations"])}</span><span class="meta"><span>{E(f["level"])}</span><span>Script: <code>{E(f["script"])}</code></span></span>'
+                       f'<span class="links"><a class="btn sm" href="lessons/lesson-{f["lesson"]:02d}.html">Lesson {f["lesson"]}</a>{lab}<a class="btn sm" href="{f["files"]["light"]["svg"]}" download>SVG (light)</a><a class="btn sm" href="{f["files"]["dark"]["svg"]}" download>SVG (dark)</a><a class="btn sm" href="{f["files"]["light"]["png"]}" download>PNG</a>{data_links(f)}</span></figcaption></figure>')
         out.append("</div></section>")
     out.append('<section><div class="sec-head"><h2>Control-system diagrams</h2><p>One visual language for every block diagram used in the lessons.</p></div><div class="gal">')
     for k, (title, sub, fn, les) in dg.DIAGRAMS.items():

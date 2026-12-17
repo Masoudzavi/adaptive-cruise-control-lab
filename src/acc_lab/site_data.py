@@ -473,6 +473,11 @@ def build_errata(root: pathlib.Path, out: pathlib.Path) -> list:
             c = [x.replace("\\|", "|").strip() for x in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
             rows.append({"id": c[0], "where": _tidy_source(c[1].replace("`", "")), "finding": _tidy_source(c[2].replace("`", "").replace("**", "")),
                          "effect": _tidy_source(c[3].replace("`", "").replace("**", "")), "status": c[4].replace("**", "")})
+    rp = root / "results" / "p3c_verification.json"
+    for r in rows:      # the measured value is generated, never typed into the markdown
+        if r["id"] == "E15" and rp.exists():
+            c = json.loads(rp.read_text(encoding="utf8"))["requirements"]["controllers"]["lqr_obs"]["a_minus_g_over_2"]
+            r["effect"] += f" Measured here: opposite-sign excursion {100 * c['opposite_excursion_fraction']:.2f} % of the peak, {c['sign_reversals']} sign reversals, same-sign rebound {100 * c['same_sign_rebound_fraction']:.2f} % of the peak."
     (out / "errata.json").write_text(json.dumps(rows, indent=1), encoding="utf8")
     return rows
 

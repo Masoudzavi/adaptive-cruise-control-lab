@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acc-lab"
-version = "0.1.0"
+version = "1.0.0"
 description = "Adaptive cruise control lab: simulation-only educational project (not ADAS software)"
 requires-python = ">=3.11"
 license = {text = "MIT"}
