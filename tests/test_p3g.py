@@ -80,9 +80,10 @@ def test_private_material_sentence_is_accurate():
 def test_bump_wording_and_quote_in_errata():
     e = (ROOT / "docs/ERRATA.md").read_text(encoding="utf8")
     assert "not strictly monotone" in e and "very small bump" in e and "exits saturation" in e and "| E15 |" in e
-    for n in ("lessons_src/lesson_09.html", "scripts/p3e_readme.py"):
-        t = (ROOT / n).read_text(encoding="utf8")
-        assert "noted a small bump" in t and "opposite in sign" in t, n
+    t = (ROOT / "lessons_src/lesson_09.html").read_text(encoding="utf8")
+    assert "noted a small bump" in t and "opposite in sign" in t
+    r = (ROOT / "README.md").read_text(encoding="utf8")
+    assert "noted a small bump" in r and "opposite-sign excursion" in r
     for n, t in tracked_text_files():
         if n.startswith(("docs/p3a", "CLAUDE.md", "tests/")):
             continue
@@ -245,7 +246,7 @@ def test_navigation_is_short_and_reference_hub_lists_the_rest():
     ref = (ROOT / "site/reference.html").read_text(encoding="utf8")
     for t in ("lab.html", "replay.html", "method.html", "frequency.html", "robustness.html"):
         assert t in ref
-    assert "HW8</strong> is the course homework" in h and "Level 1, 2 and 3" in h
+    assert "HW8</strong> is my master's-level control engineering project" in h and "<strong>Level 1</strong>, historical reproduction" in h and "<strong>Level 3</strong>, nonlinear extension" in h
 
 
 def test_no_stale_comments_or_page_numbers():

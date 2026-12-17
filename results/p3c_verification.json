@@ -784,7 +784,10 @@
     "a_minus_g_over_2": {
      "peak_e_m": -1.9371209434604355,
      "time_of_peak_s": 2.97,
-     "opposite_excursion_fraction": 1.5038778607240113e-13,
+     "opposite_excursion_fraction": 0.0,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 0,
+     "oscillatory": false,
      "t63_after_peak_s": 6.1899999999999995,
      "final_abs_e_m": 2.5856166573036063e-13,
      "R1_no_overshoot": "met",
@@ -795,7 +798,10 @@
     "a_plus_g_over_3": {
      "peak_e_m": 1.2914139623069791,
      "time_of_peak_s": 2.97,
-     "opposite_excursion_fraction": 4.199107646163058e-14,
+     "opposite_excursion_fraction": 0.0,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 0,
+     "oscillatory": false,
      "t63_after_peak_s": 6.1899999999999995,
      "final_abs_e_m": 5.3976225886879364e-14,
      "R1_no_overshoot": "met",
@@ -803,22 +809,22 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "not met"
     },
-    "t37_initial_excursion_s": 0.3,
-    "initial_excursion_check_e_at_0": 1.0,
-    "R2b_report_definition": "not met",
-    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.2146700167715681,
      0.0
     ],
     "slowest_pole_time_constant_s": 4.658312395177698,
+    "tau_modal_s": 4.658312395177698,
     "all_poles_real": true
    },
    "pid_obs": {
     "a_minus_g_over_2": {
      "peak_e_m": -5.589166070804531,
      "time_of_peak_s": 3.43,
-     "opposite_excursion_fraction": 2.756418219638337e-15,
+     "opposite_excursion_fraction": 0.0,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 0,
+     "oscillatory": false,
      "t63_after_peak_s": 6.23,
      "final_abs_e_m": 1.9660109044222773e-15,
      "R1_no_overshoot": "met",
@@ -829,7 +835,10 @@
     "a_plus_g_over_3": {
      "peak_e_m": 3.72611071386968,
      "time_of_peak_s": 3.43,
-     "opposite_excursion_fraction": 4.80407172598401e-15,
+     "opposite_excursion_fraction": 0.0,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 0,
+     "oscillatory": false,
      "t63_after_peak_s": 6.23,
      "final_abs_e_m": 6.217763933932807e-15,
      "R1_no_overshoot": "met",
@@ -837,15 +846,12 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "not met"
     },
-    "t37_initial_excursion_s": 0.71,
-    "initial_excursion_check_e_at_0": 1.0,
-    "R2b_report_definition": "not met",
-    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.21467001677156644,
      0.0
     ],
     "slowest_pole_time_constant_s": 4.658312395177734,
+    "tau_modal_s": 4.658312395177734,
     "all_poles_real": false
    },
    "lqr_obs": {
@@ -853,6 +859,9 @@
      "peak_e_m": -4.5838051109320865,
      "time_of_peak_s": 3.87,
      "opposite_excursion_fraction": 0.039722772904022076,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 4,
+     "oscillatory": true,
      "t63_after_peak_s": 5.19,
      "final_abs_e_m": 5.816907285710604e-15,
      "R1_no_overshoot": "not met",
@@ -864,6 +873,9 @@
      "peak_e_m": 3.0558700739546882,
      "time_of_peak_s": 3.87,
      "opposite_excursion_fraction": 0.03972277290405625,
+     "same_sign_rebound_fraction": 0.0,
+     "sign_reversals": 4,
+     "oscillatory": true,
      "t63_after_peak_s": 5.19,
      "final_abs_e_m": 2.2819075730547145e-13,
      "R1_no_overshoot": "not met",
@@ -871,15 +883,12 @@
      "R2b_t63_after_peak": "not met",
      "R2b_t63_after_peak_at_25pct": "met"
     },
-    "t37_initial_excursion_s": 0.52,
-    "initial_excursion_check_e_at_0": 1.0,
-    "R2b_report_definition": "not met",
-    "R2b_report_definition_at_25pct": "not met",
     "slowest_pole": [
      -0.2434302622260238,
      0.23709116480208234
     ],
     "slowest_pole_time_constant_s": 4.107952687786636,
+    "tau_modal_s": 4.107952687786636,
     "all_poles_real": false
    }
   }

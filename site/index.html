@@ -26,12 +26,12 @@
 <noscript><div class="card"><p>The charts, animations and numbers on this page are drawn by JavaScript from the generated files in <code>data/</code>.</p></div></noscript>
 <div class="hero-band"><div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow" style="color:#9ccdff">HW8 · Control of Mechanical Systems · rebuilt as a reproducible lab</p>
+<p class="eyebrow" style="color:#9ccdff">An interactive control-engineering laboratory</p>
 <h1 id="h1">Adaptive Cruise Control Lab<span class="sub-h">From PID to observer-based optimal control</span></h1>
-<p class="lead">A follower car must hold a set distance behind a leader that speeds up and then brakes, measuring only the gap. See how a PID and an LQR controller with an observer cope, derive every step, run it in your browser, and find where it breaks.</p>
-<div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a></div>
-<p class="note" id="terms"><strong>HW8</strong> is the course homework this project rebuilds. <strong>Level 1, 2 and 3</strong> say how a result was made: the original script as written, a corrected linear model, or a nonlinear extension.</p>
-<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span><span>Author of the original HW8 analysis; this site is its open, verified reconstruction.</span></div></div>
+<p class="lead"><strong>How do you control a vehicle when you don't know what the driver ahead will do next?</strong> An interactive exploration of vehicle dynamics, feedback control, optimal control and state estimation, from Newton's laws to Riccati equations. Derive the mathematics, experiment with the controllers and explore their limits.</p>
+<div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a><a class="btn" href="https://github.com/Masoudzavi/adaptive-cruise-control-lab" rel="noopener">GitHub repository</a></div>
+<p class="note" id="terms"><strong>HW8</strong> is my master's-level control engineering project: an adaptive cruise controller designed in MATLAB for the course Control of Mechanical Systems. This site rebuilds it with the mathematics derived, the code tested and every result reproducible. Results are labelled by how they were made: <strong>Level 1</strong>, historical reproduction of the original script as written; <strong>Level 2</strong>, corrected linear analysis; <strong>Level 3</strong>, nonlinear extension.</p>
+<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>Mechatronics &amp; Robotics Engineer</span><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span></div></div>
 </div>
 <div class="hero-visual"><div id="home-banner" class="banner" role="status"></div><div id="home-lane"></div><p class="note" id="home-note"></p></div>
 </div></div>
@@ -49,7 +49,7 @@
 <section aria-labelledby="scope-h"><div class="sec-head"><h2 id="scope-h">What this is, and is not</h2></div>
 <div class="cols3"><div class="card"><h3>A reproducible study</h3><p>Every number is produced by a script from configuration files that name their source. Tests recompute samples and fail on drift.</p></div>
 <div class="card"><h3>Not driver-assistance software</h3><p>Simulation only. No safety claims. The vehicle length, brake scale and sensor models are labelled assumptions.</p></div>
-<div class="card"><h3>Honest about its origin</h3><p>The analysis is the author's HW8. The reconstruction, tests and site were prepared with AI assistance (Claude Code); the contribution statement awaits the author's confirmation.</p></div></div></section>
+<div class="card"><h3>Where it comes from</h3><p>The analysis is my own HW8 study; the software rebuilds it and checks it against the original. The <a href="https://github.com/Masoudzavi/adaptive-cruise-control-lab/blob/main/docs/DEVELOPMENT.md" rel="noopener">development notes</a> separate the original work, the software reconstruction and the third-party components.</p></div></div></section>
 </div></main>
 <footer class="site"><div class="wrap">
 <p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>

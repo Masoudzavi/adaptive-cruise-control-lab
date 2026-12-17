@@ -11,6 +11,9 @@
   "lesson": 6,
   "lab": "labs/lqr.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Level 2 closed loop with the design weights; starting state e, de/dt, eta = (4, 2, 6); no saturation, no disturbance.",
+  "units": "e in m, de/dt in m/s, eta in m s; V is the remaining optimal cost (dimensionless weights).",
+  "limitations": "Nominal unsaturated linear loop only. The level sets are coordinate dependent: rescaling a state changes P. The region of attraction of the saturated system is not established.",
   "files": {
    "light": {
     "svg": "assets/gallery/lyapunov-ellipsoid-light.svg",
@@ -34,6 +37,9 @@
   "lesson": 9,
   "lab": "lab.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Nonlinear plant, realistic stop, desired spacing 15 m, default brake gain, no noise or delay; the controllers share plant, limits and leader.",
+  "units": "speed in m/s, gap in m, error e in m, time in s.",
+  "limitations": "One scenario. The measured-rate PID sees the relative speed and is an informational reference, not a matched sensing configuration.",
   "files": {
    "light": {
     "svg": "assets/gallery/matched-comparison-light.svg",
@@ -57,6 +63,9 @@
   "lesson": 8,
   "lab": "labs/gof.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Level 2 linear loops at the 20 m/s operating point, nominal parameters, correct feedback sign.",
+  "units": "frequency in rad/s; magnitudes are gains (dimensionless for S and T).",
+  "limitations": "Nominal linear loops: no saturation, delay, sampling or model error.",
   "files": {
    "light": {
     "svg": "assets/gallery/gang-of-four-light.svg",
@@ -76,11 +85,14 @@
   "level": "Level 2 (nominal linear)",
   "sources": [
    "site/data/frequency.json",
-   "results/margins.json"
+   "site/data/margins.json"
   ],
   "lesson": 8,
   "lab": "labs/gof.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Level 2 nominal linear loops at 20 m/s.",
+  "units": "poles in 1/s; delay margin in s.",
+  "limitations": "The delay margin is a nominal stability statement, not a safety limit; it ignores saturation, noise and sampling.",
   "files": {
    "light": {
     "svg": "assets/gallery/poles-and-delay-margins-light.svg",
@@ -100,11 +112,14 @@
   "level": "Level 3 (nonlinear)",
   "sources": [
    "site/data/observer.json",
-   "results/p3c_verification.json"
+   "site/data/p3c_verification.json"
   ],
   "lesson": 7,
   "lab": "labs/observer.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Nonlinear verified run (LQR + observer, realistic stop) and its phases.",
+  "units": "error = true rate minus estimate, in m/s; time in s.",
+  "limitations": "The two-state observer of the original design; no variant is shown. Phase boundaries are those of this run.",
   "files": {
    "light": {
     "svg": "assets/gallery/observer-error-light.svg",
@@ -128,6 +143,9 @@
   "lesson": 4,
   "lab": null,
   "script": "scripts/p3e_figures.py",
+  "configuration": "Nonlinear plant, source-style over-speed profile, with and without back-calculation.",
+  "units": "u is the command increment (dimensionless), eta in m s, e in m, time in s.",
+  "limitations": "One profile; the leader outruns the follower's top speed, so a lag remains that no controller can remove.",
   "files": {
    "light": {
     "svg": "assets/gallery/anti-windup-light.svg",
@@ -151,6 +169,9 @@
   "lesson": 5,
   "lab": null,
   "script": "scripts/p3e_figures.py",
+  "configuration": "Nonlinear plant, realistic stop, weight scale on the state cost varied, same R.",
+  "units": "IAE in m s, pole magnitude in 1/s, peak command dimensionless.",
+  "limitations": "A sweep of one weight family on one scenario; it does not show that the weighting is optimal.",
   "files": {
    "light": {
     "svg": "assets/gallery/lqr-weight-sweep-light.svg",
@@ -174,6 +195,9 @@
   "lesson": 10,
   "lab": null,
   "script": "scripts/p3e_figures.py",
+  "configuration": "Nonlinear plant, realistic stop, desired spacing 15 m; brake authority scaled from the default; crosses mark runs that end in a collision.",
+  "units": "scale is a fraction of the default brake gain; gap in m.",
+  "limitations": "A local, scenario-dependent numerical transition inside the scanned interval; it implies nothing outside it.",
   "files": {
    "light": {
     "svg": "assets/gallery/braking-boundary-light.svg",
@@ -192,11 +216,14 @@
   "how_to_read": "The green band is the design target from the MATLAB source with an assumed \u00b110 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce a small excursion opposite in sign, the bump the report noted on leaving saturation.",
   "level": "Level 2 (linear)",
   "sources": [
-   "results/p3c_verification.json"
+   "site/data/p3c_verification.json"
   ],
   "lesson": 3,
   "lab": "labs/pid.html",
   "script": "scripts/p3e_figures.py",
+  "configuration": "Level 2 linear loops, constant leader acceleration, both ends of the stated interval.",
+  "units": "time constants in s; excursion as a percentage of the peak.",
+  "limitations": "Peak-to-37 % is the Q2 script's operational definition adopted here; the modal time constant is a different quantity.",
   "files": {
    "light": {
     "svg": "assets/gallery/requirements-light.svg",

@@ -68,7 +68,7 @@ pid_radar  min bumper gap  9.18 m   max |e|  1.32 m   IAE   22.1
 <p>Switch the model, the scenario and the spacing. Rows that are not defined for a given run say so.</p>
 <div class="demo" data-demo="fair" aria-live="polite"><p class="note">Loading the demonstration (it needs JavaScript).</p></div>
 <h3>Watch the three controllers side by side</h3>
-<p>The table gives numbers; the demonstration below shows the same three runs as motion, with a time cursor you control. It adds a PID that is given the <em>measured</em> rate, as a reference for what estimating the rate costs.</p>
+<p>The table gives numbers; the demonstration below shows the same three runs as motion, with a time cursor you control. It adds a PID that is given the <em>measured</em> rate. That third controller is an informational reference, not a matched sensing configuration: the two matched controllers see the gap only, the reference also sees the rate. In the investigated realistic stopping scenario, the measured-rate PID outperforms the two gap-only observer-based configurations on the selected tracking metrics. This illustrates how access to better state information can matter more than controller complexity in a particular engineering problem; it does not show that PID is better than LQR, or the reverse, in general.</p>
 <div class="demo" data-demo="compare" aria-live="polite"><p class="note">Loading the demonstration (it needs JavaScript).</p></div>
 </section>
 <section class="layer" id="insight" data-tag="Research insight">

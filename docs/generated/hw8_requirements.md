@@ -6,12 +6,15 @@ The original specification (report section 1.1.5) is stated for an **unknown CON
 
 Target time constant tau = 4.66 s. Tolerance for a 'met' verdict: +/-10 % (assumed; the source gives none). No-overshoot tolerance: opposite excursion <= 1e-06 of the peak (numerical zero).
 
-| Controller | R1 no overshoot | opposite excursion / peak | R2a dominant-pole tau | slowest pole tau [s] | R2b time to 37 % of initial excursion (report definition) [s] | R2b verdict (10 % / 25 %) | Q2 script measure (t63 from peak) [s] |
-|---|---|---:|---|---:|---:|---|---:|
-| pid_ideal_rate | met | 0.0000 | met | 4.658 | 0.30 | not met / not met | 6.19 |
-| pid_obs | met | 0.0000 | met | 4.658 | 0.71 | not met / not met | 6.23 |
-| lqr_obs | not met | 0.0397 | not met | 4.108 | 0.52 | not met / not met | 5.19 |
+| Controller | R1 no overshoot (no sign reversal) | opposite-sign excursion / peak (complete response) | same-sign rebound / peak | sign reversals | R2a modal tau [s] | R2b peak-to-37 % response [s] | R2b verdict (10 % / 25 %) |
+|---|---|---:|---:|---:|---:|---:|---|
+| pid_ideal_rate | met | 0.0000 | 0.0000 | 0 | 4.658 | 6.19 | not met / not met |
+| pid_obs | met | 0.0000 | 0.0000 | 0 | 4.658 | 6.23 | not met / not met |
+| lqr_obs | not met | 0.0397 | 0.0000 | 4 | 4.108 | 5.19 | not met / met |
 
-R2a is the asymptotic decay rate (slowest closed-loop pole).
-R2b uses the report's own definition (HW8 report (author's copy), section 1.1.5): the time for |e| to fall to about 37 % of its **initial excursion**. Implemented as the response to an initial offset e0 (e'(0) = 0, no disturbance, nothing else excited), first time |e| <= 0.37 |e0|. How 'initial excursion' applies to a disturbance-driven response is an open question for the author (see docs/OPEN_QUESTIONS.md).
-The last column is the measure used in the Q2 script, **Q2 script measure (t63 from peak)**: time from the peak of |e| to 37 % of that peak, for the constant leader acceleration at the upper end of the interval. It is ours to report, not the report's definition. The response is a sum of exponentials, so none of these equals the asymptotic tau of the slowest pole.
+**Definitions adopted for this reconstruction.** The original report states its requirements in words; the measurement details below are the operational definitions of the Q2 script, adopted here and labelled as such. The report's wording does not uniquely fix every detail.
+
+- **Modal time constant** tau_modal = -1 / Re(lambda_dominant): the asymptotic decay rate of the slowest closed-loop pole.
+- **Peak-to-37 % response time** (Q2 script): the elapsed time from the peak of |e| until |e| first falls to 37 % of that peak or less, for a constant leader acceleration at an end of the stated interval.
+- These are different quantities. The response is a sum of several exponentials: the tail decays with tau_modal, while the peak-to-37 % time depends on the whole transient, including the amplitudes of the faster modes. They are not mathematically identical.
+- **No overshoot** is judged on the complete response: opposite-sign excursion, same-sign rebound and sign reversals are reported separately; samples within the numerical tolerance of zero are ignored.

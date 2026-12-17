@@ -99,9 +99,9 @@
  },
  {
   "id": "E15",
-  "where": "HW8 report (author's copy), section 2.10 (Results: LQR + observer) and section 3 (conclusion)",
-  "finding": "The report itself records the LQR bump: \"The automatic check returned 0 (not strictly monotone). This is due to a very small bump around the moment the actuator exits saturation\", and proposes raising the weight on e or separating the double slow pole to reduce it. Its section 3 conclusion nevertheless reads \"both controllers meet the no-overshoot requirement\".",
-  "effect": "The report noted a small bump on leaving saturation. In the matched constant-acceleration linear test of this project the excursion opposite in sign to the peak is measured (see the requirements table): the bump is real, small, and not tied to saturation in that linear test.",
-  "status": "reproduced (measured, not a rounding of the report)"
+  "where": "HW8 report (author's copy), section 2.10 (Results: LQR + observer) and section 3.5 (Fundamental control & math checks)",
+  "finding": "The report records a small LQR bump: \"The automatic check returned 0 (not strictly monotone). This is due to a very small bump around the moment the actuator exits saturation\", and proposes raising the weight on e or separating the double slow pole to reduce it. Its section 3.5 then concludes: \"Conclusion: both controllers meet the no-overshoot requirement and show similar settling times.\"",
+  "effect": "The original report concluded that both controllers satisfy the no-overshoot requirement. Under the reconstructed constant-acceleration linear test, the LQR response has an opposite-sign excursion and therefore does not meet the strict zero-crossing criterion. These are different phenomena: the saturation-release bump the report describes (a nonlinear event), a same-sign non-monotone decay (no sign change), a sign reversal, and an oscillatory mode (two or more reversals). The reconstructed test is the nominal linear loop without saturation, so it does not reproduce the report's saturation-release bump; it measures the sign reversal that the complex slow poles produce. This refines one conclusion; it does not invalidate the study. Measured here: opposite-sign excursion 3.97 % of the peak, 4 sign reversals, same-sign rebound 0.00 % of the peak.",
+  "status": "reproduced (measured)"
  }
 ]

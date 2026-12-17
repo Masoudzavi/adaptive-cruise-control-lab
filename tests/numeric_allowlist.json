@@ -40,5 +40,11 @@
     "literal": "37 %",
     "context": "from the peak to 37 % of the peak",
     "reason": "the definition of the peak-to-37 % measure, in the explanation of why it differs from the modal time constant"
+  },
+  {
+    "file": "pid.js",
+    "literal": "37 %",
+    "context": "peak-to-37 % response time",
+    "reason": "the name of the Q2 script measure (peak to 37 % of the peak), shown as the readout label"
   }
 ]
