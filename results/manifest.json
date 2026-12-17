@@ -1,14 +1,14 @@
 {
-  "git_commit": "3e162a61a75268fa28182e1d2a3c175406c273c7",
+  "git_commit": "9576f29d80bddb361d13ebafc79d90577caee61a",
   "git_dirty": false,
   "python": "3.12.10",
   "numpy": "2.5.5",
   "scipy": "1.18.1",
   "control": "0.10.2",
   "config_sha256": {
-    "controllers.yaml": "d63e144391adc62d389f6758c962a000cb9661819481aa5433d7d27b87c03f76",
+    "controllers.yaml": "21df2a71b217abd8470e1e2f100d6a357a539eeb2ae856712a824b3a0ecb5e56",
     "scenarios.yaml": "e2be732afa6fecdd390b2fbec90f35632aa0aa82b4a1815c6b2561e0bee6f63b",
-    "study.yaml": "0d32da810938f3c811675df28e1e2b5d0d7793ae0b9be4c0551fd2200b9356ab",
+    "study.yaml": "96bdb67b0f622148f8d79fdab0c4490a51ce17d0c45b82f15fcba51601c58597",
     "vehicle.yaml": "4c6247d4d028463feb6bb5e2104edee6e5a779d959b21ce8eb7a11b877e3c362"
   },
   "matrix_runs": 84,
