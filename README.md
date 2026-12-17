@@ -91,7 +91,7 @@ A force balance on the follower gives an error model e″ = a_A − (F_L/m)e′ 
 
 ## Reproduce the results
 
-Use Python 3.11 or 3.12 and Node.js 22 (see `.nvmrc`). Chrome or Edge is only needed for the browser checks.
+Use Python 3.11 or 3.12 and Node.js 22 (see `.nvmrc`). Python 3.11 installs from `requirements-py311.lock` instead. Chrome or Edge is only needed for the browser checks.
 
 ```powershell
 py -3.12 -m venv .venv

@@ -109,7 +109,7 @@ def test_manifests_come_from_a_clean_tree_and_current_configs():
     m = json.loads((ROOT / "results/manifest.json").read_text(encoding="utf8"))
     assert m["git_dirty"] is False
     for name, h in m["config_sha256"].items():
-        assert hashlib.sha256((ROOT / "configs" / name).read_bytes()).hexdigest() == h, name
+        assert hashlib.sha256((ROOT / "configs" / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == h, name     # line endings differ between checkouts
     s = json.loads((ROOT / "site/data/manifest.json").read_text(encoding="utf8"))
     assert s["git_dirty"] is False
 
@@ -127,20 +127,22 @@ def test_summary_md_force_wording():
 
 # ------------------------------------------------------------------ 10. pinned dependencies
 def test_dependencies_are_pinned_and_lock_matches_the_environment():
+    lock_name = "requirements.lock" if sys.version_info >= (3, 12) else "requirements-py311.lock"
     lock = {}
-    for line in (ROOT / "requirements.lock").read_text(encoding="utf8").splitlines():
+    for line in (ROOT / lock_name).read_text(encoding="utf8").splitlines():
         if line and not line.startswith("#"):
             name, ver = line.split(";")[0].split("==")
             lock[name.lower().replace("_", "-")] = ver.strip()
     assert {"numpy", "scipy", "control", "matplotlib", "pyyaml", "sympy", "pytest", "pillow"} <= set(lock)
     for name in ("numpy", "scipy", "control", "matplotlib", "pyyaml", "sympy", "pytest"):
-        assert md.version(name) == lock[name], name
+        assert md.version(name) == lock[name], (name, lock_name)
     py = (ROOT / "pyproject.toml").read_text(encoding="utf8")
-    for dep in re.findall(r'"([A-Za-z0-9_.-]+)([<>=!~]=?[^"]*)?"', py[py.index("dependencies"):py.index("[tool")]):
+    for dep in re.findall(r'"([A-Za-z0-9_.-]+)([<>=!~]=?[^";]*)?(?:;[^"]*)?"', py[py.index("dependencies"):py.index("[tool")]):
         if dep[0].lower() in lock:
             assert dep[1].startswith("=="), dep
+    assert "numpy==2.5.5" in py and "numpy==2.4.6" in py
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf8")
-    assert "-r requirements.lock" in ci and "--no-deps" in ci
+    assert "requirements-py311.lock" in ci and "requirements.lock" in ci and "--no-deps" in ci
 
 
 # ------------------------------------------------------------------ 11. SVG byte reproducibility
@@ -165,8 +167,8 @@ def test_committed_figures_equal_a_fresh_render(tmp_path):
     saved = fg.OUT
     try:
         fg.OUT = tmp_path; fg.fig_requirements("dark")
-        for n in ("requirements-dark.svg", "requirements-dark.png"):
-            assert (tmp_path / n).read_bytes() == (ROOT / "site/assets/gallery" / n).read_bytes(), n
+        # SVG text is byte-identical across platforms; PNG rasterisation depends on the platform's FreeType build, so PNGs are only compared run to run
+        assert (tmp_path / "requirements-dark.svg").read_bytes() == (ROOT / "site/assets/gallery/requirements-dark.svg").read_bytes()
     finally:
         fg.OUT = saved
 

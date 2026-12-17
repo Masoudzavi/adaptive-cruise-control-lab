@@ -4,13 +4,13 @@ Everything on the site and in the README is generated from the configuration fil
 
 ## Environment
 
-- Python 3.11 or 3.12. Exact package versions are in `requirements.lock` (installed by CI on Windows and Ubuntu, Python 3.11 and 3.12).
+- Python 3.11 or 3.12. Exact package versions are in `requirements.lock` (Python 3.12, the environment that generated the published results) and `requirements-py311.lock` (Python 3.11, which cannot install the newest NumPy and SciPy). CI installs the matching file on Windows and Ubuntu.
 - Node.js: the major version in `.nvmrc`. It is needed for the formula typesetting at build time and for the JavaScript-versus-Python numerical comparison. A missing Node.js makes the corresponding test fail; it is never skipped silently.
 - Chrome or Edge (Chromium) for the browser checks only. They are run locally, not in CI.
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.lock
+.venv\Scripts\python -m pip install -r requirements.lock      # on Python 3.11 use requirements-py311.lock
 .venv\Scripts\python -m pip install --no-deps -e .
 ```
 
