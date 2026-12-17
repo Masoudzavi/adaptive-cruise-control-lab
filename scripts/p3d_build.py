@@ -72,7 +72,7 @@ def values() -> dict:
     for k, lab in (("pid_ideal_rate", "ideal"), ("pid_obs", "pid"), ("lqr_obs", "lqr")):
         f(f"dm_{lab}", MG[k]["delay_margin_s"], 3); f(f"pm_{lab}", MG[k]["phase_margin_deg"], 1); f(f"ms_{lab}", MG[k]["Ms"], 3); f(f"mt_{lab}", MG[k]["Mt"], 3)
         f(f"kmin_{lab}", MG[k]["gain_margin"], 4); f(f"wgc_{lab}", MG[k]["w_gc"], 3)
-    f("opp_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["opposite_excursion_fraction"] * 100, 1)
+    f("opp_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["opposite_excursion_fraction"] * 100, 2)
     f("t63_pid", cr["pid_ideal_rate"]["a_plus_g_over_3"]["t63_after_peak_s"], 2); f("t63_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["t63_after_peak_s"], 2)
     f("peak_aminus", abs(cr["pid_ideal_rate"]["a_minus_g_over_2"]["peak_e_m"]), 2); f("peak_aplus", cr["pid_ideal_rate"]["a_plus_g_over_3"]["peak_e_m"], 2)
     f("lag_pred", uc["predicted_lag_m"], 1); f("lag_meas", uc["max_abs_e_simulated_m"], 1); f("vcrit", uc["v_crit_mps"], 1); f("lead_acc", uc["leader_accel_mps2"], 2)

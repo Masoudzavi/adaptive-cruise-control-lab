@@ -64,7 +64,7 @@ def test_readme_numbers_match_data():
         assert V[k] in r, k
     run = json.loads((ROOT / "site/data/runs/nonlinear__realistic_stop__gap15.json").read_text(encoding="utf8"))["controllers"]
     for k in run:
-        assert str(run[k]["metrics"]["min_bumper_gap_m"]) in r or f'{run[k]["metrics"]["min_bumper_gap_m"]:g}' in r
+        assert f'{run[k]["metrics"]["min_bumper_gap_m"]:.2f}' in r
     assert (ROOT / "docs/assets/replay.gif").stat().st_size < 1_500_000
     assert "[MIT](LICENSE)" in r and "[CC BY 4.0](LICENSE-content)" in r and "Masoud Esmaeili" in r and "simulation-only" in r.lower() and "not driver-assistance" in r.lower()
 

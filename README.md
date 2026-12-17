@@ -14,7 +14,7 @@ Built for engineers who want to understand not just whether a control system wor
 
 - A PID designed by pole placement: gains 0.44434, 0.06836, 0.62748 from poles at −2, −0.74533 and −0.21467 s⁻¹.
 - An LQR whose slow poles are a complex pair, −0.2434 ± 0.2371j, not the repeated real poles the original report described.
-- A realistic stop in which the PID that sees the true relative speed keeps a gap of 9.18493 m, against 6.68506 m and 7.34639 m for the two controllers that see only the gap.
+- In a realistic stop the PID that sees the true relative speed has a smallest bumper gap of 9.18 m, against 6.69 m and 7.35 m for the two controllers that see only the gap.
 
 ## The engineering problem
 
@@ -33,8 +33,8 @@ Then open `http://localhost:8000/`. Every number on the pages is drawn from gene
 ## What the experiments reveal
 
 - **Pole placement fixes the gains.** Matching the closed-loop cubic to a chosen set of poles gives all three PID gains in closed form (lesson 3). Doubling the natural frequency does not quadruple the proportional gain: it grows by a factor of 2.153846, while the integral gain grows by 4.000.
-- **The LQR slow poles are complex.** Damping 0.716 means a small oscillation. In the constant-acceleration linear test the LQR response has an opposite-sign excursion of 4.0 % of the peak. The report had noted a small bump on leaving saturation, which is a different, nonlinear event (erratum E15).
-- **State information matters.** Same plant, limits and leader: the PID given the measured rate has an RMS distance error of 0.45324 m, against 1.35272 m (PID, gap only) and 1.06615 m (LQR with observer). The measured-rate controller is a reference, not a matched sensing configuration, and this is one scenario.
+- **The LQR slow poles are complex.** Damping 0.716 means a small oscillation. In the constant-acceleration linear test the LQR response has an opposite-sign excursion of 3.97 % of the peak. The report had noted a small bump on leaving saturation, which is a different, nonlinear event (erratum E15).
+- **State information matters.** Same plant, limits and leader: the PID given the measured rate has an RMS distance error of 0.45 m, against 1.35 m (PID, gap only) and 1.07 m (LQR with observer). The measured-rate controller is a reference, not a matched sensing configuration, and this is one scenario.
 - **The observer is biased when the model is wrong.** The rate error (true minus estimate) is at most 0.281 m/s in cruise, 2.447 m/s while the leader brakes, and −3.7342 m/s at standstill, where the held braking command cannot move a stopped car.
 - **Delay is a budget.** The nominal delay margins of the ideal-rate PID, the PID with observer and the LQR with observer are 0.450 s, 0.586 s and 0.621 s (lesson 8); the margin is a statement about the nominal linear loop, not a safety limit.
 - **Actuator authority decides the outcome.** In this scenario the PID collides at 0.5844 of the nominal braking or less and not at 0.5848 or more; for the LQR the bracket is 0.5584 to 0.5589. This is a local numerical transition for one scenario, not a general ranking.

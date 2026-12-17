@@ -72,7 +72,7 @@ def ellipsoid_gif():
 
 def readme():
     C = facts.counts(); V = d3.values(); R = J("site/data/runs/nonlinear__realistic_stop__gap15.json")["controllers"]
-    m = lambda k, f: R[k]["metrics"][f]  # noqa: E731
+    m = lambda k, f: f"{R[k]['metrics'][f]:.2f}"  # noqa: E731
     F = J("site/data/figures.json")
     gates = [g for g in J("docs/generated/p1_gates.json") if "saved MATLAB" in g["gate"]]
     g_iae = next(g["reference"] for g in gates if "IAE" in g["gate"]); g_peak = next(g["reference"] for g in gates if "peak" in g["gate"])
@@ -99,7 +99,7 @@ Built for engineers who want to understand not just whether a control system wor
 
 - A PID designed by pole placement: gains {V["kP"]}, {V["kI"]}, {V["kD"]} from poles at −{V["pole1"]}, −{V["pole3"]} and −{V["pole2"]} s⁻¹.
 - An LQR whose slow poles are a complex pair, {V["lqr_re"]} ± {V["lqr_im"]}j, not the repeated real poles the original report described.
-- A realistic stop in which the PID that sees the true relative speed keeps a gap of {m("pid_radar","min_bumper_gap_m")} m, against {m("pid_obs","min_bumper_gap_m")} m and {m("lqr_obs","min_bumper_gap_m")} m for the two controllers that see only the gap.
+- In a realistic stop the PID that sees the true relative speed has a smallest bumper gap of {m("pid_radar","min_bumper_gap_m")} m, against {m("pid_obs","min_bumper_gap_m")} m and {m("lqr_obs","min_bumper_gap_m")} m for the two controllers that see only the gap.
 
 ## The engineering problem
 
