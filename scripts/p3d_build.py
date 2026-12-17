@@ -1,4 +1,4 @@
-"""P3D builder: laboratories (site/labs/*.html) and the ten lessons (site/lessons/*.html) from lessons_src/lesson_NN.html.
+"""P3D builder: laboratories (site/labs/*.html) and the lessons (site/lessons/*.html) from lessons_src/lesson_NN.html.
 
 Fragment conventions (every number must come from {{v:key}}, never typed in prose):
   <!--meta {json} -->  first line: n, title, goal, level, minutes, errata, source, scripts
@@ -32,6 +32,17 @@ def J(p):
     return json.loads((ROOT / p).read_text(encoding="utf8"))
 
 
+def expand(s: str) -> str:
+    """Fill {{v:key}} placeholders in a page body from the generated values (the build fails on an unknown key)."""
+    import facts
+    d, n = values(), {k: str(v) for k, v in facts.counts().items()}
+    missing = (set(re.findall(r"\{\{v:(\w+)\}\}", s)) - set(d)) | (set(re.findall(r"\{\{n:(\w+)\}\}", s)) - set(n))
+    if missing:
+        raise SystemExit("unknown {{v:...}} / {{n:...}} keys: " + ", ".join(sorted(missing)))
+    s = re.sub(r"\{\{n:(\w+)\}\}", lambda m: n[m.group(1)], s)
+    return re.sub(r"\{\{v:(\w+)\}\}", lambda m: d[m.group(1)], s)
+
+
 def values() -> dict:
     M, R, MG, F = J("site/data/model.json"), J("results/p3c_verification.json"), J("results/margins.json"), J("site/data/findings.json")
     obs = {(w["controller"], w["window"]): w for w in R["observer_error"]["windows"]}
@@ -62,7 +73,7 @@ def values() -> dict:
         f(f"dm_{lab}", MG[k]["delay_margin_s"], 3); f(f"pm_{lab}", MG[k]["phase_margin_deg"], 1); f(f"ms_{lab}", MG[k]["Ms"], 3); f(f"mt_{lab}", MG[k]["Mt"], 3)
         f(f"kmin_{lab}", MG[k]["gain_margin"], 4); f(f"wgc_{lab}", MG[k]["w_gc"], 3)
     f("opp_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["opposite_excursion_fraction"] * 100, 1)
-    f("t63_pid", cr["pid_ideal_rate"]["a_plus_g_over_3"]["t63_after_peak_s"], 2); f("t63_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["t63_after_peak_s"], 2)
+    f("t37_pid", cr["pid_ideal_rate"]["t37_initial_excursion_s"], 2); f("t37_lqr", cr["lqr_obs"]["t37_initial_excursion_s"], 2); f("t63_pid", cr["pid_ideal_rate"]["a_plus_g_over_3"]["t63_after_peak_s"], 2); f("t63_lqr", cr["lqr_obs"]["a_plus_g_over_3"]["t63_after_peak_s"], 2)
     f("peak_aminus", abs(cr["pid_ideal_rate"]["a_minus_g_over_2"]["peak_e_m"]), 2); f("peak_aplus", cr["pid_ideal_rate"]["a_plus_g_over_3"]["peak_e_m"], 2)
     f("lag_pred", uc["predicted_lag_m"], 1); f("lag_meas", uc["max_abs_e_simulated_m"], 1); f("vcrit", uc["v_crit_mps"], 1); f("lead_acc", uc["leader_accel_mps2"], 2)
     f("thr_pid", thr["pid_obs"]["collides_up_to"], 4); f("thr_lqr", thr["lqr_obs"]["collides_up_to"], 4)
@@ -75,12 +86,28 @@ def values() -> dict:
     f("accel_full_brake", ch["net_force_at_v_lin_and_min_command_N"] / M["plant"]["m"], 3)
     for k, lab in (("pid_ideal_rate", "ideal"), ("pid_obs", "pid"), ("lqr_obs", "lqr")):
         f(f"cs_{lab}", MG[k]["peak_abs_CS"], 2); f(f"ps_{lab}", MG[k]["peak_abs_PS"], 2)
-    f("pole1", 2.0, 0); f("pole2", M["pid"]["wn"] * (M["pid"]["zeta"] - (M["pid"]["zeta"] ** 2 - 1) ** 0.5), 5); f("pole3", M["pid"]["wn"] * (M["pid"]["zeta"] + (M["pid"]["zeta"] ** 2 - 1) ** 0.5), 5)
+    f("pole1", M["pid"]["tau0"], 0); f("pole2", M["pid"]["wn"] * (M["pid"]["zeta"] - (M["pid"]["zeta"] ** 2 - 1) ** 0.5), 5); f("pole3", M["pid"]["wn"] * (M["pid"]["zeta"] + (M["pid"]["zeta"] ** 2 - 1) ** 0.5), 5)
     f("lqr_sigma", R["structure"]["care_residual_relative_to_Q"], 0) if False else None
     d["care_res"] = f"{R['structure']['care_residual_relative_to_Q']:.0e}"
     d["thr_scan_lo"], d["thr_scan_hi"] = f"{R['local_scan']['grid'][0]:.2f}", f"{R['local_scan']['grid'][-1]:.2f}"
     f("pid_t63_target", R["requirements"]["tau_target_s"], 2)
     f("pid_poles_kp", M["pid"]["kP"], 3)
+    K = J("site/data/constants.json"); bt = thr["pid_obs"]
+    f("thr_pid_hi", thr["pid_obs"]["no_collision_from"], 4); f("thr_lqr_hi", thr["lqr_obs"]["no_collision_from"], 4); f("bracket_w", bt["tolerance"], 4)
+    f("tau_ratio", M["lqr"]["tau_bound"] / cr["lqr_obs"]["slowest_pole_time_constant_s"], 0)
+    f("gap_short", K["gap_short_m"], 0); f("gap_long", K["gap_long_m"], 0); f("veh_len", K["vehicle_length_m"], 1)
+    f("v_cruise", K["v_cruise_mps"], 0); f("v0", K["v0_mps"], 0); f("a_brake", K["a_brake_mps2"], 0); f("a_brake_neg", -K["a_brake_mps2"], 0)
+    f("a_low", K["a_low_mps2"], 1); f("a_low_neg", -K["a_low_mps2"], 1); f("a_high", K["a_high_mps2"], 2); f("tau_fast", 1.0 / M["pid"]["tau0"], 1)
+    f("lowest_g", abs(ch["net_force_at_v_lin_and_min_command_N"]) / M["plant"]["m"] / K["g_mps2"], 2)
+    f("settle_band", K["settling_band_m"], 1); f("tau_tol_pct", K["tau_tolerance_pct"], 0)
+    f("u_src_hi", K["u_src_hi"], 1); f("u_src_lo", K["u_src_lo"], 1); f("source_end", K["source_standard_end_s"], 0); f("horizon", K["horizon_s"], 0)
+    f("t_end_req", R["requirements"]["t_end_s"], 0); d["n_samples"] = str(R["requirements"]["n_samples"])
+    f("bis_w0", bt["initial_width"], 2); d["bis_n"] = str(bt["halvings"])
+    mant, ex_ = f"{bt['initial_width'] / 2 ** bt['halvings']:.1e}".split("e"); d["bis_res"] = f"{mant}\\times10^{{{int(ex_)}}}"
+    f("tol_tex_m", bt["tolerance"] / 1e-4, 0); d["tol_tex"] = f"{bt['tolerance'] / 1e-4:.0f}\\times10^{{-4}}"
+    f("brake_torque", K["brake_torque_nm"], 0); f("wheel_r", K["wheel_radius_m"], 2); d["noise_seeds"] = str(K["noise_seeds"])
+    f("lim_iae_pct", R["limit_sensitivity"]["max_relative_difference_pct"], 2)
+    f("pole_obs_fast", K["observer_pole_fast"], 0); f("pole_obs_slow", K["observer_pole_slow"], 0)
     return d
 
 
@@ -190,8 +217,8 @@ def build(head, foot, NAV_LABS=True):
         toc = '<ul class="toc" aria-label="Sections of this lesson">' + "".join(f'<li><a href="#{i}">{html.escape(t)}</a></li>' for i, t in layers) + "</ul>"
         n = meta["n"]
         prev = f'<a class="btn" href="lesson-{n - 1:02d}.html">← Lesson {n - 1}</a>' if n > 1 else '<a class="btn" href="index.html">All lessons</a>'
-        nxt = f'<a class="btn primary" href="lesson-{n + 1:02d}.html">Lesson {n + 1} →</a>' if n < 10 else '<a class="btn" href="../method.html">Method and verification</a>'
-        page = (f'<p class="muted small">Lesson {n} of 10 · about {meta["minutes"]} minutes · <span class="chip">{html.escape(meta["level"])}</span></p><h1>{html.escape(meta["title"])}</h1>'
+        nxt = f'<a class="btn primary" href="lesson-{n + 1:02d}.html">Lesson {n + 1} →</a>' if n < len(metas) else '<a class="btn" href="../method.html">Method and verification</a>'
+        page = (f'<p class="muted small">Lesson {n} of {len(metas)} · about {meta["minutes"]} minutes · <span class="chip">{html.escape(meta["level"])}</span></p><h1>{html.escape(meta["title"])}</h1>'
                 f'<p class="lead"><strong>Goal:</strong> {html.escape(meta["goal"])}</p><p class="glossary" id="gap-def"></p>{toc}{lesson_links(n)}{body}'
                 f'{errata_box(meta["errata"])}'
                 f'<p class="src-map"><strong>Where this comes from.</strong> {html.escape(meta["source"])} Python: {html.escape(meta["python"])}. Checks: {html.escape(meta["tests"])}.</p>'
@@ -204,12 +231,12 @@ def build(head, foot, NAV_LABS=True):
         h = head(f'Lesson {meta["n"]}: {meta["title"]}', "lessons", "../").replace('<main id="main" class="wrap">', '<main id="main" class="wrap" data-base="../">')
         h = h.replace('<link rel="stylesheet" href="../assets/style.css">', '<link rel="stylesheet" href="../assets/style.css">\n<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">')
         (SITE / "lessons" / f"lesson-{meta['n']:02d}.html").write_text(h + page + foot("lessonpage.js", "../"), encoding="utf8")
-    idx = ['<h1>Lessons</h1>', '<p class="lead">Ten lessons that take the adaptive-cruise-control problem from first principles to observer-based optimal control. Each lesson has six layers: intuition, derivation, implementation, an interactive experiment, a research-level insight and a knowledge check. Everything marked <em>analytic</em> is computed live in your browser from the linear model; everything marked <em>precomputed</em> comes from the verified Python simulator.</p>',
-           '<p><a class="btn primary" href="../labs/index.html">Open the four laboratories</a></p>', '<ol class="lessons">']
+    idx = ['<h1>Lessons</h1>', '<p class="lead">{{n:lessons}} lessons that take the adaptive-cruise-control problem from first principles to observer-based optimal control. Each lesson has {{n:layers}} layers: intuition, derivation, implementation, an interactive experiment, a research-level insight and a knowledge check. Everything marked <em>analytic</em> is computed live in your browser from the linear model; everything marked <em>precomputed</em> comes from the verified Python simulator.</p>',
+           '<p><a class="btn primary" href="../labs/index.html">Open the {{n:labs}} laboratories</a></p>', '<ol class="lessons">']
     for meta in metas:
         idx.append(f'<li class="card"><h2><a href="lesson-{meta["n"]:02d}.html">{meta["n"]}. {html.escape(meta["title"])}</a></h2><p>{html.escape(meta["goal"])}</p><span class="chip">{html.escape(meta["level"])}</span> <span class="small muted">about {meta["minutes"]} min</span></li>')
     idx.append("</ol>")
-    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + "\n".join(idx) + foot("stub.js", "../"), encoding="utf8")
+    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + expand("\n".join(idx)) + foot("stub.js", "../"), encoding="utf8")
     # labs
     (SITE / "labs").mkdir(exist_ok=True)
     cards = []
@@ -220,5 +247,5 @@ def build(head, foot, NAV_LABS=True):
               f'<div class="demo" data-demo="{key}" aria-live="polite"><p class="note">Loading the laboratory (it needs JavaScript).</p></div><p class="glossary" id="gap-def"></p>'
               f'<p><a class="btn" href="../lessons/lesson-{les:02d}.html">Read lesson {les}</a> <a class="btn" href="index.html">All laboratories</a></p>')
         (SITE / "labs" / f"{key}.html").write_text(h + pg + foot("lessonpage.js", "../"), encoding="utf8")
-    (SITE / "labs" / "index.html").write_text(head("Laboratories", "labs", "../") + '<h1>Laboratories</h1><p class="lead">Four interactive laboratories, each tied to a lesson. They run entirely in your browser; the numbers they compute are checked against the Python results (see Method).</p><ul class="lab-cards">' + "".join(cards) + "</ul>" + foot("stub.js", "../"), encoding="utf8")
+    (SITE / "labs" / "index.html").write_text(head("Laboratories", "labs", "../") + expand('<h1>Laboratories</h1><p class="lead">{{n:labs}} interactive laboratories, each tied to a lesson. They run entirely in your browser; the numbers they compute are checked against the Python results (see Method).</p><ul class="lab-cards">') + "".join(cards) + "</ul>" + foot("stub.js", "../"), encoding="utf8")
     return nmath

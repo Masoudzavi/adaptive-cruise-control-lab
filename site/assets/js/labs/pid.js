@@ -27,11 +27,11 @@ export async function mountPID(host, { base = "" } = {}) {
   s.zeta = slider(controls, { label: "Damping ζ", min: 0.4, max: 2.5, step: 0.05, value: st.zeta, digits: 2, onInput: v => { st.zeta = v; draw(); }, hint: "ζ ≥ 1 gives real poles: no oscillation" });
   s.wn = slider(controls, { label: "Natural frequency ωn", min: 0.1, max: 1.2, step: 0.01, value: st.wn, digits: 2, unit: "rad/s", onInput: v => { st.wn = v; draw(); } });
   s.tau0 = slider(controls, { label: "Fast pole τ₀", min: 0.5, max: 8, step: 0.1, value: st.tau0, digits: 1, unit: "1/s", onInput: v => { st.tau0 = v; draw(); } });
-  s.a = slider(controls, { label: "Leader acceleration a_A", min: -g0 / 2, max: g0 / 3, step: 0.05, value: st.a, digits: 2, unit: "m/s²", onInput: v => { st.a = v; draw(); }, hint: "unknown but constant, in [−g/2, +g/3]" });
+  s.a = slider(controls, { label: "Leader acceleration a_A", min: -g0 / 2, max: g0 / 3, step: (g0 / 3 + g0 / 2) / 500, value: st.a, digits: 2, unit: "m/s²", onInput: v => { st.a = v; draw(); }, hint: "unknown but constant, in [−g/2, +g/3]" });
   const reset = el("button", { class: "btn", type: "button", text: "Reset to the report's design" });
   reset.addEventListener("click", () => { Object.assign(st, { zeta: M.pid.zeta, wn: M.pid.wn, tau0: M.pid.tau0, a: g0 / 3 }); for (const k of Object.keys(s)) s[k].set(st[k]); draw(); });
   controls.append(reset);
-  const R = readout(controls, [["kP", "kP"], ["kI", "kI"], ["kD", "kD"], ["poles", "closed-loop poles"], ["tau", "slowest pole: time constant"], ["peak", "peak |e|"], ["t63", "peak to 37 %"], ["ctl", "peak |u| (needs ≤ limits)"]]);
+  const R = readout(controls, [["kP", "kP"], ["kI", "kI"], ["kD", "kD"], ["poles", "closed-loop poles"], ["tau", "slowest pole: time constant"], ["peak", "peak |e|"], ["t63", "Q2 script measure (t63 from peak)"], ["ctl", "peak |u| (needs ≤ limits)"]]);
   const verd = el("div", { class: "verdicts", role: "status" }); controls.append(verd);
   const stepChart = new Live(view, { title: "Distance error e(t) after the leader starts accelerating at a_A", xlabel: "time [s]", ylabel: "e [m]", series: [{ name: "e", color: "var(--s1)", x: [0, 1], y: [0, 0] }], xfmt: v => fmt(v, 0), height: 250, summary: "Distance error against time." });
   const poleChart = new Live(view, { title: "Closed-loop poles (s-plane)", xlabel: "real part [1/s]", ylabel: "imaginary part [1/s]", series: [{ name: "poles", color: "var(--s1)", marker: "circle", lines: false, x: [-1], y: [0] }], vlines: [{ x: 0, label: "stability boundary" }], height: 220, summary: "Pole map." });
@@ -55,7 +55,7 @@ export async function mountPID(host, { base = "" } = {}) {
       verdict(uMax <= M.limits.u_max && uMax <= -M.limits.u_min, "stays inside the actuator limits", "would saturate: anti-windup needed (lesson 4)"));
     stepChart.set({ series: [{ name: `e(t), a_A = ${fmt(st.a, 2)} m/s²`, color: "var(--s1)", x: r.t.filter((_, i) => i % 10 === 0), y: r.e.filter((_, i) => i % 10 === 0) }], hlines: [{ y: 0, label: "e = 0" }] });
     poleChart.set({ series: [{ name: "closed-loop poles", color: "var(--s1)", marker: "circle", lines: false, r: 6, x: poles.map(z => z[0]), y: poles.map(z => z[1]) }] });
-    uChart.set({ series: [{ name: "u(t)", color: "var(--s2)", x: r.t.filter((_, i) => i % 10 === 0), y: r.u.filter((_, i) => i % 10 === 0) }], hlines: [{ y: M.limits.u_max, label: `upper limit ${fmt(M.limits.u_max, 3)}` }, { y: M.limits.u_min, label: "lower limit −1.2" }] });
+    uChart.set({ series: [{ name: "u(t)", color: "var(--s2)", x: r.t.filter((_, i) => i % 10 === 0), y: r.u.filter((_, i) => i % 10 === 0) }], hlines: [{ y: M.limits.u_max, label: `upper limit ${fmt(M.limits.u_max, 3)}` }, { y: M.limits.u_min, label: `lower limit ${fmt(M.limits.u_min, 1)}` }] });
   }
   draw();
   return { draw, st };

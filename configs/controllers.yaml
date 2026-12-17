@@ -1,9 +1,9 @@
 # Controller, observer and solver settings. Every entry has a source.
 schema: 1
 pid:
-  zeta:  {value: 1.2,  unit: "-",     source: "HW8 MATLAB CMS HW8.mlx:58; HW8 report p.7"}
-  wn:    {value: 0.4,  unit: rad/s,   source: "HW8 MATLAB CMS HW8.mlx:59; HW8 report p.7"}
-  tau0:  {value: 2.0,  unit: 1/s,     source: "HW8 MATLAB CMS HW8.mlx:60; HW8 report p.7"}
+  zeta:  {value: 1.2,  unit: "-",     source: "HW8 MATLAB CMS HW8.mlx:58; HW8 report (author's copy), section 1.2.6"}
+  wn:    {value: 0.4,  unit: rad/s,   source: "HW8 MATLAB CMS HW8.mlx:59; HW8 report (author's copy), section 1.2.6"}
+  tau0:  {value: 2.0,  unit: 1/s,     source: "HW8 MATLAB CMS HW8.mlx:60; HW8 report (author's copy), section 1.2.6"}
   Tt:    {value: 0.10, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:78", note: "back-calculation time constant"}
   gain_mapping: {value: "kD=((2*zeta*wn+tau0)*m-F_L)/G_L; kP=((wn^2+2*zeta*wn*tau0)*m)/G_L; kI=(wn^2*tau0*m)/G_L", source: "HW8 MATLAB CMS HW8.mlx:62-64", note: "header comment lines 5-7 of the script give a different (inconsistent) kD; code is the reference"}
   solver: {value: "ode45 RelTol=1e-7 AbsTol=1e-8", source: "HW8 MATLAB CMS HW8.mlx:83"}

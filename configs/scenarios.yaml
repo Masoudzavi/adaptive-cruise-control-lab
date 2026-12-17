@@ -8,7 +8,7 @@ pid_standard:   # CMS HW8.mlx:33-42  (section 4, 'standard scenario')
   a_dec:    {value: -3.27, unit: "m/s^2", source: "HW8 MATLAB CMS HW8.mlx:35", note: "= -g/3"}
   t_dec:    {value: 10.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:37", note: "= a_acc*t_acc/(-a_dec) = 10 s"}
   t_end:    {value: 37.0, unit: s,       source: "HW8 MATLAB CMS HW8.mlx:38", note: "= t_acc+t_cruise+t_dec+5"}
-  gap:      {value: 15.0, unit: m,       source: "HW8 MATLAB CMS HW8.mlx:24", note: "report text says 100 m (p.3). Unresolved; see ERRATA E6"}
+  gap:      {value: 15.0, unit: m,       source: "HW8 MATLAB CMS HW8.mlx:24", note: "report text says 100 m (report, section 1). Unresolved; see ERRATA E6"}
   mask_bug: {value: "brake mask starts at t_acc (10 s) instead of t_acc+t_cruise (22 s)", source: "HW8 MATLAB CMS HW8.mlx:40-42", note: "ERRATA E1"}
   initial_state: {value: "[xA, vA, e, e_dot, eta] = 0", source: "HW8 MATLAB CMS HW8.mlx:82"}
 
@@ -55,7 +55,7 @@ pid_plot_only:
 
 # Corrected-study decisions (Masoud, P2 brief, answers to Q1, Q3-Q5)
 corrected_study:
-  gap_headline: {value: 100.0, unit: m, source: "HW8 report p.3", note: "headline desired gap (Q1)"}
+  gap_headline: {value: 100.0, unit: m, source: "HW8 report (author's copy), section 1 (Physical model)", note: "headline desired gap (Q1)"}
   gap_second:   {value: 15.0,  unit: m, source: "HW8 MATLAB CMS HW8.mlx:24", note: "second case: the PID script value (Q1)"}
   gap_unused:   {value: 180.0, unit: m, source: "HW8 MATLAB CMS HW8 Q2.mlx:10", note: "Delta: documented as unused, never simulated (Q1)"}
   vehicle_length: {value: 4.5, unit: m, source: "assumed (Masoud, P2 brief Q4)", note: "collision: bumper gap = x_A - x_B - vehicle_length <= 0"}
@@ -69,7 +69,7 @@ realistic:   # Q5, all numbers assumed (Masoud, P2 brief); timings t_start/t_bra
   t_start:   {value: 5.0,  unit: s, source: "assumed (confirmed by Masoud, P2 review)"}
   t_brake:   {value: 45.0, unit: s, source: "assumed (confirmed by Masoud, P2 review: 30 s cruise at 30 m/s)"}
   horizon:   {value: 70.0, unit: s, source: "assumed (confirmed by Masoud, P2 review)"}
-  rolling_floor: {value: 20.0, unit: m/s, source: "assumed (assistant choice: brake back to the initial speed); QUESTION: confirm"}
+  rolling_floor: {value: 20.0, unit: m/s, source: "assumed (assistant choice: brake back to the initial speed); confirmed by Masoud (P3b review)"}
 
 # Still unknown
 sensor_noise:

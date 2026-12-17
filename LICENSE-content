@@ -7,8 +7,8 @@ Unless stated otherwise, the text, lessons, explanations, diagrams and figures i
 README text) are licensed under the Creative Commons Attribution 4.0 International licence
 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ . The source code is licensed separately
 under the MIT licence (see the file LICENSE). Third-party components keep their own licences
-(see THIRD_PARTY.md; KaTeX is MIT). The private course material is not part of this repository
-and is not licensed by it.
+(see THIRD_PARTY.md; KaTeX is MIT). Private sources are not published and are not licensed by this
+repository; short quotations from the author's own report and MATLAB code appear in the errata as evidence.
 
 The full legal code of CC BY 4.0 follows (verbatim from creativecommons.org).
 

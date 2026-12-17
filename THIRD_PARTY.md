@@ -1,11 +1,21 @@
 # Third-party components
 
-| Component | Version | License | Use | Shipped? |
-| --- | --- | --- | --- | --- |
-| NumPy, SciPy, python-control, Matplotlib, PyYAML, SymPy | see `pyproject.toml` | BSD-style / MIT | Python core, experiments, figures, derivations | dependencies, not copied |
-| pytest | see `pyproject.toml` | MIT | tests | dev only |
-| axe-core | 4.14.1 | MPL-2.0 | automated accessibility checks of the site, run by the author during development | **no**: kept in an ignored folder (`.devtools/`), not part of `site/` |
+Every third-party file or package that is copied into, shipped with, or used to build this repository is listed here.
+Exact Python versions are in `requirements.lock`. Nothing from `private_sources/` is listed because nothing from it is published.
 
-No third-party code is copied into `src/`, `scripts/` or `site/`. The site uses system fonts and no external scripts, fonts or images.
-All code in this repository so far was written by Claude (AI); the README contribution section is for the author to write.
-| KaTeX | 0.16.11 (npm registry, https://github.com/KaTeX/KaTeX) | MIT | Math typesetting. `tools/vendor/katex/katex.min.js` renders formulas to static HTML+MathML at BUILD time (`scripts/p3d_math.mjs`); `site/assets/vendor/katex/` ships its CSS and woff2 fonts only. No runtime JavaScript, no network. | CSS and fonts shipped; renderer is a build tool |
+| File or package | Version | Licence | What it is used for | Changes |
+| --- | --- | --- | --- | --- |
+| `site/assets/vendor/katex/katex.min.css` | KaTeX 0.16.11 | MIT (`site/assets/vendor/katex/LICENSE`) | Styling of the formulas that are typeset at build time | none |
+| `site/assets/vendor/katex/fonts/KaTeX_*.woff2` (the KaTeX font files) | KaTeX 0.16.11 | SIL Open Font License 1.1, Design Science and Khan Academy (`site/assets/vendor/katex/fonts/OFL-1.1.txt`) | Fonts for the typeset formulas, served from the site (no network) | none |
+| `tools/vendor/katex/katex.min.js` | KaTeX 0.16.11 | MIT (`tools/vendor/katex/LICENSE`) | Build tool: `scripts/p3d_math.mjs` renders formulas to static HTML and MathML; not shipped in `site/` | none |
+| NumPy, SciPy, python-control, Matplotlib, PyYAML, SymPy | pinned in `requirements.lock` | BSD-style / MIT | The Python core, the experiments and the figures | dependencies, not copied |
+| Matplotlib's bundled DejaVu Sans | with Matplotlib | Bitstream Vera / public-domain-style licence of DejaVu | Glyphs inside the PNG figures (the SVG figures keep text as text) | none |
+| Pillow | 13.0.0 | MIT-CMU (HPND-style) | Build tool: assembles the README animations (`scripts/p3e_readme.py`); not shipped | dependency, not copied |
+| pytest | pinned in `requirements.lock` | MIT | Tests | dev only |
+| axe-core | 4.14.1 | MPL-2.0 | Automated accessibility checks run during development | not part of the repository (ignored folder `.devtools/`) |
+
+The site loads no external scripts, fonts or images and uses system fonts for the interface.
+
+Code in this repository was written with AI assistance (Claude Code); the README contribution section is written by the author.
+
+`tests/test_p3g.py` fails if a file under `site/assets/vendor/` or `tools/vendor/` is not covered by a row above.

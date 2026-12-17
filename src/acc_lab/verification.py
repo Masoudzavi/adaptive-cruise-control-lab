@@ -212,11 +212,8 @@ def bisection_convergence(ctx: ex.Context, dts=(0.02, 0.01, 0.005), tol=5e-4) ->
     for dt in dts:
         row = {}
         for c in ex.MATCHED:
-            lo, hi = 0.0, 1.0
-            while hi - lo > tol:
-                mid = 0.5 * (lo + hi)
-                col = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, brake_scale=mid, T_end=ctx.rb("horizon"), dt=dt)[1]["collision"]
-                lo, hi = (mid, hi) if col else (lo, mid)
+            from .site_data import brake_threshold    # the SAME bisection that produces the site's bracket
+            r = brake_threshold(ctx, c, tol=tol, dt=dt); lo, hi = r["collides_up_to"], r["no_collision_from"]
             row[c] = {"collides_up_to": lo, "no_collision_from": hi}
         out["per_dt"][str(dt)] = row
     return out
@@ -259,7 +256,7 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
     tau_t = float(load_config("controllers.yaml")["lqr"]["tau_target"]["value"])   # 4.66 s (Q2 script); the PID design gives 4.658 s
     tol_os, tol_tau = ctx.m("overshoot_tol_rel"), ctx.m("tau_tolerance_rel")
     t = np.linspace(0.0, t_end, 40001)
-    out = {"a_interval_mps2": [-g / 2, g / 3], "tau_target_s": tau_t, "tau_tolerance_rel": tol_tau, "overshoot_tol_rel": tol_os, "controllers": {}}
+    out = {"a_interval_mps2": [-g / 2, g / 3], "t_end_s": t_end, "n_samples": int(t.size), "tau_target_s": tau_t, "tau_tolerance_rel": tol_tau, "overshoot_tol_rel": tol_os, "controllers": {}}
     for name, Cc in _controllers(ctx).items():
         H = _a_to_e(ctx, Cc)
         row = {}
@@ -277,6 +274,17 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
                           "R2a_dominant_pole_time_constant": "met" if abs(-1.0 / max(Cc.closed_poles().real) - tau_t) <= tol_tau * tau_t else "not met",
                           "R2b_t63_after_peak": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= tol_tau * tau_t else "not met",
                           "R2b_t63_after_peak_at_25pct": "met" if np.isfinite(t63) and abs(t63 - tau_t) <= 0.25 * tau_t else "not met"}
+        # The report's own definition (section 1.1.5): the time for |e| to fall to about 37 % of its INITIAL excursion.
+        # Initial excursion = an initial offset e0 with e'(0)=0, nothing else excited and no disturbance. For t > 0 that response equals
+        # e0 times the impulse response of s*H(s) (H: a_A -> e), whose value at 0+ is 1.
+        _, eh = ct.impulse_response(ct.tf([1.0, 0.0], [1.0]) * H, T=t)
+        eh = np.asarray(eh).ravel()
+        hit = np.nonzero(np.abs(eh) <= 0.37 * abs(eh[0]))[0]
+        t37 = float(t[hit[0]]) if hit.size else float("nan")
+        row["t37_initial_excursion_s"] = t37
+        row["initial_excursion_check_e_at_0"] = float(eh[0])
+        row["R2b_report_definition"] = "met" if np.isfinite(t37) and abs(t37 - tau_t) <= tol_tau * tau_t else "not met"
+        row["R2b_report_definition_at_25pct"] = "met" if np.isfinite(t37) and abs(t37 - tau_t) <= 0.25 * tau_t else "not met"
         poles = Cc.closed_poles()
         slow = poles[np.argmax(poles.real)]
         row["slowest_pole"] = [float(slow.real), float(slow.imag)]
@@ -324,3 +332,24 @@ def overspeed_sweep(ctx: ex.Context, scenario: str = "q2_rolling", his=(0.85, 0.
         pred = saturation_lag_prediction(ctx, hi, a_lead, float(r.vA.max()))
         rows.append({"u_hi": hi, "max_abs_e_simulated_m": float(np.max(np.abs(r.e))), **pred, "leader_accel_mps2": a_lead, "leader_peak_mps": float(r.vA.max())})
     return rows
+
+
+# ----------------------------------------------------------------------------- upper input limit: source 1.0 versus corrected 1 - u_ref (P3G)
+def upper_limit_sensitivity(ctx: ex.Context) -> dict:
+    """How much the IAE of the matched controllers changes if the SOURCE upper limit (1.0) is used instead of the corrected one (1 - u_ref),
+    on the realistic stop (15 m, nonlinear). Evidence for the lesson-4 sentence about the two limits; nothing is tuned."""
+    from .site_data import run_case
+    out = {"scenario": "realistic_stop", "gap": "gap15", "per_controller": {}}
+    cls = type(ctx)
+    orig = cls.u_lim
+    try:
+        for c in ex.MATCHED:
+            corrected = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))[1]["iae_m_s"]
+            cls.u_lim = property(lambda self: tuple(self.u_lim_source))
+            source = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))[1]["iae_m_s"]
+            cls.u_lim = orig
+            out["per_controller"][c] = {"iae_corrected": corrected, "iae_source_limit": source, "relative_difference": abs(source - corrected) / corrected}
+    finally:
+        cls.u_lim = orig
+    out["max_relative_difference_pct"] = 100.0 * max(r["relative_difference"] for r in out["per_controller"].values())
+    return out

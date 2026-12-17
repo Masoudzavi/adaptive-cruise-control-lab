@@ -1,17 +1,17 @@
 // Smaller demonstrations used inside the lessons. Each is labelled analytic (computed live) or precomputed (verified simulator).
 import * as N from "../numeric.js";
-import { getJSON, svgEl } from "../common.js";
+import { getJSON, svgEl, vehicleLength, K } from "../common.js";
 import { el, fmt, slider, Live, readout, verdict, labShell, loadModel, chip } from "./ui.js";
 import { loops } from "./gof.js";
 
 // ---- Lesson 1: geometry of following
 export async function mountGeometry(host) {
   const { controls, view } = labShell(host, { title: "Following distance", kind: "analytic" });
-  const st = { v: 20, L: 15, a: 6, len: 4.5 };
+  const st = { v: 20, L: 15, a: 6, len: vehicleLength() };
   const sv = slider(controls, { label: "Speed of both cars", min: 2, max: 40, step: 1, value: st.v, digits: 0, unit: "m/s", onInput: x => { st.v = x; draw(); } });
   const sl = slider(controls, { label: "Desired spacing L (front bumper to front bumper)", min: 6, max: 60, step: 1, value: st.L, digits: 0, unit: "m", onInput: x => { st.L = x; draw(); } });
   const sa = slider(controls, { label: "Hard braking of the leader", min: 3, max: 9, step: 0.5, value: st.a, digits: 1, unit: "m/s²", onInput: x => { st.a = x; draw(); } });
-  const R = readout(controls, [["gap", "bumper gap = L − 4.5 m (assumed length)"], ["head", "time headway = bumper gap / speed"], ["stop", "braking distance v²/(2a)"], ["react", "time to cover the gap at the closing speed after the leader stops"]]);
+  const R = readout(controls, [["gap", `bumper gap = L − ${st.len} m (assumed length)`], ["head", "time headway = bumper gap / speed"], ["stop", "braking distance v²/(2a)"], ["react", "time to cover the gap at the closing speed after the leader stops"]]);
   const svg = svgEl("svg", { viewBox: "0 0 600 120", role: "img", class: "diagram", "aria-label": "Two schematic cars on a road with the spacing and the bumper gap marked." }); view.append(svg, el("p", { class: "note", text: "Schematic: the horizontal scale is metres (600 px = 70 m); the cars' shape is not to scale." }));
   function draw() {
     const k = 600 / 70, x0 = 20, gap = st.L - st.len, xl = x0 + (st.len + gap) * k;
@@ -91,15 +91,15 @@ export async function mountSweep(host, { base = "" } = {}) {
 // ---- Lesson 9: fair comparison table (precomputed)
 const FAIR = [["termination_reason", "termination", v => v], ["duration_s", "duration [s]", v => fmt(v, 2)], ["iae_m_s", "IAE [m·s] (compare only for equal duration)", v => fmt(v, 1)], ["rms_e_m", "RMS e [m]", v => fmt(v, 3)],
   ["peak_pos_e_m", "peak +e [m]", v => fmt(v, 2)], ["peak_neg_e_m", "peak −e [m]", v => fmt(v, 2)], ["min_bumper_gap_m", "min bumper gap [m]", v => fmt(v, 2)], ["standstill_error_m", "standstill error [m]", v => fmt(v, 2)],
-  ["overshoot_brake_phase_m", "overshoot after the braking starts [m]", v => fmt(v, 2)], ["settling_time_brake_phase_s", "settling time (±0.5 m) [s]", v => fmt(v, 1)], ["peak_decel_mps2", "peak deceleration [m/s²]", v => fmt(v, 2)],
+  ["overshoot_brake_phase_m", "overshoot after the braking starts [m]", v => fmt(v, 2)], ["settling_time_brake_phase_s", `settling time (±${K.settling_band_m} m) [s]`, v => fmt(v, 1)], ["peak_decel_mps2", "peak deceleration [m/s²]", v => fmt(v, 2)],
   ["peak_accel_mps2", "peak acceleration [m/s²]", v => fmt(v, 2)], ["time_at_saturation_moving_s", "time at input limit, moving [s]", v => fmt(v, 2)], ["time_at_saturation_standing_s", "time at input limit, standing still [s]", v => fmt(v, 2)],
   ["min_ttc_s", "min time-to-collision [s] (closing only)", v => fmt(v, 2)], ["min_headway_s", "min time headway [s] (moving)", v => fmt(v, 2)]];
 export async function mountFair(host, { base = "" } = {}) {
   const { controls, view } = labShell(host, { title: "Fair comparison", kind: "precomputed" });
   const sel = (id, label, opts) => { const s = el("select", { id }); opts.forEach(([v, t]) => s.append(el("option", { value: v, text: t }))); controls.append(el("div", { class: "sl" }, el("label", { for: id, text: label }), s)); return s; };
   const sp = sel("fair-plant", "Model", [["nonlinear", "Level 3: nonlinear"], ["linear_full", "Level 2: corrected linear"]]);
-  const ss = sel("fair-scn", "Scenario", [["realistic_stop", "realistic stop"], ["realistic_rolling", "realistic rolling"], ["src_standard", "source standard (37 s)"]]);
-  const sg = sel("fair-gap", "Desired spacing", [["gap15", "15 m"], ["gap100", "100 m"]]);
+  const ss = sel("fair-scn", "Scenario", [["realistic_stop", "realistic stop"], ["realistic_rolling", "realistic rolling"], ["src_standard", `source standard (${K.source_standard_end_s} s)`]]);
+  const sg = sel("fair-gap", "Desired spacing", [["gap15", `${K.gap_short_m} m`], ["gap100", `${K.gap_long_m} m`]]);
   const tbl = el("table", { class: "mtable" }), note = el("p", { class: "note", role: "status" });
   view.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Fair-comparison metrics" }, tbl), note);
   async function draw() {
@@ -140,20 +140,20 @@ export async function mountCompare(host, { base = "" } = {}) {
   const { controls, view } = labShell(host, { title: "Matched controller comparison", kind: "precomputed" });
   const sel = (id, label, opts) => { const s = el("select", { id }); opts.forEach(([v, t]) => s.append(el("option", { value: v, text: t }))); controls.append(el("div", { class: "sl" }, el("label", { for: id, text: label }), s)); return s; };
   const sp = sel("cmp-scn", "Leader profile", [["realistic_stop", "realistic stop"], ["realistic_rolling", "realistic rolling traffic"]]);
-  const sg = sel("cmp-gap", "Desired spacing", [["gap15", "15 m"], ["gap100", "100 m"]]);
+  const sg = sel("cmp-gap", "Desired spacing", [["gap15", `${K.gap_short_m} m`], ["gap100", `${K.gap_long_m} m`]]);
   let D, T = 0, timer = null;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tsl = slider(controls, { label: "Time cursor", min: 0, max: 70, step: "any", value: 0, digits: 1, unit: "s", onInput: x => { T = x; draw(); } });
   const play = el("button", { type: "button", class: "btn", text: reduce ? "Play (disabled: reduced motion is on)" : "▶ Play" }); play.disabled = reduce;
   const stop = () => { clearInterval(timer); timer = null; play.textContent = reduce ? "Play (disabled: reduced motion is on)" : "▶ Play"; };
-  play.addEventListener("click", () => { if (timer) return stop(); if (T >= D.tmax - 0.05) T = 0; play.textContent = "❚❚ Pause"; timer = setInterval(() => { T = Math.min(D.tmax, T + 0.2); tsl.set(T); draw(); if (T >= D.tmax) stop(); }, 60); });
+  play.addEventListener("click", () => { if (timer) return stop(); if (T >= D.tmax - 0.05) T = 0; play.textContent = "❚❚ Pause"; timer = setInterval(() => { T = Math.min(D.tmax, T + K.run_dt_s); tsl.set(T); draw(); if (T >= D.tmax) stop(); }, 60); });
   controls.append(play);
   const R = readout(controls, [["pid_obs", "PID, gap only: gap · speed"], ["lqr_obs", "LQR + observer: gap · speed"], ["pid_radar", "PID, measured rate: gap · speed"]]);
   const svg = svgEl("svg", { viewBox: "0 0 640 250", role: "img", class: "diagram", "aria-label": "Three lanes, one per controller. In each lane the leader car sits ahead of the follower car at the true bumper gap; the scale is metres." });
   const note = el("p", { class: "note", role: "status" });
   const mk = (title, ylabel, h = 190) => new Live(view, { title, xlabel: "time [s]", ylabel, series: [{ name: "x", color: "var(--s1)", x: [0, 1], y: [0, 1] }], height: h, xfmt: v => fmt(v, 0), summary: title });
   view.prepend(svg, note);
-  const cE = mk("Distance error e", "e [m]"), cV = mk("Follower speed", "v [m/s]"), cA = mk("Follower acceleration (finite difference of the speed, 0.2 s grid)", "a [m/s²]"), cU = mk("Actuator effort: applied command increment u (limits are the corrected ones)", "u");
+  const cE = mk("Distance error e", "e [m]"), cV = mk("Follower speed", "v [m/s]"), cA = mk(`Follower acceleration (finite difference of the speed, ${K.run_dt_s} s grid)`, "a [m/s²]"), cU = mk("Actuator effort: applied command increment u (limits are the corrected ones)", "u");
   const expl = el("div", { class: "callout insight" }); view.append(expl);
   const dataTable = el("table", { class: "mtable" }); view.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Comparison metrics" }, dataTable));
   const idx = (t, T) => { let i = 0; while (i < t.length - 1 && t[i + 1] <= T + 1e-9) i++; return i; };
@@ -165,7 +165,7 @@ export async function mountCompare(host, { base = "" } = {}) {
       svg.append(svgEl("rect", { x: 0, y: y + 38, width: 640, height: 4, fill: "var(--road)" }));
       const lab = svgEl("text", { x: 8, y: y + 8, fill: "var(--ink)", "font-size": 13 }); lab.textContent = name; svg.append(lab);
       const x0 = 40, car = (x, w, fill, t) => { svg.append(svgEl("rect", { x, y: y + 14, width: w, height: 22, rx: 5, fill, stroke: dead ? "var(--bad)" : "var(--ink-2)", "stroke-width": dead ? 2.5 : 1 })); const q = svgEl("text", { x: x + w / 2, y: y + 30, "text-anchor": "middle", fill: "#fff", "font-size": 11 }); q.textContent = t; svg.append(q); };
-      const L = 4.5 * k; car(x0, L, col, "follower"); car(x0 + L + Math.max(gap, 0) * k, L, "var(--leader)", "leader");
+      const L = vehicleLength() * k; car(x0, L, col, "follower"); car(x0 + L + Math.max(gap, 0) * k, L, "var(--leader)", "leader");
       const g = svgEl("text", { x: x0 + L + Math.max(gap, 0) * k / 2, y: y + 56, "text-anchor": "middle", fill: dead ? "var(--bad)" : "var(--ink)", "font-size": 12 });
       g.textContent = dead ? `✕ collision at ${fmt(c.end.time_s, 2)} s` : `gap ${fmt(gap, 1)} m`; svg.append(g);
       R[id].textContent = `${fmt(gap, 2)} m · ${fmt(c.vB[i], 1)} m/s${over ? " (run ended)" : ""}`;
@@ -205,7 +205,7 @@ export async function mountRobust(host, { base = "" } = {}) {
   const R = readout(controls, [["pid", "PID, gap only"], ["lqr", "LQR + observer"]]);
   const svg = svgEl("svg", { viewBox: "0 0 640 130", role: "img", class: "diagram", "aria-label": "Bumper gap at the end of the run for the two controllers at the chosen braking authority." });
   const mk = (title, ylabel, h = 220, xl = "time [s]") => new Live(view, { title, xlabel: xl, ylabel, series: [{ name: "x", color: "var(--s1)", x: [0, 1], y: [0, 1] }], height: h, xfmt: v => fmt(v, 0), summary: title });
-  const cG = mk("Bumper gap: the ✕ marks the instant of collision, where the run stops", "bumper gap [m]"), cS = mk("Local braking boundary: minimum bumper gap against braking authority (scan of 16 values, 0.50 to 0.65)", "min gap [m]", 220, "braking authority (× nominal brake gain)");
+  const cG = mk("Bumper gap: the ✕ marks the instant of collision, where the run stops", "bumper gap [m]"), cS = mk(`Local braking boundary: minimum bumper gap against braking authority (scan of ${D.boundary.scan.grid.length} values, ${fmt(D.boundary.scan.grid[0], 2)} to ${fmt(D.boundary.scan.grid[D.boundary.scan.grid.length - 1], 2)})`, "min gap [m]", 220, "braking authority (× nominal brake gain)");
   const expl = el("div", { class: "callout warn" }); view.append(expl);
   const tbl = el("table", { class: "mtable" }), tbl2 = el("table", { class: "mtable" });
   view.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Noise and delay experiments" }, tbl), el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Boundary resolution" }, tbl2));
@@ -222,7 +222,7 @@ export async function mountRobust(host, { base = "" } = {}) {
   const b = D.boundary.bisection, fine = b.per_dt[String(b.dts[b.dts.length - 1])];
   expl.append(el("strong", { text: "What this does and does not show" }),
     el("p", { text: `Boundary (bisection, tolerance ${b.tolerance}): PID collides up to ${fmt(fine.pid_obs.collides_up_to, 4)} and not from ${fmt(fine.pid_obs.no_collision_from, 4)}; LQR collides up to ${fmt(fine.lqr_obs.collides_up_to, 4)} and not from ${fmt(fine.lqr_obs.no_collision_from, 4)}. The values are the same at ${b.dts.join(", ")} s steps, so they are not a numerical-step artefact.` }),
-    el("p", { text: "Numerical uncertainty: the last digit is not meaningful, the bracket is as wide as the tolerance. The 16-point scan shows exactly one transition per controller." }),
+    el("p", { text: `Numerical uncertainty: the last digit is not meaningful, the bracket is as wide as the tolerance. The ${D.boundary.scan.grid.length}-point scan shows exactly one transition per controller.` }),
     el("ul", {}, ...D.limits.map(t => el("li", { text: t }))));
   const rows = D.summary_rows.filter(r => r.category !== "braking");
   tbl.append(el("caption", { text: `Noise and delay experiments (${D.scenario}); precomputed, seeded` }), el("thead", {}, el("tr", {}, ...["Experiment", "value", "controller", "collisions / runs", "worst min gap [m]", "worst max |e| [m]"].map(h => el("th", { scope: "col", text: h })))));

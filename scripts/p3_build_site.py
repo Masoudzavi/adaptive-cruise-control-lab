@@ -12,13 +12,15 @@ SITE = ROOT / "site"
 sys.path.insert(0, str(ROOT / "scripts"))
 from lessons_content import LESSONS  # noqa: E402
 
-NAV = [("index.html", "Home", "home"), ("lessons/index.html", "Lessons", "lessons"), ("labs/index.html", "Labs", "labs"), ("gallery.html", "Gallery", "gallery"), ("lab.html", "Runs", "lab"),
-       ("frequency.html", "Frequency", "freq"), ("robustness.html", "Robustness", "rob"), ("replay.html", "Errata", "replay"), ("method.html", "Method", "method")]
+NAV = [("index.html", "Home", "home"), ("lessons/index.html", "Lessons", "lessons"), ("labs/index.html", "Labs", "labs"), ("gallery.html", "Gallery", "gallery"),
+       ("reference.html", "Reference", "ref")]
+REF_KEYS = {"lab", "freq", "rob", "replay", "method", "ref"}   # Runs, Frequency, Robustness, Replay and errata, Method all live under Reference
 
 
 def head(title, key, base):
     main = '<main id="main" class="flow">' if key == "home" else '<main id="main" class="wrap">'
-    nav = "\n".join(f'<a href="{base}{h}"{" aria-current=\"page\"" if k == key else ""}>{t}</a>' for h, t, k in NAV)
+    cur = "ref" if key in REF_KEYS else key
+    nav = "\n".join(f'<a href="{base}{h}"{" aria-current=\"page\"" if k == cur else ""}>{t}</a>' for h, t, k in NAV)
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -92,7 +94,7 @@ PAGES["lab.html"] = ("Lab", "lab", "lab.js", NOSCRIPT + '''<h1>Lab</h1>
 </section>
 <section aria-labelledby="wi">
 <h2 id="wi">What if? <span class="chip">precomputed</span></h2>
-<p class="muted">Each slider moves along a grid of runs that were already simulated (realistic stop, 15 m spacing, nonlinear model) and shows the result in the view below. One parameter changes at a time; the other sliders reset.</p>
+<p class="muted">Each slider moves along a grid of runs that were already simulated (realistic stop, {{v:gap_short}} m spacing, nonlinear model) and shows the result in the view below. One parameter changes at a time; the other sliders reset.</p>
 <div class="whatif" id="whatif-controls"></div>
 <div class="controls"><button class="btn" type="button" id="whatif-reset" disabled>Reset what-if</button></div>
 <p id="whatif-msg" class="note" role="status"></p>
@@ -100,7 +102,7 @@ PAGES["lab.html"] = ("Lab", "lab", "lab.js", NOSCRIPT + '''<h1>Lab</h1>
 <section aria-label="Run replay"><div id="lab-view"></div></section>
 ''')
 PAGES["frequency.html"] = ("Frequency", "freq", "frequency.js", NOSCRIPT + '''<h1>Frequency domain</h1>
-<div class="banner"><span>LEVEL 2 · LINEAR MODEL AT 20 m/s</span><span class="sub">Correct feedback sign. The original scripts used the wrong sign (errata E4, E5).</span></div>
+<div class="banner"><span>LEVEL 2 · LINEAR MODEL AT {{v:vlin}} m/s</span><span class="sub">Correct feedback sign. The original scripts used the wrong sign (errata E4, E5).</span></div>
 <p class="muted">Three loops: the matched PID with an observer-estimated rate, the LQR with the same observer, and the PID with an ideal derivative (a reference that no matched controller can implement).</p>
 <div class="card"><h2>Conditional stability</h2><p>All three loops have a <strong>lower</strong> gain margin only: they are stable for every loop gain above k_min and unstable below it, with no upper limit in the linear model. For the ideal PID, k_min follows from the Routh condition <code>(m kI/kP − F_L)/(G_L kD)</code>; the LQR value follows from Hurwitz minors. Both are tested against python-control.</p></div>
 <section aria-labelledby="mt"><h2 id="mt">Margins</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Margins table"><table id="margins-table"></table></div>
@@ -116,7 +118,7 @@ PAGES["replay.html"] = ("Replay and errata", "replay", "replay.js", NOSCRIPT + '
 <section aria-labelledby="r2"><h2 id="r2">Saved values vs this replay</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Replay gates table"><table id="gates"></table></div></section>
 <section aria-labelledby="r3"><h2 id="r3">Why the source-style profiles break the nonlinear follower</h2><p id="topspeed-text"></p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Source-style profiles table"><table id="topspeed-table"></table></div>
-<p class="note">The leader exceeds this speed in the source-style profiles, so the follower saturates and falls roughly 1.5 to 2.5 km behind; the linear model has no such ceiling.</p></section>
+<p class="note">The leader exceeds this speed in the source-style profiles, so the follower saturates and falls behind by the distances in the table above; the linear model has no such ceiling.</p></section>
 <section aria-labelledby="r4"><h2 id="r4">Errata of the original scripts</h2><div id="errata"></div></section>
 ''')
 PAGES["robustness.html"] = ("Robustness", "rob", "robustness.js", NOSCRIPT + '''<h1>Robustness</h1>
@@ -136,7 +138,7 @@ PAGES["method.html"] = ("Method", "method", "method.js", NOSCRIPT + '''<h1>Metho
 <div class="table-scroll" role="region" tabindex="0" aria-label="Parameters table" style="max-height:480px;overflow:auto"><table id="params"></table></div></section>
 <section aria-labelledby="m5"><h2 id="m5">Limits</h2><ul>
 <li id="limits-top"></li>
-<li>The corrected linear model is valid near 20 m/s only; the source-style profiles leave that range.</li>
+<li>The corrected linear model is valid near {{v:vlin}} m/s only; the source-style profiles leave that range.</li>
 <li>Vehicle length, standstill gap, realistic-profile timings, sweep grids and the brake-limit radius are assumptions, tagged "assumed".</li>
 <li>The shared observer is built on the linear model and is biased when the leader accelerates and at standstill (see lesson 6).</li>
 <li>Level 3 uses an extrapolated engine torque curve and no gear shifting.</li></ul></section>
@@ -178,11 +180,14 @@ def main():
     outs = {n: p3d_build.run_script(n)[1] for n in ("lesson_04.py", "lesson_09.py", "lesson_03b.py", "lesson_06.py")}
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
-        (SITE / fn).write_text(head(title, key, "") + body + foot(js, ""), encoding="utf8")
+        (SITE / fn).write_text(head(title, key, "") + p3d_build.expand(body) + foot(js, ""), encoding="utf8")
     import p3e_pages
     (SITE / "index.html").write_text(head("Home", "home", "") + NOSCRIPT + p3e_pages.index_body().replace("{b}", "") + foot("home.js", ""), encoding="utf8")
+    (SITE / "reference.html").write_text(head("Reference", "ref", "") + p3e_pages.reference_body() + foot("stubroot.js", ""), encoding="utf8")
     (SITE / "gallery.html").write_text(head("Research Gallery", "gallery", "") + p3e_pages.gallery_body().replace("{b}", "") + foot("stubroot.js", ""), encoding="utf8")
     nmath = p3d_build.build(head, foot)
+    import facts
+    facts.stamp_vehicle_length()
     print("built", len(PAGES) + 1 + 10 + 5, "pages;", nmath, "formulas typeset")
 
 

@@ -1,8 +1,8 @@
 // Lesson and lab pages: mounts the demonstrations named in the page (<div class="demo" data-demo="...">) and the generated figures.
-import { $, initTheme, initFooter, GAP_DEF } from "./common.js";
+import { $, initTheme, initFooter, gapDef } from "./common.js";
 initTheme(); initFooter("../");
 const base = document.querySelector("[data-base]")?.dataset.base ?? "";
-const gd = $("#gap-def"); if (gd) gd.textContent = GAP_DEF;
+const gd = $("#gap-def"); if (gd) gd.textContent = gapDef(gd.dataset.len);
 const DEMOS = {
   geometry: async h => (await import("./labs/demos.js")).mountGeometry(h, { base }),
   force: async h => (await import("./labs/demos.js")).mountForce(h, { base }),

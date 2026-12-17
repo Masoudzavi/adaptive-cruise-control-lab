@@ -1,4 +1,4 @@
-# CI for the private repo. Not yet run on GitHub (nothing is pushed). GitHub Pages deployment is a P4 step, only when the repo goes public.
+# CI: installs the exact versions in requirements.lock, then runs the full test suite. (Pages deployment is a release step, not part of CI.)
 name: ci
 on:
   push:
@@ -16,5 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[test]"
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install --no-deps -e .
       - run: python -m pytest -q
+        env:
+          # secrets (Settings > Secrets and variables > Actions); the ID itself is never in the repository. Empty on forks: the test then skips.
+          STUDENT_ID_SHA256: ${{ secrets.STUDENT_ID_SHA256 }}
+          STUDENT_ID_LENGTH: ${{ secrets.STUDENT_ID_LENGTH }}

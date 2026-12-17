@@ -192,30 +192,45 @@ def build_whatif(ctx: ex.Context, out: pathlib.Path, scenario="realistic_stop", 
 
 
 # ------------------------------------------------------------------------------------------------ findings
-def brake_threshold(ctx: ex.Context, controller: str, scenario="realistic_stop", gap="gap15", lo=0.0, hi=1.0, tol=5e-4):
+def brake_threshold(ctx: ex.Context, controller: str, scenario="realistic_stop", gap="gap15", lo=0.0, hi=1.0, tol=5e-4, dt=None):
     """Largest brake-gain scale (fraction of the default G_L) at which the run still collides, by bisection.
 
     Assumes monotonic behaviour on [lo, hi] (collision at lo, none at hi), checked at the ends and on the stored grid.
     """
     def collides(s):
-        return run_case(ctx, "nonlinear", scenario, gap, controller, brake_scale=s, T_end=ctx.rb("horizon"))[1]["collision"]
+        kw = {} if dt is None else {"dt": dt}
+        return run_case(ctx, "nonlinear", scenario, gap, controller, brake_scale=s, T_end=ctx.rb("horizon"), **kw)[1]["collision"]
     if not collides(max(lo, 0.05)) or collides(hi):
         raise ValueError("bisection bracket invalid: need collision at the low end and none at the high end")
     a, b = max(lo, 0.05), hi
+    w0, n = b - a, 0
     while b - a > tol:
         mid = 0.5 * (a + b)
         a, b = (mid, b) if collides(mid) else (a, mid)
-    return {"collides_up_to": a, "no_collision_from": b, "tolerance": tol}
+        n += 1
+    return {"collides_up_to": a, "no_collision_from": b, "tolerance": tol, "initial_width": w0, "halvings": n}
 
 
-def threshold_text(thr: dict) -> str:
+def lowest_command_forces(ctx: ex.Context) -> dict:
+    """Forces at the lowest allowed command, all derived from G_L, u_ref and the limits (never typed): the brake ACTUATOR force, the
+    resistance at the linearisation speed and the NET force (actuator minus resistance, negative = decelerating)."""
+    G, ur, lo = ctx.lin.G_L, ctx.lin.u_ref, ctx.u_lim[0]
+    return {"actuator_N": G * (ur + lo), "resistance_N": G * ur, "net_N": G * (ur + lo) - G * ur}
+
+
+def brake_command_for_half_g(ctx: ex.Context) -> float:
+    """u_min needed to decelerate at g/2: -(g/2) / (G_L / m). The configs value is checked against this by a test."""
+    return -(ctx.veh.g / 2.0) / (ctx.lin.G_L / ctx.veh.m)
+
+
+def threshold_text(thr: dict, forces: dict) -> str:
     """The one sentence used on the site and in results/summary.md."""
     parts = []
     for c, label in (("pid_obs", "PID"), ("lqr_obs", "LQR + observer")):
         b = thr[c]
         parts.append(f"{label}: collides at brake-gain scale {b['collides_up_to']:.4f}, no collision at {b['no_collision_from']:.4f}")
     return ("Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width "
-            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default brake gain: brake actuator force -5319 N at the lowest command, which is -5617 N net at 20 m/s after the 298 N of resistance). " + "; ".join(parts) + ".")
+            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default brake gain: brake actuator force {forces['actuator_N']:.0f} N at the lowest command, which is {forces['net_N']:.0f} N net at the linearisation speed after the {forces['resistance_N']:.0f} N of resistance). " + "; ".join(parts) + ".")
 
 
 def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path) -> dict:
@@ -225,9 +240,10 @@ def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path
     f1 = {c: {k: float(pick[c][k]) for k in ("min_bumper_gap_m", "max_abs_e_m", "iae_m_s", "peak_decel_mps2")} for c in ex.MATCHED}
     f1["collision"] = {c: pick[c]["collision"] == "True" for c in ex.MATCHED}
     f1["note"] = "nonlinear plant, realistic stop, 15 m desired gap, default brake gain, no noise or delay"
-    thr = {c: brake_threshold(ctx, c, lo=0.3, hi=0.7) for c in ex.MATCHED}
-    f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"], "text": threshold_text(thr),
-          "note": "bisection on the brake-gain scale (1 = default G_L; at the lowest command the brake actuator force is -5319 N and the NET force at 20 m/s is -5617 N); "
+    thr = {c: brake_threshold(ctx, c) for c in ex.MATCHED}   # same bisection as the verification (one canonical bracket)
+    f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"], "text": threshold_text(thr, lowest_command_forces(ctx)),
+          "forces_at_lowest_command": lowest_command_forces(ctx),
+          "note": "bisection on the brake-gain scale (1 = default G_L; the forces at the lowest command are in forces_at_lowest_command); "
                   "below the first value the run collides, from the second value it does not"}
     # historical replay: the PID standard profile as written (errata E1)
     from .controllers import pid_gains_from_config
@@ -332,6 +348,30 @@ def build_robust_explorer(ctx: ex.Context, out: pathlib.Path, results: pathlib.P
     (out / "robust_explorer.json").write_text(json.dumps(doc), encoding="utf8")
 
 
+def build_constants(ctx: ex.Context, out: pathlib.Path) -> dict:
+    """Every number that the prose of the site mentions as a fact (scenario sizes, assumed lengths, tolerances...), read from the configs.
+    Pages and scripts read THIS file; none of them types these numbers."""
+    from .config import load_config
+    V, S, T, C = (load_config(n) for n in ("vehicle.yaml", "scenarios.yaml", "study.yaml", "controllers.yaml"))
+    v = lambda d, *path: __import__("functools").reduce(lambda a, k: a[k], path, d)["value"]   # noqa: E731
+    k = {"vehicle_length_m": v(S, "corrected_study", "vehicle_length"), "gap_short_m": v(S, "corrected_study", "gap_second"),
+         "gap_long_m": v(S, "corrected_study", "gap_headline"), "standstill_gap_min_m": v(S, "corrected_study", "standstill_gap_min"),
+         "v_lin_mps": v(V, "parameters", "v_lin"), "v_cruise_mps": v(S, "realistic", "v_cruise"), "v0_mps": v(S, "realistic", "v0"),
+         "a_brake_mps2": abs(v(S, "realistic", "a_brake")), "t_brake_s": v(S, "realistic", "t_brake"), "horizon_s": v(S, "realistic", "horizon"),
+         "source_standard_end_s": v(S, "pid_standard", "t_end"), "a_up_source_mps2": v(S, "pid_standard", "a_acc"),
+         "brake_torque_nm": abs(v(V, "actuator", "brake_torque_max")), "wheel_radius_m": v(V, "actuator", "wheel_radius_assumed"),
+         "noise_seeds": v(T, "robustness", "noise_seeds"), "settling_band_m": v(T, "matched", "settling_band_m"),
+         "tau_tolerance_pct": v(T, "matched", "tau_tolerance_rel") * 100, "tau_target_s": v(C, "lqr", "tau_target"),
+         "run_dt_s": DT_OUT, "gear": int(v(V, "parameters", "gear_index")),
+         "u_src_lo": v(T, "matched", "u_limits")[0], "u_src_hi": v(T, "matched", "u_limits")[1],
+         "u_min_corrected": ctx.u_lim[0], "u_max_corrected": ctx.u_lim[1],
+         "g_mps2": ctx.veh.g, "a_low_mps2": ctx.veh.g / 2.0, "a_high_mps2": ctx.veh.g / 3.0,
+         "observer_pole_fast": abs(min(v(T, "matched", "observer_poles"))), "observer_pole_slow": abs(max(v(T, "matched", "observer_poles"))),
+         }
+    (out / "constants.json").write_text(json.dumps(k, indent=1), encoding="utf8")
+    return k
+
+
 def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     commit, dirty = _git_commit(root)
     if dirty and not allow_dirty:
@@ -348,6 +388,7 @@ def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
     build_model(ctx, out)
     build_lesson_data(ctx, out)
     build_robust_explorer(ctx, out, res)
+    build_constants(ctx, out)
     (out / "manifest.json").write_text(json.dumps({"git_commit": commit, "git_dirty": dirty,
                                                   "source": "scripts/p3_export_site_data.py"}, indent=1), encoding="utf8")
 

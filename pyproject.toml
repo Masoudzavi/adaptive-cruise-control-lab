@@ -8,10 +8,11 @@ version = "0.1.0"
 description = "Adaptive cruise control lab: simulation-only educational project (not ADAS software)"
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = ["numpy", "scipy", "control", "matplotlib", "pyyaml", "sympy"]
+dependencies = ["numpy==2.5.5", "scipy==1.18.1", "control==0.10.2", "matplotlib==3.11.2", "pyyaml==6.0.5", "sympy==1.14.0"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest==9.2.0"]
+site-build = ["pillow==13.0.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

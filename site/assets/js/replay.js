@@ -1,4 +1,4 @@
-import { $, el, getJSON, fmt, initTheme, initFooter, SERIES } from "./common.js";
+import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, K } from "./common.js";
 import { XYChart } from "./chart.js";
 initTheme(); initFooter();
 const [R, E, T] = await Promise.all([getJSON("data/replay.json"), getJSON("data/errata.json"), getJSON("data/top_speed.json")]);
@@ -26,9 +26,10 @@ for (const e of E) {
   box.append(d);
 }
 // top speed
-$("#topspeed-text").textContent = `At full throttle in 2nd gear the nonlinear plant's net force is ${fmt(T.net_force_at_40_mps_N, 1)} N at 40 m/s and ${fmt(T.net_force_at_42_mps_N, 1)} N at 42 m/s, so its top speed is ${fmt(T.top_speed_mps, 2)} m/s. This extrapolates the engine torque curve (engine speed ${fmt(T.engine_speed_at_top_rad_s, 0)} rad/s against a map peak at ${fmt(T.engine_map_peak_rad_s, 0)} rad/s) and has no gear shifting, so it describes the recovered model, not a real car.`;
+const SP = Object.keys(T).map(k => k.match(/^net_force_at_(\d+)_mps_N$/)).filter(Boolean).map(m => +m[1]).sort((a, b) => a - b);   // the two speeds are named in the data
+$("#topspeed-text").textContent = `At full throttle in gear ${K.gear} the nonlinear plant's net force is ${fmt(T[`net_force_at_${SP[0]}_mps_N`], 1)} N at ${SP[0]} m/s and ${fmt(T[`net_force_at_${SP[1]}_mps_N`], 1)} N at ${SP[1]} m/s, so its top speed is ${fmt(T.top_speed_mps, 2)} m/s. This extrapolates the engine torque curve (engine speed ${fmt(T.engine_speed_at_top_rad_s, 0)} rad/s against a map peak at ${fmt(T.engine_map_peak_rad_s, 0)} rad/s) and has no gear shifting, so it describes the recovered model, not a real car.`;
 const tt = $("#topspeed-table");
-tt.append(el("caption", { text: "Source-style profiles on the nonlinear plant, 100 m spacing, LQR + observer" }), el("thead", {}, el("tr", {}, ...["Scenario", "Leader max [m/s]", "Follower max [m/s]", "Max |e| [m]", "Leader above top speed"].map(h => el("th", { scope: "col", text: h })))));
+tt.append(el("caption", { text: `Source-style profiles on the nonlinear plant, ${K.gap_long_m} m spacing, LQR + observer` }), el("thead", {}, el("tr", {}, ...["Scenario", "Leader max [m/s]", "Follower max [m/s]", "Max |e| [m]", "Leader above top speed"].map(h => el("th", { scope: "col", text: h })))));
 const b2 = el("tbody");
 for (const [k, v] of Object.entries(T.profiles)) b2.append(el("tr", {}, el("th", { scope: "row", text: k, style: "font-weight:400;text-align:left" }), el("td", { text: fmt(v.leader_max_speed_mps, 2) }), el("td", { text: fmt(v.follower_max_speed_mps, 2) }), el("td", { text: fmt(v.max_abs_e_m, 1) }), el("td", { text: v.leader_exceeds_top_speed ? "yes" : "no" })));
 tt.append(b2);

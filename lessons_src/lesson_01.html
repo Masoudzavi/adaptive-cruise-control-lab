@@ -6,8 +6,8 @@
 <div class="callout"><strong>Simulation only</strong>This is a teaching model on a computer. It is not driver-assistance software, it has never been tested on a car, and nothing here is a safety claim. The numbers are chosen to make the mathematics visible.</div>
 <p>Three words recur, so fix them now:</p>
 <ul>
-<li><strong>Spacing</strong> is measured from the front bumper of the follower to the front bumper of the leader. The study asks for a spacing of 15 m, and also for 100 m, with the follower cruising near {{v:vlin}} m/s.</li>
-<li><strong>Bumper gap</strong> is the free road between the leader's rear bumper and the follower's front bumper: spacing minus the vehicle length (4.5 m, an assumption of this project).</li>
+<li><strong>Spacing</strong> is measured from the front bumper of the follower to the front bumper of the leader. The study asks for a spacing of {{v:gap_short}} m, and also for {{v:gap_long}} m, with the follower cruising near {{v:vlin}} m/s.</li>
+<li><strong>Bumper gap</strong> is the free road between the leader's rear bumper and the follower's front bumper: spacing minus the vehicle length ({{v:veh_len}} m, an assumption of this project).</li>
 <li><strong>Collision</strong> means the bumper gap reached zero. The simulator then stops: it does not let the cars pass through each other.</li>
 </ul>
 </section>
@@ -22,7 +22,7 @@ $$a_A \in \left[-\tfrac{g}{2},\; +\tfrac{g}{3}\right] \approx [-4.9,\;+3.3]\ \te
 <p>with $g=9.81$ m/s². The two requirements of the homework, stated in section 1.1.5 of the report, are then:</p>
 <ol>
 <li><strong>No overshoot.</strong> After a disturbance, $e(t)$ goes back to zero without crossing zero: the follower never ends up too close because it corrected too hard.</li>
-<li><strong>A desired time constant $\tau$.</strong> The error decays at a prescribed speed. The report measures it as the time from the peak of $|e|$ until $|e|$ falls to 37 % of that peak, and designs the slowest pole to give about {{v:pid_t63_target}} s.</li>
+<li><strong>A desired time constant $\tau$.</strong> The error decays at a prescribed speed. The report defines it as the time for $|e|$ to fall to about 37 % of its <em>initial excursion</em> (the familiar 63 % settling of a first-order envelope), and designs the slowest pole to give about {{v:pid_t63_target}} s.</li>
 </ol>
 <p>Both are statements about one signal, which is the whole point of the change of variables. Lesson 9 returns to them and checks, controller by controller, which are met.</p>
 <details class="advanced"><summary>Why a constant spacing and not a time gap?</summary>
@@ -31,19 +31,19 @@ $$a_A \in \left[-\tfrac{g}{2},\; +\tfrac{g}{3}\right] \approx [-4.9,\;+3.3]\ \te
 </section>
 <section class="layer" id="implementation" data-tag="Implementation">
 <h2><span class="layer-tag">3 · Implementation</span> The definitions as code</h2>
-<p>The script below reads the desired spacings from the configuration (each value there carries a <code>source:</code> field) and prints the matching bumper gaps and some sample errors. Note the assumed 4.5 m: it is the project's choice, not the report's.</p>
+<p>The script below reads the desired spacings from the configuration (each value there carries a <code>source:</code> field) and prints the matching bumper gaps and some sample errors. Note the assumed {{v:veh_len}} m: it is the project's choice, not the report's.</p>
 {{code:lesson_01.py}}
 </section>
 <section class="layer" id="experiment" data-tag="Experiment">
 <h2><span class="layer-tag">4 · Interactive experiment</span> Spacing, bumper gap and time headway</h2>
-<p>Change the speed and the desired spacing. Watch how little room 15 m is at highway speed: the time headway is the bumper gap divided by the speed.</p>
+<p>Change the speed and the desired spacing. Watch how little room {{v:gap_short}} m is at highway speed: the time headway is the bumper gap divided by the speed.</p>
 <!--demo:geometry-->
 <p>To see the same geometry on a real, simulated run (collisions included), open the <a href="../lab.html">Lab</a>.</p>
 </section>
 <section class="layer" id="insight" data-tag="Research insight">
 <h2><span class="layer-tag">5 · Research-level insight</span> What the formulation hides</h2>
 <ul>
-<li><strong>The model levels.</strong> Level 1 replays the original scripts exactly as written, bugs included; Level 2 is the corrected linear model near 20 m/s; Level 3 is a nonlinear simulation with assumptions labelled. Nothing is ever silently corrected: where a script was wrong, the errata page says what and why.</li>
+<li><strong>The model levels.</strong> Level 1 replays the original scripts exactly as written, bugs included; Level 2 is the corrected linear model near {{v:vlin}} m/s; Level 3 is a nonlinear simulation with assumptions labelled. Nothing is ever silently corrected: where a script was wrong, the errata page says what and why.</li>
 <li><strong>The reference is a constant but the world is not.</strong> Because $L$ is constant, the closed-loop equations for $e$ have no reference input at all: $a_A$ is the only thing that drives them. That is why a single <em>disturbance</em> response (lesson 3) characterises the design.</li>
 <li><strong>A signal can end.</strong> When a collision happens the error is not defined beyond that instant. Every plot on this site stops at the exact terminal sample and marks it; no value is extrapolated.</li>
 </ul>
@@ -53,9 +53,9 @@ $$a_A \in \left[-\tfrac{g}{2},\; +\tfrac{g}{3}\right] \approx [-4.9,\;+3.3]\ \te
 <details class="exercise"><summary>1.1 The desired spacing is 15 m and a radar reports 21 m. What is $e$, and what does its sign tell you?</summary>
 <div><details class="solution"><summary>Show the solution</summary><p>$e = 21-15 = +6$ m. Positive means the follower is farther behind than desired, so the controller should speed up and the throttle increment $u$ should be positive.</p></details></div></details>
 <details class="exercise"><summary>1.2 At 25 m/s with a 15 m spacing, what is the bumper gap and the time headway?</summary>
-<div><details class="solution"><summary>Show the solution</summary><p>Bumper gap $=15-4.5=10.5$ m. Time headway $=10.5/25=0.42$ s. Typical ACC settings are far larger (of the order of one to two seconds), so 15 m is a demanding test case, not a recommended setting.</p></details></div></details>
+<div><details class="solution"><summary>Show the solution</summary><p>Bumper gap $=15-4.5=10.5$ m. Time headway $=10.5/25=0.42$ s. Typical ACC settings are far larger (of the order of one to two seconds), so {{v:gap_short}} m is a demanding test case, not a recommended setting.</p></details></div></details>
 <details class="exercise"><summary>1.3 Why can the follower not simply copy the leader's acceleration?</summary>
 <div><details class="solution"><summary>Show the solution</summary><p>It does not measure it. The only sensor is the gap, so $a_A$ is an unknown disturbance; the controller must reject it, not cancel it. Lesson 3 shows that an integrator learns the needed constant effort by itself, and lesson 7 shows what goes wrong when an observer pretends $a_A=0$.</p></details></div></details>
 <details class="exercise"><summary>1.4 (Advanced) If $v_A$ and $v_B$ are both 20 m/s and $e=0$, what must $a_B$ equal to keep $e$ at zero while the leader brakes at −3 m/s²?</summary>
-<div><details class="solution"><summary>Show the solution</summary><p>From $\ddot e=a_A-a_B=0$ we need $a_B=a_A=-3$ m/s². Whether the actuator can deliver that, and with which command, is the subject of lesson 2: the lowest command gives about {{v:accel_full_brake}} m/s² at 20 m/s.</p></details></div></details>
+<div><details class="solution"><summary>Show the solution</summary><p>From $\ddot e=a_A-a_B=0$ we need $a_B=a_A=-3$ m/s². Whether the actuator can deliver that, and with which command, is the subject of lesson 2: the lowest command gives about {{v:accel_full_brake}} m/s² at {{v:vlin}} m/s.</p></details></div></details>
 </section>

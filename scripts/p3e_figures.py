@@ -31,13 +31,15 @@ def style(th):
     plt.rcParams.update({"figure.facecolor": c["bg"], "axes.facecolor": c["bg"], "savefig.facecolor": c["bg"], "axes.edgecolor": c["axis"], "axes.labelcolor": c["ink"], "text.color": c["ink"],
                          "xtick.color": c["ink2"], "ytick.color": c["ink2"], "grid.color": c["grid"], "grid.linewidth": 0.8, "axes.grid": True, "axes.spines.top": False, "axes.spines.right": False,
                          "font.family": "DejaVu Sans", "font.size": 10.5, "axes.titlesize": 11.5, "axes.titleweight": "bold", "axes.titlelocation": "left", "legend.frameon": False,
-                         "svg.fonttype": "none", "axes.axisbelow": True, "lines.solid_capstyle": "round"})
+                         "svg.fonttype": "none", "svg.hashsalt": "acc-lab-figures-v1", "axes.axisbelow": True, "lines.solid_capstyle": "round"})
     return c
 
 
 def save(fig, fid, th):
     for ext in ("svg", "png"):
-        fig.savefig(OUT / f"{fid}-{th}.{ext}", dpi=170 if ext == "png" else None, bbox_inches="tight", pad_inches=0.12)
+        # byte-reproducible: fixed hash salt (rcParams), no creation date in the SVG, no Software tag in the PNG
+        meta = {"Date": None, "Creator": "acc-lab"} if ext == "svg" else {"Software": None}
+        fig.savefig(OUT / f"{fid}-{th}.{ext}", dpi=170 if ext == "png" else None, bbox_inches="tight", pad_inches=0.12, metadata=meta)
     plt.close(fig)
 
 
@@ -205,7 +207,7 @@ def build():
         (fig_antiwindup, "anti-windup", "Anti-windup on and off", "Controller request, integrator state and distance error with and without back-calculation.", "The dotted lines are the input limits. Without the correction the integrator grows further while the command is stuck at a limit and the recovery is slower.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 4, None),
         (fig_sweep, "lqr-weight-sweep", "LQR weight sweep", "Tracking cost, slowest pole and peak effort as the weight on the error grows.", "The slowest pole stays near the plant's own damping while the cost falls and the effort saturates: weighting the error harder buys accuracy, not speed.", "Level 3 (nonlinear)", ["site/data/lesson_data.json"], 5, None),
         (fig_boundary, "braking-boundary", "Local braking boundary", "Minimum bumper gap against braking authority with collisions marked.", "Crosses are collisions, where the simulator stops. One transition per controller, found by bisection and identical at three step sizes. It is a local finding, not a general ranking.", "Level 3 (nonlinear)", ["site/data/robust_explorer.json"], 10, None),
-        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.", "The green band is the design target from the MATLAB source with an assumed ±10 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce an opposite excursion, which the report's text did not mention.", "Level 2 (linear)", ["results/p3c_verification.json"], 3, "labs/pid.html"),
+        (fig_requirements, "requirements", "HW8 requirements assessment", "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.", "The green band is the design target from the MATLAB source with an assumed ±10 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce a small excursion opposite in sign, the bump the report noted on leaving saturation.", "Level 2 (linear)", ["results/p3c_verification.json"], 3, "labs/pid.html"),
     ]
     for fn, fid, title, cap, how, level, src, lesson, lab in jobs:
         for th in THEMES: fn(th)

@@ -18,7 +18,7 @@ $$\delta(t)=\ddot e+\frac{F_L}{m}\dot e+\frac{G_L}{m}u .$$
 $$\dot{\tilde z}=(A_o-LC_o)\,\tilde z+\begin{pmatrix}0\\1\end{pmatrix}\delta(t).$$
 <p>This is a stable linear system driven by $\delta$. For a constant $\delta$ its steady state is $\tilde z_\infty=-(A_o-LC_o)^{-1}(0,1)^{\mathsf T}\delta$, so the rate error settles at a fraction of $\delta$ that depends only on the pole choice. It is not zero unless $\delta$ is.</p>
 <div class="callout warn"><strong>What $\delta$ is made of</strong>(i) the leader's acceleration $a_A$, unknown to the observer; (ii) the term $(F_L/m)(v_A-v_0)$ that the reduced model drops (lesson 2); (iii) nonlinearity and any mismatch between the commanded and the applied input (the actuator delay, the throttle cap, the brake limit).</div>
-<p><strong>The numbers, measured on the verified run</strong> (nonlinear plant, LQR with observer, realistic stop, 15 m):</p>
+<p><strong>The numbers, measured on the verified run</strong> (nonlinear plant, LQR with observer, realistic stop, {{v:gap_short}} m):</p>
 <ul>
 <li><strong>cruise</strong> (leader at constant speed): largest error {{v:obs_cruise}} m/s;</li>
 <li><strong>leader braking:</strong> {{v:obs_brake}} m/s. Of this, {{v:obs_brake_leader}} m/s is the unknown leader acceleration alone;</li>

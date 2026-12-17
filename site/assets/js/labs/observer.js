@@ -1,7 +1,7 @@
 // Flagship lab 3: observer and state estimation. Error convention everywhere: err = TRUE - ESTIMATE.
 //   err' = (Ao - L Co) err + [0, 1]' delta(t),   delta = e'' + (F_L/m) e' + (G_L/m) u   (what the observer's model leaves out)
 import * as N from "../numeric.js";
-import { getJSON } from "../common.js";
+import { getJSON, K } from "../common.js";
 import { el, fmt, slider, Live, readout, verdict, labShell, loadModel } from "./ui.js";
 
 export function observerErrorModel(p, sum, prod) {
@@ -18,6 +18,9 @@ export function noiseGain(Aerr, L, w) {
   return N.cabs(x[1]);
 }
 
+// scenario timing of the selector below, used both by the simulation and by its labels
+const OBS_T0 = 2, OBS_DUR = 6, W_PROBE = 10;
+
 export async function mountObserver(host, { base = "" } = {}) {
   const M = await loadModel(base), p = { m: M.plant.m, F_L: M.plant.F_L, G_L: M.plant.G_L };
   const O = await getJSON(base + "data/observer.json");
@@ -27,11 +30,11 @@ export async function mountObserver(host, { base = "" } = {}) {
   s.slow = slider(controls, { label: "Slow observer pole (−)", min: 0.5, max: 10, step: 0.1, value: st.slow, digits: 1, unit: "1/s", onInput: v => { st.slow = v; draw(); } });
   s.fast = slider(controls, { label: "Fast observer pole (−)", min: 0.5, max: 40, step: 0.1, value: st.fast, digits: 1, unit: "1/s", onInput: v => { st.fast = v; draw(); }, hint: "faster poles track better but amplify measurement noise" });
   const sel = el("select", { id: "obs-src" });
-  [["none", "Model exact (δ = 0): only the start-up error"], ["braking", "Leader brakes at −3 m/s² for 6 s (unknown a_A)"], ["speed", "Leader at 30 m/s: omitted term (F_L/m)(v_A − v₀)"], ["standstill", "Standstill with the lowest command held (δ = G_L u_min / m)"]].forEach(([v, t]) => sel.append(el("option", { value: v, text: t })));
+  [["none", "Model exact (δ = 0): only the start-up error"], ["braking", `Leader brakes at −${K.a_brake_mps2} m/s² for ${OBS_DUR} s (unknown a_A)`], ["speed", `Leader at ${K.v_cruise_mps} m/s: omitted term (F_L/m)(v_A − v₀)`], ["standstill", "Standstill with the lowest command held (δ = G_L u_min / m)"]].forEach(([v, t]) => sel.append(el("option", { value: v, text: t })));
   sel.value = st.src; sel.addEventListener("change", () => { st.src = sel.value; draw(); });
   controls.append(el("div", { class: "sl" }, el("label", { for: "obs-src", text: "What the observer does not know" }), sel));
   s.amp = slider(controls, { label: "Size of the unknown (×)", min: 0, max: 2, step: 0.05, value: 1, digits: 2, onInput: v => { st.amp = v; draw(); } });
-  const R = readout(controls, [["L", "L = [l₁, l₂]"], ["poles", "error poles (A − LC)"], ["delta", "forcing δ"], ["ss", "steady error (true − estimate) in ė"], ["pk", "largest |err ė| in the run"], ["noise", "noise gain at 10 rad/s"]]);
+  const R = readout(controls, [["L", "L = [l₁, l₂]"], ["poles", "error poles (A − LC)"], ["delta", "forcing δ"], ["ss", "steady error (true − estimate) in ė"], ["pk", "largest |err ė| in the run"], ["noise", `noise gain at ${W_PROBE} rad/s`]]);
   const verd = el("div", { class: "verdicts", role: "status" }); controls.append(verd);
   const errC = new Live(view, { title: "Estimation error in the spacing rate, true − estimate", xlabel: "time [s]", ylabel: "m/s", series: [{ name: "err ė", color: "var(--s2)", x: [0, 1], y: [0, 0] }], height: 230, xfmt: v => fmt(v, 0), summary: "Estimation error against time." });
   const nC = new Live(view, { title: "Measurement-noise gain: gap noise → estimated rate", xlabel: "frequency [rad/s]", ylabel: "|H(jω)|", logx: true, logy: true, series: [{ name: "now", color: "var(--s1)", x: [1, 10], y: [1, 1] }], height: 210, xfmt: v => fmt(v, 2), summary: "Noise gain against frequency." });
@@ -43,9 +46,9 @@ export async function mountObserver(host, { base = "" } = {}) {
   function delta(t) {
     const k = st.amp;
     if (st.src === "none") return 0;
-    if (st.src === "braking") return t >= 2 && t < 8 ? -3 * k : 0;
-    if (st.src === "speed") return t >= 2 ? (p.F_L / p.m) * (30 - M.plant.v_lin) * k : 0;
-    return t >= 2 ? (p.G_L / p.m) * M.limits.u_min * k : 0;
+    if (st.src === "braking") return t >= OBS_T0 && t < OBS_T0 + OBS_DUR ? -K.a_brake_mps2 * k : 0;
+    if (st.src === "speed") return t >= OBS_T0 ? (p.F_L / p.m) * (K.v_cruise_mps - M.plant.v_lin) * k : 0;
+    return t >= OBS_T0 ? (p.G_L / p.m) * M.limits.u_min * k : 0;
   }
   function draw() {
     const em = observerErrorModel(p, -(st.fast + st.slow), st.fast * st.slow);
@@ -58,7 +61,7 @@ export async function mountObserver(host, { base = "" } = {}) {
     R.delta.textContent = `${fmt(dss, 3)} m/s² (late value)`;
     R.ss.textContent = Number.isFinite(ss) ? `${fmt(ss, 3)} m/s` : "n/a";
     R.pk.textContent = `${fmt(Math.max(...e2.map(Math.abs)), 3)} m/s`;
-    R.noise.textContent = fmt(noiseGain(em.Aerr, em.L, 10), 3);
+    R.noise.textContent = fmt(noiseGain(em.Aerr, em.L, W_PROBE), 3);
     verd.replaceChildren(verdict(stable, "error dynamics stable", "unstable"),
       verdict(st.src === "none" || Math.abs(ss) < 0.05, "error returns to zero", `a constant unknown leaves a permanent bias of ${fmt(ss, 2)} m/s`));
     errC.set({ series: [{ name: "err ė = true − estimate", color: "var(--s2)", x: k(t), y: k(e2) }, { name: "err e", color: "var(--s1)", dash: "6 4", x: k(t), y: k(sim.x.map(x => x[0])) }], hlines: [{ y: 0, label: "zero error" }] });

@@ -1,4 +1,4 @@
-import { $, el, getJSON, fmt, initTheme, initFooter, SERIES } from "./common.js";
+import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, K } from "./common.js";
 import { XYChart } from "./chart.js";
 initTheme(); initFooter();
 const F = await getJSON("data/frequency.json");
@@ -20,7 +20,7 @@ new XYChart($("#poles"), { title: "Closed-loop poles", xlabel: "real part [1/s]"
 // margins table
 const m = F.margins, t = $("#margins-table");
 const rows = [["Peak sensitivity Ms", "Ms", 3], ["Peak complementary sensitivity Mt", "Mt", 3], ["Lower gain margin k_min (loop gain may fall to this factor)", "gain_margin", 4], ["Phase margin [deg]", "phase_margin_deg", 1], ["Gain crossover [rad/s]", "w_gc", 3], ["Delay margin [s]", "delay_margin_s", 3], ["Peak |CS| (noise to input)", "peak_abs_CS", 2], ["Peak |PS|", "peak_abs_PS", 2], ["Slowest closed-loop pole (real part) [1/s]", "max_real_closed_loop_pole", 4]];
-t.append(el("caption", { text: "Margins of the correct-sign loops, linear model at 20 m/s (generated)" }), el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Quantity" }), ...ids.map(i => el("th", { scope: "col", text: NAMES[i] })))));
+t.append(el("caption", { text: `Margins of the correct-sign loops, linear model at ${K.v_lin_mps} m/s (generated)` }), el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Quantity" }), ...ids.map(i => el("th", { scope: "col", text: NAMES[i] })))));
 const tb = el("tbody");
 for (const [n, k, d] of rows) tb.append(el("tr", {}, el("th", { scope: "row", text: n, style: "font-weight:400;text-align:left;white-space:normal" }), ...ids.map(i => el("td", { text: fmt(m[i][k], d) }))));
 t.append(tb);

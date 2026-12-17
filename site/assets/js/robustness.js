@@ -1,4 +1,4 @@
-import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, spacingText } from "./common.js";
+import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, spacingText, K } from "./common.js";
 import { XYChart } from "./chart.js";
 initTheme(); initFooter();
 const [rows, idx, W] = await Promise.all([getJSON("data/robustness.json"), getJSON("data/runs/index.json"), getJSON("data/whatif.json")]);
@@ -11,7 +11,7 @@ for (const [k, v] of Object.entries(MET)) sel.met.append(el("option", { value: k
 sel.gap.value = "gap15";
 const STY = { pid_obs: { ...SERIES.pid_obs, marker: "circle" }, lqr_obs: { ...SERIES.lqr_obs, marker: "square" } };
 const NOM_X = { mass: 1, drag: 1, noise: 0, actuator_delay: 0, braking: 1 };
-const PAN = [["mass", "Mass scale"], ["drag", "Drag (Cd) scale"], ["noise", "Gap noise σ [m] (worst of 10 seeds)"], ["actuator_delay", "Loop delay [s] (sensor or actuator)"], ["braking", "Brake gain scale (1 = default)"]];
+const PAN = [["mass", "Mass scale"], ["drag", "Drag (Cd) scale"], ["noise", `Gap noise σ [m] (worst of ${K.noise_seeds} seeds)`], ["actuator_delay", "Loop delay [s] (sensor or actuator)"], ["braking", "Brake gain scale (1 = default)"]];
 let charts = [];
 function draw() {
   charts.forEach(c => c.destroy()); charts = [];
@@ -23,7 +23,7 @@ function draw() {
       return { name: SERIES[c].name, color: STY[c].color, dash: STY[c].dash, marker: STY[c].marker, x: pts.map(p => p.x), y: pts.map(p => p.y), flags: pts.map(p => p.col) };
     });
     const ch = new XYChart(box, { title: xl, xlabel: xl, ylabel: MET[metric], series, height: 230, summary: `${MET[metric]} against ${xl}, both controllers; crosses mark runs with a collision.`,
-      note: cat === "braking" ? `Report case (−760 N·m at an assumed 0.32 m wheel radius) sits at scale ${+W.states.report_brake_scale.toFixed(4)}.` : (cat === "actuator_delay" ? "Sensor delay and actuator delay give identical trajectories here because the observer is fed the commanded input; an observer fed the applied input would differ." : null) });
+      note: cat === "braking" ? `Report case (−${K.brake_torque_nm} N·m at an assumed ${K.wheel_radius_m} m wheel radius) sits at scale ${+W.states.report_brake_scale.toFixed(4)}.` : (cat === "actuator_delay" ? "Sensor delay and actuator delay give identical trajectories here because the observer is fed the commanded input; an observer fed the applied input would differ." : null) });
     ch.render(); charts.push(ch);
   }
   // collisions summary table
