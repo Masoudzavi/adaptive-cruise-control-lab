@@ -19,16 +19,12 @@
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
 <a href="../labs/index.html">Labs</a>
 <a href="../gallery.html">Gallery</a>
-<a href="../lab.html">Runs</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../replay.html">Errata</a>
-<a href="../method.html">Method</a>
+<a href="../reference.html">Reference</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 7 of 10 · about 60 minutes · <span class="chip">Levels 2 and 3</span></p><h1>Observers</h1><p class="lead"><strong>Goal:</strong> Estimate the rate of the gap from the gap alone, derive the exact equation that the estimation error obeys, and explain with numbers why the error grows when the model is wrong.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm primary" href="../labs/observer.html">Open: Observer laboratory</a><a class="btn sm" href="../gallery.html#observer-error">Figure in the Research Gallery</a><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
+<p class="muted small">Lesson 7 of 10 · about 60 minutes · <span class="chip">Levels 2 and 3</span></p><h1>Observers</h1><p class="lead"><strong>Goal:</strong> Estimate the rate of the gap from the gap alone, derive the exact equation that the estimation error obeys, and explain with numbers why the error grows when the model is wrong.</p><p class="glossary" id="gap-def" data-len="4.5"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm primary" href="../labs/observer.html">Open: Observer laboratory</a><a class="btn sm" href="../gallery.html#observer-error">Figure in the Research Gallery</a><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> Run a copy of the car in the computer</h2>
 <p>The radar measures the gap, nothing else. But the controller wants its rate. An <strong>observer</strong> is a software copy of the car that is driven by the same commands. If the copy's predicted gap drifts away from the measured gap, the difference nudges the copy back. The copy's internal rate then becomes a usable estimate of the rate we cannot measure.</p>
@@ -110,4 +106,5 @@ at t = 69.9 s: follower speed 0.000 m/s, input -1.20 (limit -1.2), true rate 0.0
 <p id="provenance"></p>
 </div></footer>
 <script type="module" src="../assets/js/lessonpage.js"></script>
+<script type="application/json" id="constants">{"vehicle_length_m":4.5,"gap_short_m":15.0,"gap_long_m":100.0,"standstill_gap_min_m":2.0,"v_lin_mps":20.0,"v_cruise_mps":30.0,"v0_mps":20.0,"a_brake_mps2":3.0,"t_brake_s":45.0,"horizon_s":70.0,"source_standard_end_s":37.0,"a_up_source_mps2":3.27,"brake_torque_nm":760.0,"wheel_radius_m":0.32,"noise_seeds":10,"settling_band_m":0.5,"tau_tolerance_pct":10.0,"tau_target_s":4.66,"run_dt_s":0.2,"gear":2,"u_src_lo":-1.2,"u_src_hi":1.0,"u_min_corrected":-1.2,"u_max_corrected":0.936386281396081,"g_mps2":9.81,"a_low_mps2":4.905,"a_high_mps2":3.27,"observer_pole_fast":6.0,"observer_pole_slow":2.0}</script>
 </body></html>

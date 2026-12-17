@@ -1,28 +1,28 @@
 [
  {
   "id": "E1",
-  "where": "PID script :40-42",
+  "where": "HW8 MATLAB, PID script:40-42",
   "finding": "Overlapping masks. The brake term (t>=t_acc & t<t_acc+t_cruise+t_dec).*a_dec starts at t = 10 s, not 22 s, so the cruise phase is overwritten. Leader brakes from 32.7 m/s for 22 s and reverses to -39.24 m/s (follower -40.07 m/s).",
-  "effect": "The saved PID standard metrics (IAE 31.5579, peak |u| 0.9044) belong to this profile. Corrects Research Kit v2, which replayed the intended profile and reported a mismatch (IAE 29.0964, peak 0.8002).",
+  "effect": "The saved MATLAB metrics (IAE 31.56, peak |u| 0.9044, printed precision) belong to this profile (Python replay: IAE 31.5579). Replaying the *intended* profile instead does not reproduce the saved output (IAE 29.0964, peak 0.8002 in the Python replay), so the as-written profile is the one the saved results came from.",
   "status": "Leader profile reproduced (min -39.2396 m/s, peak 32.70 m/s); IAE/peak carried"
  },
  {
   "id": "E2",
-  "where": "PID script :238, Q2 :236",
+  "where": "HW8 MATLAB, PID script:238 and Q2 script:236",
   "finding": "Reduced model e_ddot = a_A - (F_L/m) e_dot - (G_L/m) u drops the (F_L/m)(v_A - v_0) term and treats u as an increment around u_ref.",
   "effect": "Valid only near 20 m/s; the scenarios drive speeds to 81-101 m/s.",
   "status": "by inspection"
  },
  {
   "id": "E3",
-  "where": "PID script :5 vs :63",
-  "finding": "Header comment gives kD = ((2 zeta wn tau0) m - F_L)/G_L; code uses ((2 zeta wn + tau0) m - F_L)/G_L. Only the code reproduces the printed gains.",
+  "where": "HW8 MATLAB, PID script:5 vs :63",
+  "finding": "The header comment of the MATLAB script (not the report text) gives kD = ((2 zeta wn tau0) m - F_L)/G_L; code uses ((2 zeta wn + tau0) m - F_L)/G_L. Only the code reproduces the printed gains.",
   "effect": "Documentation inconsistency.",
   "status": "reproduced (gains match to 5e-9)"
  },
  {
   "id": "E4",
-  "where": "PID :116-118",
+  "where": "HW8 MATLAB, PID script:116-118",
   "finding": "P = -G_L/(m s^2+F_L s) combined with C = +PID, then S = 1/(1+L): positive feedback. As coded, characteristic roots 3.5296 (RHP), -0.3699, -0.2451.",
   "effect": "Gang-of-Four plots are of an unstable loop.",
   "status": "PID reproduced (+3.5296)"
@@ -36,28 +36,28 @@
  },
  {
   "id": "E6",
-  "where": "PID :24 / Q2 :10 / report p.3",
+  "where": "HW8 MATLAB, PID script:24 and Q2 script:10; HW8 report (author's copy), section 1 (Physical model)",
   "finding": "Gap is 15 m in the PID code, 100 m in the report text, Delta = 180 in Q2 (declared, never used).",
   "effect": "Three different numbers for one quantity; none affects e-dynamics, but physical clearance/collision statements depend on it.",
   "status": "by inspection"
  },
  {
   "id": "E7",
-  "where": "Q2 :217 vs PID script",
+  "where": "HW8 MATLAB, Q2 script:217 vs PID script",
   "finding": "Q2 clamps leader speed at 0 (if vA<0, vA=0); the PID script does not.",
   "effect": "Different leader physics between the two controllers; they were never compared on identical scenarios.",
   "status": "by inspection"
  },
  {
   "id": "E8",
-  "where": "Both",
-  "finding": "No follower no-reverse constraint. Reconstructed follower speed: PID full stop min -1.2502 m/s; Q2 stop min -2.1381 m/s (max |e| 4.94574 m).",
-  "effect": "\"Residual positive error because it cannot reverse\" (PID :215-219 text) is a comment, not a modelled constraint.",
+  "where": "HW8 MATLAB, both scripts",
+  "finding": "No follower no-reverse constraint. Reconstructed follower speed: PID full stop min -1.2502 m/s; Q2 stop min -2.1381 m/s (max |e| 4.946 m in the saved MATLAB output, 4.94574 m in the Python replay).",
+  "effect": "\"Residual positive error because it cannot reverse\" (PID script:215-219 text) is a comment, not a modelled constraint.",
   "status": "carried"
  },
  {
   "id": "E9",
-  "where": "Report p.27",
+  "where": "HW8 report (author's copy), section 2.10 (Results, interpretation)",
   "finding": "Text says the LQR closed-loop poles are \"equal slow poles at -0.2434\", over-damped. They are a complex pair -0.24343 \u00b1 0.23709j (damping ratio 0.716), plus -26.48. The saved printout dropped the imaginary parts.",
   "effect": "A claim of \"no overshoot by over-damping\" is not supported by the poles; overshoot has to be checked in simulation.",
   "status": "reproduced"
@@ -92,9 +92,16 @@
  },
  {
   "id": "E14",
-  "where": "Report p.3",
-  "finding": "Brake torque -760 N\u00b7m and 18-inch wheel diameter appear in the text but in no code; brake authority is represented only by the u limit. u_min needed for -g/2 is -1.0488 (report: about -1.05).",
+  "where": "HW8 report (author's copy), section 1 (Physical model)",
+  "finding": "Brake torque -760 N\u00b7m and 18-inch wheel diameter appear in the text but in no code; brake authority is represented only by the u limit. u_min needed for -g/2 is -1.0478 (report: about -1.05).",
   "effect": "Brake force limit unknown for the nonlinear extension.",
-  "status": "reproduced (-1.0488)"
+  "status": "reproduced (-1.0478)"
+ },
+ {
+  "id": "E15",
+  "where": "HW8 report (author's copy), section 2.10 (Results: LQR + observer) and section 3 (conclusion)",
+  "finding": "The report itself records the LQR bump: \"The automatic check returned 0 (not strictly monotone). This is due to a very small bump around the moment the actuator exits saturation\", and proposes raising the weight on e or separating the double slow pole to reduce it. Its section 3 conclusion nevertheless reads \"both controllers meet the no-overshoot requirement\".",
+  "effect": "The report noted a small bump on leaving saturation. In the matched constant-acceleration linear test of this project the excursion opposite in sign to the peak is measured (see the requirements table): the bump is real, small, and not tied to saturation in that linear test.",
+  "status": "reproduced (measured, not a rounding of the report)"
  }
 ]

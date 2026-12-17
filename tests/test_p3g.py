@@ -64,7 +64,7 @@ def test_matlab_reference_values_appear_at_printed_precision_only():
 # ------------------------------------------------------------------ 5, 6. wording
 def test_no_public_mention_of_the_private_planning_artifact():
     for n, t in tracked_text_files():
-        if n in ("CLAUDE.md",):
+        if n in ("CLAUDE.md", "tests/test_p3g.py"):
             continue
         assert not re.search(r"research kit", t, re.I), n
 

@@ -19,16 +19,12 @@
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
 <a href="../labs/index.html">Labs</a>
 <a href="../gallery.html">Gallery</a>
-<a href="../lab.html">Runs</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../replay.html">Errata</a>
-<a href="../method.html">Method</a>
+<a href="../reference.html">Reference</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap" data-base="../">
-<p class="muted small">Lesson 2 of 10 · about 50 minutes · <span class="chip">Levels 2 and 3</span></p><h1>Dynamics and linearization</h1><p class="lead"><strong>Goal:</strong> Derive the force balance of the follower, linearise it at 20 m/s, and see exactly where the linear model stops being trustworthy.</p><p class="glossary" id="gap-def"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
+<p class="muted small">Lesson 2 of 10 · about 50 minutes · <span class="chip">Levels 2 and 3</span></p><h1>Dynamics and linearization</h1><p class="lead"><strong>Goal:</strong> Derive the force balance of the follower, linearise it at the operating speed, and see exactly where the linear model stops being trustworthy.</p><p class="glossary" id="gap-def" data-len="4.5"></p><ul class="toc" aria-label="Sections of this lesson"><li><a href="#intuition">Intuition</a></li><li><a href="#derivation">Derivation</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#experiment">Experiment</a></li><li><a href="#insight">Research insight</a></li><li><a href="#check">Knowledge check</a></li></ul><nav class="lesson-links" aria-label="Related material"><a class="btn sm" href="../lessons/index.html">All lessons</a></nav>
 <section class="layer" id="intuition" data-tag="Intuition">
 <h2><span class="layer-tag">1 · Intuition</span> A car is a pushed mass with a leaky pipe</h2>
 <p>The engine pushes the car forward; rolling resistance and air drag push back. At a steady speed the two cancel. If the car is a little faster than that steady speed, drag grows and pulls it back: the car behaves like a mass with a little damping. If the driver adds throttle, the push grows. So near one cruising speed two numbers describe everything the controller needs: how strongly the net force falls with speed, and how strongly it rises with throttle.</p>
@@ -130,4 +126,5 @@ net force at 40 m/s, u = 1: +229.8 N;  at 42 m/s: -503.7 N;  top speed 40.64 m/s
 <p id="provenance"></p>
 </div></footer>
 <script type="module" src="../assets/js/lessonpage.js"></script>
+<script type="application/json" id="constants">{"vehicle_length_m":4.5,"gap_short_m":15.0,"gap_long_m":100.0,"standstill_gap_min_m":2.0,"v_lin_mps":20.0,"v_cruise_mps":30.0,"v0_mps":20.0,"a_brake_mps2":3.0,"t_brake_s":45.0,"horizon_s":70.0,"source_standard_end_s":37.0,"a_up_source_mps2":3.27,"brake_torque_nm":760.0,"wheel_radius_m":0.32,"noise_seeds":10,"settling_band_m":0.5,"tau_tolerance_pct":10.0,"tau_target_s":4.66,"run_dt_s":0.2,"gear":2,"u_src_lo":-1.2,"u_src_hi":1.0,"u_min_corrected":-1.2,"u_max_corrected":0.936386281396081,"g_mps2":9.81,"a_low_mps2":4.905,"a_high_mps2":3.27,"observer_pole_fast":6.0,"observer_pole_slow":2.0}</script>
 </body></html>

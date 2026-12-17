@@ -17,7 +17,7 @@
  "settling_band_m": 0.5,
  "tau_tolerance_pct": 10.0,
  "tau_target_s": 4.66,
- "timeseries_dt_s": 0.25,
+ "run_dt_s": 0.2,
  "gear": 2,
  "u_src_lo": -1.2,
  "u_src_hi": 1.0,
@@ -27,6 +27,5 @@
  "a_low_mps2": 4.905,
  "a_high_mps2": 3.27,
  "observer_pole_fast": 6.0,
- "observer_pole_slow": 2.0,
- "noise_probe_omega_rad_s": 10.0
+ "observer_pole_slow": 2.0
 }

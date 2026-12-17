@@ -32,7 +32,7 @@ def J(p):
     return json.loads((ROOT / p).read_text(encoding="utf8"))
 
 
-def expand(s: str) -> str:
+def expand_page(s: str) -> str:
     """Fill {{v:key}} placeholders in a page body from the generated values (the build fails on an unknown key)."""
     import facts
     d, n = values(), {k: str(v) for k, v in facts.counts().items()}
@@ -236,7 +236,7 @@ def build(head, foot, NAV_LABS=True):
     for meta in metas:
         idx.append(f'<li class="card"><h2><a href="lesson-{meta["n"]:02d}.html">{meta["n"]}. {html.escape(meta["title"])}</a></h2><p>{html.escape(meta["goal"])}</p><span class="chip">{html.escape(meta["level"])}</span> <span class="small muted">about {meta["minutes"]} min</span></li>')
     idx.append("</ol>")
-    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + expand("\n".join(idx)) + foot("stub.js", "../"), encoding="utf8")
+    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + expand_page("\n".join(idx)) + foot("stub.js", "../"), encoding="utf8")
     # labs
     (SITE / "labs").mkdir(exist_ok=True)
     cards = []
@@ -247,5 +247,5 @@ def build(head, foot, NAV_LABS=True):
               f'<div class="demo" data-demo="{key}" aria-live="polite"><p class="note">Loading the laboratory (it needs JavaScript).</p></div><p class="glossary" id="gap-def"></p>'
               f'<p><a class="btn" href="../lessons/lesson-{les:02d}.html">Read lesson {les}</a> <a class="btn" href="index.html">All laboratories</a></p>')
         (SITE / "labs" / f"{key}.html").write_text(h + pg + foot("lessonpage.js", "../"), encoding="utf8")
-    (SITE / "labs" / "index.html").write_text(head("Laboratories", "labs", "../") + expand('<h1>Laboratories</h1><p class="lead">{{n:labs}} interactive laboratories, each tied to a lesson. They run entirely in your browser; the numbers they compute are checked against the Python results (see Method).</p><ul class="lab-cards">') + "".join(cards) + "</ul>" + foot("stub.js", "../"), encoding="utf8")
+    (SITE / "labs" / "index.html").write_text(head("Laboratories", "labs", "../") + expand_page('<h1>Laboratories</h1><p class="lead">{{n:labs}} interactive laboratories, each tied to a lesson. They run entirely in your browser; the numbers they compute are checked against the Python results (see Method).</p><ul class="lab-cards">') + "".join(cards) + "</ul>" + foot("stub.js", "../"), encoding="utf8")
     return nmath

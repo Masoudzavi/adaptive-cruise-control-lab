@@ -18,21 +18,17 @@
 <a href="../lessons/index.html" aria-current="page">Lessons</a>
 <a href="../labs/index.html">Labs</a>
 <a href="../gallery.html">Gallery</a>
-<a href="../lab.html">Runs</a>
-<a href="../frequency.html">Frequency</a>
-<a href="../robustness.html">Robustness</a>
-<a href="../replay.html">Errata</a>
-<a href="../method.html">Method</a>
+<a href="../reference.html">Reference</a>
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
 <main id="main" class="wrap">
 <h1>Lessons</h1>
-<p class="lead">Ten lessons that take the adaptive-cruise-control problem from first principles to observer-based optimal control. Each lesson has six layers: intuition, derivation, implementation, an interactive experiment, a research-level insight and a knowledge check. Everything marked <em>analytic</em> is computed live in your browser from the linear model; everything marked <em>precomputed</em> comes from the verified Python simulator.</p>
-<p><a class="btn primary" href="../labs/index.html">Open the four laboratories</a></p>
+<p class="lead">10 lessons that take the adaptive-cruise-control problem from first principles to observer-based optimal control. Each lesson has 6 layers: intuition, derivation, implementation, an interactive experiment, a research-level insight and a knowledge check. Everything marked <em>analytic</em> is computed live in your browser from the linear model; everything marked <em>precomputed</em> comes from the verified Python simulator.</p>
+<p><a class="btn primary" href="../labs/index.html">Open the 4 laboratories</a></p>
 <ol class="lessons">
 <li class="card"><h2><a href="lesson-01.html">1. The ACC problem from first principles</a></h2><p>Turn &quot;keep a safe distance behind the car in front&quot; into one signal, e, with a sign, a unit and a requirement that can be checked.</p><span class="chip">Levels 1 to 3</span> <span class="small muted">about 40 min</span></li>
-<li class="card"><h2><a href="lesson-02.html">2. Dynamics and linearization</a></h2><p>Derive the force balance of the follower, linearise it at 20 m/s, and see exactly where the linear model stops being trustworthy.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 50 min</span></li>
+<li class="card"><h2><a href="lesson-02.html">2. Dynamics and linearization</a></h2><p>Derive the force balance of the follower, linearise it at the operating speed, and see exactly where the linear model stops being trustworthy.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 50 min</span></li>
 <li class="card"><h2><a href="lesson-03.html">3. From PID to pole placement</a></h2><p>Choose three closed-loop poles, compute the three PID gains that produce them, and check the report&#x27;s requirements honestly: which are met and which are not.</p><span class="chip">Level 2</span> <span class="small muted">about 55 min</span></li>
 <li class="card"><h2><a href="lesson-04.html">4. Saturation and anti-windup</a></h2><p>See what the integrator does while the input is stuck at a limit, why that makes things worse, and what a back-calculation term does about it.</p><span class="chip">Levels 2 and 3</span> <span class="small muted">about 40 min</span></li>
 <li class="card"><h2><a href="lesson-05.html">5. State-space and LQR</a></h2><p>Write the problem in state-space form with an integrator, define what LQR minimises, and read the resulting gain and poles correctly, including the claim in the source that is not true.</p><span class="chip">Level 2</span> <span class="small muted">about 55 min</span></li>
@@ -48,4 +44,5 @@
 <p id="provenance"></p>
 </div></footer>
 <script type="module" src="../assets/js/stub.js"></script>
+<script type="application/json" id="constants">{"vehicle_length_m":4.5,"gap_short_m":15.0,"gap_long_m":100.0,"standstill_gap_min_m":2.0,"v_lin_mps":20.0,"v_cruise_mps":30.0,"v0_mps":20.0,"a_brake_mps2":3.0,"t_brake_s":45.0,"horizon_s":70.0,"source_standard_end_s":37.0,"a_up_source_mps2":3.27,"brake_torque_nm":760.0,"wheel_radius_m":0.32,"noise_seeds":10,"settling_band_m":0.5,"tau_tolerance_pct":10.0,"tau_target_s":4.66,"run_dt_s":0.2,"gear":2,"u_src_lo":-1.2,"u_src_hi":1.0,"u_min_corrected":-1.2,"u_max_corrected":0.936386281396081,"g_mps2":9.81,"a_low_mps2":4.905,"a_high_mps2":3.27,"observer_pole_fast":6.0,"observer_pole_slow":2.0}</script>
 </body></html>

@@ -176,7 +176,7 @@
   "name": "actuator.brake_torque_max",
   "value": -760.0,
   "unit": "N*m",
-  "source": "",
+  "source": "HW8 report (author's copy), section 1 (Physical model)",
   "note": "report text only; not used by either MATLAB script"
  },
  {
@@ -184,7 +184,7 @@
   "name": "actuator.wheel_diameter",
   "value": 0.4572,
   "unit": "m",
-  "source": "",
+  "source": "HW8 report (author's copy), section 1 (Physical model)",
   "note": "18 inch = 0.4572 m. Report says '18-inch diameter' of the wheel; not used in MATLAB. See open question Q3."
  },
  {
@@ -209,7 +209,7 @@
   "value": -2375.0,
   "unit": "N",
   "source": "assumed: report brake torque -760 N*m / assumed wheel radius 0.32 m",
-  "note": "labelled sensitivity case 'insufficient braking' (Q3). Brake force at the lowest command, excluding resistance. Wheel radius 0.32 m is an assumption (report gives 18-inch diameter, p.3)."
+  "note": "labelled sensitivity case 'insufficient braking' (Q3). Brake force at the lowest command, excluding resistance. Wheel radius 0.32 m is an assumption (report gives 18-inch diameter, section 1)."
  },
  {
   "file": "vehicle.yaml",
@@ -222,17 +222,17 @@
  {
   "file": "vehicle.yaml",
   "name": "actuator.u_min_required_for_minus_g_over_2",
-  "value": -1.0488,
+  "value": -1.0478,
   "unit": "-",
   "source": "derived",
-  "note": "-(g/2)/(G_L/m) = -1.048; the report text writes about -1.05"
+  "note": "-(g/2)/(G_L/m) = -1.0478 (4.905/4.68107); the report text writes about -1.05; tests recompute it from G_L and m"
  },
  {
   "file": "controllers.yaml",
   "name": "pid.zeta",
   "value": 1.2,
   "unit": "-",
-  "source": "HW8 MATLAB CMS HW8.mlx:58",
+  "source": "HW8 MATLAB CMS HW8.mlx:58; HW8 report (author's copy), section 1.2.6",
   "note": ""
  },
  {
@@ -240,7 +240,7 @@
   "name": "pid.wn",
   "value": 0.4,
   "unit": "rad/s",
-  "source": "HW8 MATLAB CMS HW8.mlx:59",
+  "source": "HW8 MATLAB CMS HW8.mlx:59; HW8 report (author's copy), section 1.2.6",
   "note": ""
  },
  {
@@ -248,7 +248,7 @@
   "name": "pid.tau0",
   "value": 2.0,
   "unit": "1/s",
-  "source": "HW8 MATLAB CMS HW8.mlx:60",
+  "source": "HW8 MATLAB CMS HW8.mlx:60; HW8 report (author's copy), section 1.2.6",
   "note": ""
  },
  {
@@ -551,7 +551,7 @@
   "value": 15.0,
   "unit": "m",
   "source": "HW8 MATLAB CMS HW8.mlx:24",
-  "note": "report text says 100 m (p.3). Unresolved; see ERRATA E6"
+  "note": "report text says 100 m (report, section 1). Unresolved; see ERRATA E6"
  },
  {
   "file": "scenarios.yaml",
@@ -809,7 +809,7 @@
   "name": "corrected_study.gap_headline",
   "value": 100.0,
   "unit": "m",
-  "source": "",
+  "source": "HW8 report (author's copy), section 1 (Physical model)",
   "note": "headline desired gap (Q1)"
  },
  {
@@ -905,7 +905,7 @@
   "name": "realistic.rolling_floor",
   "value": 20.0,
   "unit": "m/s",
-  "source": "assumed (assistant choice: brake back to the initial speed); QUESTION: confirm",
+  "source": "assumed (assistant choice: brake back to the initial speed); confirmed by Masoud (P3b review)",
   "note": ""
  },
  {

@@ -180,7 +180,7 @@ def main():
     outs = {n: p3d_build.run_script(n)[1] for n in ("lesson_04.py", "lesson_09.py", "lesson_03b.py", "lesson_06.py")}
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
-        (SITE / fn).write_text(head(title, key, "") + p3d_build.expand(body) + foot(js, ""), encoding="utf8")
+        (SITE / fn).write_text(head(title, key, "") + p3d_build.expand_page(body) + foot(js, ""), encoding="utf8")
     import p3e_pages
     (SITE / "index.html").write_text(head("Home", "home", "") + NOSCRIPT + p3e_pages.index_body().replace("{b}", "") + foot("home.js", ""), encoding="utf8")
     (SITE / "reference.html").write_text(head("Reference", "ref", "") + p3e_pages.reference_body() + foot("stubroot.js", ""), encoding="utf8")

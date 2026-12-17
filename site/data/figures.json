@@ -189,7 +189,7 @@
   "id": "requirements",
   "title": "HW8 requirements assessment",
   "caption": "Slowest-pole time constant and opposite excursion for the three loops, shown against the report's two figures.",
-  "how_to_read": "The green band is the design target from the MATLAB source with an assumed \u00b110 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce an opposite excursion, which the report's text did not mention.",
+  "how_to_read": "The green band is the design target from the MATLAB source with an assumed \u00b110 % tolerance; it is a reference, not a pass mark. The LQR's complex slow poles produce a small excursion opposite in sign, the bump the report noted on leaving saturation.",
   "level": "Level 2 (linear)",
   "sources": [
    "results/p3c_verification.json"

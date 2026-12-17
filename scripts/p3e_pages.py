@@ -120,6 +120,6 @@ REFERENCE = [("lab.html", "Runs", "Every precomputed simulation run, with the wh
 
 
 def reference_body():
-    cards = "".join(f'<li class="tile"><div class="body"><h3><a href="{h}">{E(n)}</a></h3><p>{E(d)}</p></div></li>' for h, n, d in REFERENCE)
+    cards = "".join(f'<li class="tile"><div class="body"><h2><a href="{h}">{E(n)}</a></h2><p>{E(d)}</p></div></li>' for h, n, d in REFERENCE)
     return f'''<h1>Reference</h1><p class="lead">The evidence behind the lessons: runs, frequency responses, robustness experiments, the replay of the original scripts, and the method.</p>
 <ul class="tiles">{cards}</ul>'''
