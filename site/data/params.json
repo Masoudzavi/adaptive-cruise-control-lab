@@ -1,0 +1,1070 @@
+[
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.mass",
+  "value": 1000.0,
+  "unit": "kg",
+  "source": "HW8 MATLAB CMS HW8.mlx:23; CMS HW8 Q2.mlx:6",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.g",
+  "value": 9.81,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:18; CMS HW8 Q2.mlx:5",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.Cr",
+  "value": 0.01,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:19",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.rho",
+  "value": 1.3,
+  "unit": "kg/m^3",
+  "source": "HW8 MATLAB CMS HW8.mlx:20",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.Cd",
+  "value": 0.32,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:21",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.A_fr",
+  "value": 2.4,
+  "unit": "m^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:22",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.Tm",
+  "value": 190.0,
+  "unit": "N*m",
+  "source": "HW8 MATLAB CMS HW8.mlx:15",
+  "note": "peak engine torque, normalised torque curve 1 - beta*(w/wm - 1)^2"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.omega_m",
+  "value": 420.0,
+  "unit": "rad/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:16",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.beta",
+  "value": 0.4,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:17",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.gear_ratios",
+  "value": [
+   40,
+   25,
+   16,
+   12,
+   10
+  ],
+  "unit": "1/m (alpha_n = gear*final/wheel radius)",
+  "source": "HW8 MATLAB CMS HW8.mlx:14",
+  "note": "name 'alpha' in MATLAB; same name is reused for the LQR scale in the Q2 script"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.gear_index",
+  "value": 2,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:30",
+  "note": "1-based, 2nd gear -> alpha = 25"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.theta0",
+  "value": 0.0,
+  "unit": "rad",
+  "source": "HW8 MATLAB CMS HW8.mlx:29",
+  "note": "flat road"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "parameters.v_lin",
+  "value": 20.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:28",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "derived.u_ref",
+  "value": 0.0636137,
+  "unit": "-",
+  "source": "derived",
+  "note": "reproduced independently 15 Dec 2026 (CLAUDE.md table)"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "derived.F_L",
+  "value": 22.7087271,
+  "unit": "N*s/m",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "derived.G_L",
+  "value": 4681.06576,
+  "unit": "N/unit",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "derived.F_L_Q2_rounded",
+  "value": 22.7087,
+  "unit": "N*s/m",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:7",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "derived.G_L_Q2_rounded",
+  "value": 4681.0658,
+  "unit": "N/unit",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:8",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.u_limits_pid",
+  "value": [
+   -1.2,
+   1.2
+  ],
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:77",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.u_limits_q2",
+  "value": [
+   -1.2,
+   1.0
+  ],
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:29",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.brake_torque_max",
+  "value": -760.0,
+  "unit": "N*m",
+  "source": "",
+  "note": "report text only; not used by either MATLAB script"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.wheel_diameter",
+  "value": 0.4572,
+  "unit": "m",
+  "source": "",
+  "note": "18 inch = 0.4572 m. Report says '18-inch diameter' of the wheel; not used in MATLAB. See open question Q3."
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.brake_force_limit",
+  "value": -5617.28,
+  "unit": "N",
+  "source": "derived from HW8 actuator limits (u_min*G_L = -1.2*G_L, net force at the lowest command at v_lin)",
+  "note": "decision of Masoud, P2 brief Q3. In the nonlinear model the brake force per unit command is G_L (brake_gain), so the net force at u=-1.2 and v=v_lin equals this value exactly."
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.brake_gain_default",
+  "value": 4681.06576,
+  "unit": "N per unit command",
+  "source": "derived (= G_L)",
+  "note": "brake force for u_total < 0 is brake_gain * u_total"
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.insufficient_braking_force",
+  "value": -2375.0,
+  "unit": "N",
+  "source": "assumed: report brake torque -760 N*m / assumed wheel radius 0.32 m",
+  "note": "labelled sensitivity case 'insufficient braking' (Q3). Brake force at the lowest command, excluding resistance. Wheel radius 0.32 m is an assumption (report gives 18-inch diameter, p.3)."
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.wheel_radius_assumed",
+  "value": 0.32,
+  "unit": "m",
+  "source": "assumed (Masoud, P2 brief Q3)",
+  "note": ""
+ },
+ {
+  "file": "vehicle.yaml",
+  "name": "actuator.u_min_required_for_minus_g_over_2",
+  "value": -1.0488,
+  "unit": "-",
+  "source": "derived",
+  "note": "-(g/2)/(G_L/m) = -1.048; the report text writes about -1.05"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.zeta",
+  "value": 1.2,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8.mlx:58",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.wn",
+  "value": 0.4,
+  "unit": "rad/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:59",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.tau0",
+  "value": 2.0,
+  "unit": "1/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:60",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.Tt",
+  "value": 0.1,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:78",
+  "note": "back-calculation time constant"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.gain_mapping",
+  "value": "kD=((2*zeta*wn+tau0)*m-F_L)/G_L; kP=((wn^2+2*zeta*wn*tau0)*m)/G_L; kI=(wn^2*tau0*m)/G_L",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8.mlx:62-64",
+  "note": "header comment lines 5-7 of the script give a different (inconsistent) kD; code is the reference"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.solver",
+  "value": "ode45 RelTol=1e-7 AbsTol=1e-8",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8.mlx:83",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.expected.kP",
+  "value": 0.44434326,
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.expected.kI",
+  "value": 0.0683605,
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.expected.kD",
+  "value": 0.62748345,
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.expected.poles",
+  "value": [
+   -2.0,
+   -0.74533,
+   -0.21467
+  ],
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "pid.expected.tau_dominant",
+  "value": 4.658,
+  "unit": "s",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.state",
+  "value": "[e, e_dot, eta]",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:13-18",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.Q_ratio",
+  "value": [
+   0.055,
+   9.0,
+   0.12
+  ],
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:55",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.alpha_scale",
+  "value": 64.0,
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:57",
+  "note": "named 'alpha' in MATLAB; unrelated to gear_ratios"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.R",
+  "value": 18.0,
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:56",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.bryson_allowables",
+  "value": {
+   "e_max": 5.0,
+   "ed_max": 5.0,
+   "eta_max": 15.0
+  },
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:51",
+  "note": "Q_base computed but unused (#ok<NASGU>)"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.tau_target",
+  "value": 4.66,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:21",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.anti_windup_gain",
+  "value": 3.0,
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:210",
+  "note": "eta_dot = e + k_aw*(u_sat - u_unsat)"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.expected.K",
+  "value": [
+   -2.778756,
+   -5.755987,
+   -0.653197
+  ],
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.expected.care_residual",
+  "value": 8e-13,
+  "unit": "",
+  "source": "derived",
+  "note": "order of magnitude from independent reproduction"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.expected.poles",
+  "value": "-26.48, -0.24343 +/- 0.23709j",
+  "unit": "",
+  "source": "derived",
+  "note": "complex pair; saved printout dropped the imaginary parts"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.expected.sigma_lambda",
+  "value": 4.3974,
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "lqr.expected.tau_bound",
+  "value": 81.362,
+  "unit": "s",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "observer.type",
+  "value": "2-state Luenberger on [e, e_dot], measured y = e",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:78-84",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "observer.poles",
+  "value": [
+   -2.0,
+   -6.0
+  ],
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:83",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "observer.expected_L",
+  "value": [
+   7.97729,
+   11.81885
+  ],
+  "unit": "",
+  "source": "derived",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "solver_q2.scheme",
+  "value": "explicit Euler",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:189-240",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "solver_q2.dt",
+  "value": 0.01,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:22",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "solver_q2.T_end",
+  "value": 100.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:23",
+  "note": ""
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "solver_q2.leader_speed_clamp",
+  "value": "vA >= 0",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:217",
+  "note": "Q2 clamps leader speed at zero; PID script does not (-> leader reverses in the standard profile)"
+ },
+ {
+  "file": "controllers.yaml",
+  "name": "gang_of_four.as_coded",
+  "value": "wrong feedback sign in both scripts (PID: P = -G_L/(m s^2+F_L s) with C = +PID; Q2 builds feedback(1, P*C) around plant with B<0 and C_c from u=-K x_hat)",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8.mlx:116-118; CMS HW8 Q2.mlx:155-168",
+  "note": "RHP poles +3.5296 (PID), +1.8631 (Q2) in the as-coded loops, reproduced; see ERRATA E4"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.t_acc",
+  "value": 10.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:33",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.a_acc",
+  "value": 3.27,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:33",
+  "note": "= +g/3 = 3.27"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.t_cruise",
+  "value": 12.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:34",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.a_dec",
+  "value": -3.27,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:35",
+  "note": "= -g/3"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.t_dec",
+  "value": 10.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:37",
+  "note": "= a_acc*t_acc/(-a_dec) = 10 s"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.t_end",
+  "value": 37.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:38",
+  "note": "= t_acc+t_cruise+t_dec+5"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.gap",
+  "value": 15.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8.mlx:24",
+  "note": "report text says 100 m (p.3). Unresolved; see ERRATA E6"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.mask_bug",
+  "value": "brake mask starts at t_acc (10 s) instead of t_acc+t_cruise (22 s)",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8.mlx:40-42",
+  "note": "ERRATA E1"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_standard.initial_state",
+  "value": "[xA, vA, e, e_dot, eta] = 0",
+  "unit": "",
+  "source": "HW8 MATLAB CMS HW8.mlx:82",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.t1",
+  "value": 5.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.t2",
+  "value": 30.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.t3",
+  "value": 55.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.a_up",
+  "value": 3.27,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": "g/3"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.a_dn",
+  "value": -4.905,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": "-g/2"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.v_target",
+  "value": 30.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": "brake stops when v = 30 m/s is reached (planned)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.horizon",
+  "value": 100.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_rolling.initial_leader_speed",
+  "value": 0.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8.mlx:135",
+  "note": "leader starts at 0, so v_target=30 m/s is never 'rolling traffic' (leader peaks 81.75 m/s)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.t1",
+  "value": 5.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:162",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.t2",
+  "value": 30.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:162",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.t3",
+  "value": 55.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:162",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.a_up",
+  "value": 3.27,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:163",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.a_dn",
+  "value": -4.905,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8.mlx:164",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_stop.horizon",
+  "value": 100.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:165",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.t_a",
+  "value": 5.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:34",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.t_b",
+  "value": 30.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:34",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.t_c",
+  "value": 55.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:34",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.a_up",
+  "value": 3.27,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:35",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.a_dn",
+  "value": -4.905,
+  "unit": "m/s^2",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:37",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.v_floor",
+  "value": 30.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:37-38",
+  "note": "braking only while vA > 30"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_rolling.vA0",
+  "value": 20.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:39",
+  "note": "leader initial speed 20 m/s; e(0)=0 (follower assumed already matched)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_stop.t_a",
+  "value": 0.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:42",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_stop.t_b",
+  "value": 25.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:42",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_stop.t_c",
+  "value": 55.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:42",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_stop.vA0",
+  "value": 0.0,
+  "unit": "m/s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:47",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_unused.Delta",
+  "value": 180.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:10",
+  "note": "declared, never used; report says 100 m"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_unused.SEP",
+  "value": 40.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:125",
+  "note": "plot-only visual offset"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "q2_unused.plot_ylim_span",
+  "value": [
+   7000,
+   6000
+  ],
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:140,151",
+  "note": "plot-only; hides the metre-scale tracking error"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "pid_plot_only.visDelta",
+  "value": 80.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8.mlx:25",
+  "note": "plotting offset"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "corrected_study.gap_headline",
+  "value": 100.0,
+  "unit": "m",
+  "source": "",
+  "note": "headline desired gap (Q1)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "corrected_study.gap_second",
+  "value": 15.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8.mlx:24",
+  "note": "second case: the PID script value (Q1)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "corrected_study.gap_unused",
+  "value": 180.0,
+  "unit": "m",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:10",
+  "note": "Delta: documented as unused, never simulated (Q1)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "corrected_study.vehicle_length",
+  "value": 4.5,
+  "unit": "m",
+  "source": "assumed (Masoud, P2 brief Q4)",
+  "note": "collision: bumper gap = x_A - x_B - vehicle_length <= 0"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "corrected_study.standstill_gap_min",
+  "value": 2.0,
+  "unit": "m",
+  "source": "assumed (Masoud, P2 brief Q4)",
+  "note": "separate flag: bumper gap < 2 m (not a collision)"
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.v0",
+  "value": 20.0,
+  "unit": "m/s",
+  "source": "assumed (Masoud, P2 brief Q5)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.v_cruise",
+  "value": 30.0,
+  "unit": "m/s",
+  "source": "assumed (Masoud, P2 brief Q5)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.a_up",
+  "value": 1.0,
+  "unit": "m/s^2",
+  "source": "assumed (Masoud, P2 brief Q5)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.a_brake",
+  "value": -3.0,
+  "unit": "m/s^2",
+  "source": "assumed (Masoud, P2 brief Q5)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.t_start",
+  "value": 5.0,
+  "unit": "s",
+  "source": "assumed (confirmed by Masoud, P2 review)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.t_brake",
+  "value": 45.0,
+  "unit": "s",
+  "source": "assumed (confirmed by Masoud, P2 review: 30 s cruise at 30 m/s)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.horizon",
+  "value": 70.0,
+  "unit": "s",
+  "source": "assumed (confirmed by Masoud, P2 review)",
+  "note": ""
+ },
+ {
+  "file": "scenarios.yaml",
+  "name": "realistic.rolling_floor",
+  "value": 20.0,
+  "unit": "m/s",
+  "source": "assumed (assistant choice: brake back to the initial speed); QUESTION: confirm",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.dt",
+  "value": 0.01,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:22",
+  "note": "same fixed step for every controller (zero-order hold, RK4 plant)"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.u_limits",
+  "value": [
+   -1.2,
+   1.0
+  ],
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:29",
+  "note": "applied to BOTH controllers; the PID source script used +/-1.2, so this is a deliberate matching change"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.observer_poles",
+  "value": [
+   -2.0,
+   -6.0
+  ],
+  "unit": "1/s",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:83",
+  "note": "shared by the matched PID and the LQR controller (both see only the gap)"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.pid_Tt",
+  "value": 0.1,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:78",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.lqr_k_aw",
+  "value": 3.0,
+  "unit": "-",
+  "source": "HW8 MATLAB CMS HW8 Q2.mlx:210",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.horizon_source_profiles",
+  "value": 100.0,
+  "unit": "s",
+  "source": "HW8 MATLAB CMS HW8.mlx:128",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.standstill_speed",
+  "value": 0.1,
+  "unit": "m/s",
+  "source": "assumed",
+  "note": "follower slower than this counts as standing still; used only to split time-at-input-limit into moving and standing"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.timeseries_decimation",
+  "value": 0.25,
+  "unit": "s",
+  "source": "assumed (file size only)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.horizon",
+  "value": 70.0,
+  "unit": "s",
+  "source": "assumed",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.mass_scale",
+  "value": [
+   0.8,
+   1.2,
+   1.5
+  ],
+  "unit": "",
+  "source": "assumed (sweep grid)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.drag_scale",
+  "value": [
+   0.5,
+   1.5,
+   2.0
+  ],
+  "unit": "",
+  "source": "assumed (sweep grid; scales Cd)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.noise_sigma_m",
+  "value": [
+   0.05,
+   0.1,
+   0.25,
+   0.5
+  ],
+  "unit": "m",
+  "source": "assumed (sweep grid; true radar noise unknown)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.noise_seeds",
+  "value": 10,
+  "unit": "",
+  "source": "assumed",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.sensor_delay_s",
+  "value": [
+   0.1,
+   0.2,
+   0.4
+  ],
+  "unit": "s",
+  "source": "assumed (sweep grid)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.actuator_delay_s",
+  "value": [
+   0.1,
+   0.2,
+   0.4
+  ],
+  "unit": "s",
+  "source": "assumed (sweep grid)",
+  "note": ""
+ },
+ {
+  "file": "study.yaml",
+  "name": "robustness.brake_scale",
+  "value": [
+   0.7,
+   0.5,
+   0.35
+  ],
+  "unit": "",
+  "source": "assumed (sweep grid; scales the default brake gain G_L)",
+  "note": ""
+ }
+]

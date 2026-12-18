@@ -13,7 +13,7 @@ from . import analysis as an
 from . import scenarios as S
 from .config import load_config, require
 from .controllers import (LQRObserverController, PIDController, lqr_design_from_config, pid_gains_from_config)
-from .metrics import iae, time_at_saturation
+from .metrics import iae, time_at_saturation, time_at_saturation_masked
 from .observer import Observer
 from .simulate import Plant, SimResult, simulate
 from .vehicle import VehicleParams
@@ -106,7 +106,9 @@ def matrix_scenarios(ctx: Context) -> dict:
     return sc
 
 
-def metrics(res: SimResult, scn) -> dict:
+def metrics(res: SimResult, scn, standstill_speed: float | None = None) -> dict:
+    if standstill_speed is None:
+        standstill_speed = Context.load().m("standstill_speed")
     gap = res.bumper_gap
     tail = res.t >= res.t[-1] - 5.0
     return {
@@ -115,6 +117,9 @@ def metrics(res: SimResult, scn) -> dict:
         "final_abs_e_m": float(np.mean(np.abs(res.e[tail]))),
         "peak_abs_u": float(np.max(np.abs(res.u))),
         "time_at_saturation_s": time_at_saturation(res.t, res.saturated),
+        # the same, split by whether the follower is moving (> standstill_speed): braking at a limit while standing still is not control effort
+        "time_at_saturation_moving_s": time_at_saturation_masked(res.t, res.saturated, res.vB > standstill_speed),
+        "time_at_saturation_standing_s": time_at_saturation_masked(res.t, res.saturated, res.vB <= standstill_speed),
         "follower_min_speed_mps": float(res.vB.min()),
         "follower_max_speed_mps": float(res.vB.max()),
         "leader_max_speed_mps": float(res.vA.max()),

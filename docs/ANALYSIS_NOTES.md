@@ -47,3 +47,18 @@ alpha v = 1016 rad/s against the map peak at 420 rad/s) and there is no gear shi
 model. The source-style profiles (leader 32.7-101.75 m/s) exceed it, so the nonlinear follower saturates at 40.64 m/s
 and falls 1.5-2.5 km behind (max |e| 1475-2501 m, `results/top_speed.json`), whereas the unbounded linear plant
 tracks them. The realistic profiles (leader at most 30 m/s) stay below it.
+
+## Observer bias at standstill (found while writing lesson 6)
+The shared observer (poles -2, -6) is built on the linear model and assumes the leader does not accelerate. On the
+realistic stop (nonlinear plant, 15 m) its estimate of the spacing rate is within 0.28 m/s while cruising, up to
+about 2.4 m/s while the leader brakes, and 3.73 m/s **after both vehicles have stopped**, when the true rate is
+exactly 0. It drifts while the input is held at its lower limit (-1.2) and nothing moves. Both matched controllers
+use this estimate. Likely cause (a reading, not proven): the observer's model expects the follower to respond to the
+commanded braking and a stopped car does not. The linear_full run shows the same 3.73 m/s, so it is not specific to
+the nonlinear no-reverse constraint. Numbers: `lessons/lesson_06.py`, `site/data/observer.json`. Open for the author:
+whether to add a standstill treatment in a later study (not done; it would change the matched design).
+
+## Time at input limit (checked)
+Yes: in the realistic stop all of the time at an input limit happens while the follower stands still (moving: 0.0 s,
+standing: 2.85 s PID and 4.18 s LQR on the nonlinear plant). `time_at_saturation_s` is kept and split into
+`time_at_saturation_moving_s` and `time_at_saturation_standing_s` (standstill speed 0.1 m/s, assumed, `configs/study.yaml`).

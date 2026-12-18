@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 2 of 10 · about 15 minutes · <span class="chip">Level 2 and 3</span></p><h1>From force to a linear model</h1><p class="lead"><strong>Goal:</strong> See where u_ref, F_L and G_L come from and why the linear model is only valid near 20 m/s.</p><p class="glossary" id="gap-def"></p><h2>Net force and its linearisation</h2>
+<p>The nonlinear plant turns a command into a net force from engine torque (in second gear), drag and rolling resistance. Linearising about 20 m/s gives the command that holds that speed, u_ref, the force slope F_L and the force per unit command G_L. The corrected linear model is therefore <em>valid near 20 m/s only</em>.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 2"><code>&quot;&quot;&quot;Lesson 2: from force to the linear model at 20 m/s.&quot;&quot;&quot;
+from acc_lab import experiments as ex
+
+ctx = ex.Context.load()
+v, lin = ctx.veh, ctx.lin
+print(f&quot;mass {v.m:.0f} kg, linearisation speed {v.v_lin:.0f} m/s&quot;)
+print(f&quot;u_ref = {lin.u_ref:.7f}   (command that holds 20 m/s)&quot;)
+print(f&quot;F_L   = {lin.F_L:.4f} N s/m   (slope of the net force with speed)&quot;)
+print(f&quot;G_L   = {lin.G_L:.3f} N      (net force per unit command)&quot;)
+print(f&quot;net force at 20 m/s, u_ref: {v.force(20.0, lin.u_ref):+.6f} N (should be ~0)&quot;)
+print(f&quot;net force at 40 m/s, u = 1: {v.force(40.0, 1.0):+.1f} N;  at 42 m/s: {v.force(42.0, 1.0):+.1f} N;  top speed {v.top_speed(1.0):.2f} m/s&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_02.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 2">mass 1000 kg, linearisation speed 20 m/s
+u_ref = 0.0636137   (command that holds 20 m/s)
+F_L   = 22.7087 N s/m   (slope of the net force with speed)
+G_L   = 4681.066 N      (net force per unit command)
+net force at 20 m/s, u_ref: +0.000000 N (should be ~0)
+net force at 40 m/s, u = 1: +229.8 N;  at 42 m/s: -503.7 N;  top speed 40.64 m/s
+</pre>
+<p>The last line also shows the nonlinear plant's top speed: the force balance at full throttle. The source-style profiles drive the leader far beyond it, so there the nonlinear follower falls behind while the linear model does not (<a href="../replay.html">Replay and errata</a>).</p><p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p><div class="mistake"><h3>Common mistake (E2, from the errata)</h3><p>Reduced model e_ddot = a_A - (F_L/m) e_dot - (G_L/m) u drops the (F_L/m)(v_A - v_0) term and treats u as an increment around u_ref.</p><p class="small muted">Effect: Valid only near 20 m/s; the scenarios drive speeds to 81-101 m/s.</p></div><h2>Check yourself</h2><details class="errata"><summary>Why does the net force at 20 m/s and u_ref print as zero?</summary><p>u_ref is defined as the command that balances the forces at the linearisation speed.</p></details><details class="errata"><summary>What limits the follower&#x27;s speed in the nonlinear model but not in the linear one?</summary><p>The force balance at full throttle in second gear (about the printed top speed).</p></details><div class="lesson-nav"><a class="btn" href="lesson-01.html">← Lesson 1</a><a class="btn primary" href="lesson-03.html">Lesson 3 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

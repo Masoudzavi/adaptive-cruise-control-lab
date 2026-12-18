@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5 | Adaptive Cruise Control Lab</title>
+<meta name="description" content="Simulation-only educational lab: two controllers keep a follower car at a distance behind a leader.">
+<script>try{var t=localStorage.getItem("acc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../index.html">ACC Lab</a>
+<nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../lab.html">Lab</a>
+<a href="../frequency.html">Frequency</a>
+<a href="../replay.html">Replay and errata</a>
+<a href="../robustness.html">Robustness</a>
+<a href="../lessons/index.html" aria-current="page">Lessons</a>
+<a href="../method.html">Method</a>
+</nav>
+<button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
+</div></header>
+<main id="main" class="wrap">
+<p class="muted small">Lesson 5 of 10 · about 15 minutes · <span class="chip">Level 2</span></p><h1>LQR with integral action</h1><p class="lead"><strong>Goal:</strong> Read the LQR gain and poles, and check the claim of equal real poles.</p><p class="glossary" id="gap-def"></p><h2>State feedback with an integrator</h2>
+<p>The LQR controller feeds back the error, its rate and the integral of the error. Weights Q and R come from the configs. Its closed-loop poles are not what the written report says.</p>
+<h2>Run it</h2>
+<pre class="code" tabindex="0" aria-label="Code of lesson 5"><code>&quot;&quot;&quot;Lesson 5: LQR with integral action.&quot;&quot;&quot;
+import numpy as np
+from acc_lab import experiments as ex
+
+d = ex.Context.load().design
+print(&quot;K =&quot;, np.round(d.K.ravel(), 4))
+p = d.poles
+for x in sorted(p, key=lambda z: z.real):
+    print(f&quot;pole {x.real:9.5f} {&#x27;+&#x27; if x.imag &gt;= 0 else &#x27;-&#x27;} {abs(x.imag):.5f}j&quot; if x.imag else f&quot;pole {x.real:9.5f}&quot;)
+c = [x for x in p if x.imag &gt; 0][0]
+print(f&quot;complex pair: damping ratio {-c.real / abs(c):.3f}&quot;)
+print(f&quot;CARE residual: absolute {d.care_residual:.1e}, relative {d.care_residual_rel:.1e}&quot;)
+</code></pre><p class="small muted">Run it yourself: <code>python lessons/lesson_05.py</code>. Output captured by the site build:</p><pre class="out" tabindex="0" aria-label="Output of lesson 5">K = [-2.7788 -5.756  -0.6532]
+pole -26.48000
+pole  -0.24343 + 0.23709j
+pole  -0.24343 - 0.23709j
+complex pair: damping ratio 0.716
+CARE residual: absolute 1.2e-12, relative 2.0e-15
+</pre>
+<p>The slow poles are a complex pair, so some overshoot is possible; "no overshoot by over-damping" cannot be concluded from the poles (it has to be checked in simulation).</p><div id="figure" data-figure="lqr_poles"></div><div class="mistake"><h3>Common mistake (E9, from the errata)</h3><p>Text says the LQR closed-loop poles are &quot;equal slow poles at -0.2434&quot;, over-damped. They are a complex pair -0.24343 ± 0.23709j (damping ratio 0.716), plus -26.48. The saved printout dropped the imaginary parts.</p><p class="small muted">Effect: A claim of &quot;no overshoot by over-damping&quot; is not supported by the poles; overshoot has to be checked in simulation.</p></div><h2>Check yourself</h2><details class="errata"><summary>How can you tell the poles are not two equal real poles?</summary><p>They have a non-zero imaginary part (a complex pair).</p></details><details class="errata"><summary>What does the CARE residual tell you?</summary><p>How well the computed gain solves the Riccati equation (numerically zero here).</p></details><div class="lesson-nav"><a class="btn" href="lesson-04.html">← Lesson 4</a><a class="btn primary" href="lesson-06.html">Lesson 6 →</a></div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Simulation only.</strong> This is an educational project, not ADAS software, and it makes no safety claims. Parameters marked "assumed" are the author's assumptions; unknown ones are left out. The source report is cited as "HW8 report (author's copy)".</p>
+<p class="levels"><span class="chip">Level 1: historical replay (source as written, bugs included)</span><span class="chip">Level 2: corrected linear model</span><span class="chip">Level 3: nonlinear extension</span></p>
+<p id="provenance"></p>
+</div></footer>
+<script type="module" src="../assets/js/lesson.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+ "total": 95,
+ "per_file": {
+  "test_analysis.py": 5,
+  "test_config.py": 7,
+  "test_controllers.py": 9,
+  "test_gain_margin.py": 3,
+  "test_observer.py": 3,
+  "test_p2.py": 22,
+  "test_replay.py": 8,
+  "test_simulate.py": 13,
+  "test_site_data.py": 20,
+  "test_vehicle.py": 5
+ },
+ "names_suggesting_a_negative_case": 13,
+ "note": "counted from pytest --collect-only; the negative-case count is a name heuristic, not a proof"
+}

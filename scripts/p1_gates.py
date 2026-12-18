@@ -48,6 +48,9 @@ out += ["", "## Frequency-domain results (correct feedback sign; first measureme
         "| Loop | Ms | Mt | lower gain margin k_min | phase margin [deg] |", "| --- | ---: | ---: | ---: | ---: |",
         f"| PID | {m['Ms']:.4f} | {m['Mt']:.4f} | {m['gain_margin']:.4f} | {m['phase_margin_deg']:.2f} |",
         f"| LQR + observer | {mq['Ms']:.4f} | {mq['Mt']:.4f} | {mq['gain_margin']:.4f} | {mq['phase_margin_deg']:.2f} |"]
+import json
+(pathlib.Path(__file__).resolve().parents[1] / "docs" / "generated" / "p1_gates.json").write_text(json.dumps(
+    [{"gate": n, "measured": float(got), "reference": float(ref), "tolerance": tol, "pass": bool(ok)} for n, got, ref, tol, ok in rows], indent=1), encoding="utf8")
 path = pathlib.Path(__file__).resolve().parents[1] / "docs" / "generated" / "p1_gates.md"
 path.write_text("\n".join(out) + "\n", encoding="utf8")
 print("\n".join(out))

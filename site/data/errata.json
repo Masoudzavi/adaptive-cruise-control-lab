@@ -1,0 +1,100 @@
+[
+ {
+  "id": "E1",
+  "where": "PID script :40-42",
+  "finding": "Overlapping masks. The brake term (t>=t_acc & t<t_acc+t_cruise+t_dec).*a_dec starts at t = 10 s, not 22 s, so the cruise phase is overwritten. Leader brakes from 32.7 m/s for 22 s and reverses to -39.24 m/s (follower -40.07 m/s).",
+  "effect": "The saved PID standard metrics (IAE 31.5579, peak |u| 0.9044) belong to this profile. Corrects Research Kit v2, which replayed the intended profile and reported a mismatch (IAE 29.0964, peak 0.8002).",
+  "status": "Leader profile reproduced (min -39.2396 m/s, peak 32.70 m/s); IAE/peak carried"
+ },
+ {
+  "id": "E2",
+  "where": "PID script :238, Q2 :236",
+  "finding": "Reduced model e_ddot = a_A - (F_L/m) e_dot - (G_L/m) u drops the (F_L/m)(v_A - v_0) term and treats u as an increment around u_ref.",
+  "effect": "Valid only near 20 m/s; the scenarios drive speeds to 81-101 m/s.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E3",
+  "where": "PID script :5 vs :63",
+  "finding": "Header comment gives kD = ((2 zeta wn tau0) m - F_L)/G_L; code uses ((2 zeta wn + tau0) m - F_L)/G_L. Only the code reproduces the printed gains.",
+  "effect": "Documentation inconsistency.",
+  "status": "reproduced (gains match to 5e-9)"
+ },
+ {
+  "id": "E4",
+  "where": "PID :116-118",
+  "finding": "P = -G_L/(m s^2+F_L s) combined with C = +PID, then S = 1/(1+L): positive feedback. As coded, characteristic roots 3.5296 (RHP), -0.3699, -0.2451.",
+  "effect": "Gang-of-Four plots are of an unstable loop.",
+  "status": "PID reproduced (+3.5296)"
+ },
+ {
+  "id": "E5",
+  "where": "Q2 :155-168",
+  "finding": "Same sign error (C_c already contains -K, then feedback(1, P*C) is used). As coded, one RHP pole at +1.8631. In addition Pss = ss(A,B,C,0) uses the 3-state plant that already contains the integrator eta, while A_c adds a second integrator: even with the right sign there is a duplicated integrator (pole at 0).",
+  "effect": "Gang-of-Four plots are wrong twice.",
+  "status": "reproduced (+1.8631; duplicate integrator seen in the same spot check)"
+ },
+ {
+  "id": "E6",
+  "where": "PID :24 / Q2 :10 / report p.3",
+  "finding": "Gap is 15 m in the PID code, 100 m in the report text, Delta = 180 in Q2 (declared, never used).",
+  "effect": "Three different numbers for one quantity; none affects e-dynamics, but physical clearance/collision statements depend on it.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E7",
+  "where": "Q2 :217 vs PID script",
+  "finding": "Q2 clamps leader speed at 0 (if vA<0, vA=0); the PID script does not.",
+  "effect": "Different leader physics between the two controllers; they were never compared on identical scenarios.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E8",
+  "where": "Both",
+  "finding": "No follower no-reverse constraint. Reconstructed follower speed: PID full stop min -1.2502 m/s; Q2 stop min -2.1381 m/s (max |e| 4.94574 m).",
+  "effect": "\"Residual positive error because it cannot reverse\" (PID :215-219 text) is a comment, not a modelled constraint.",
+  "status": "carried"
+ },
+ {
+  "id": "E9",
+  "where": "Report p.27",
+  "finding": "Text says the LQR closed-loop poles are \"equal slow poles at -0.2434\", over-damped. They are a complex pair -0.24343 \u00b1 0.23709j (damping ratio 0.716), plus -26.48. The saved printout dropped the imaginary parts.",
+  "effect": "A claim of \"no overshoot by over-damping\" is not supported by the poles; overshoot has to be checked in simulation.",
+  "status": "reproduced"
+ },
+ {
+  "id": "E10",
+  "where": "Q2 :51-52,:57",
+  "finding": "Q_base (Bryson normalisation) computed but unused. Name alpha means gear ratios in the PID script and the LQR scale 64 in Q2.",
+  "effect": "Naming hazard when migrating.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E11",
+  "where": "Q2 observer",
+  "finding": "The 2-state observer assumes a_A = 0; during leader acceleration the estimate is biased.",
+  "effect": "Estimation error not reported in the source.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E12",
+  "where": "Q2 :133,:145",
+  "finding": "Gap-plot y-axis spans 7000/6000 m with a 40 m visual offset (SEP), PID plots use an 80 m offset (visDelta).",
+  "effect": "Metre-scale tracking error is invisible in those figures; plots must not be migrated as evidence.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E13",
+  "where": "Scenarios",
+  "finding": "\"Rolling traffic\" is not realistic: leader peaks 32.7 m/s (PID standard), 81.75 m/s (PID rolling/stop, Q2 stop), 101.75 m/s (Q2 rolling, starts at 20 m/s and accelerates 25 s). The PID rolling target v_target = 30 is applied to a leader starting at rest, so braking stops at 30 m/s after reaching 81.75 m/s.",
+  "effect": "Historical replay keeps these; corrected study adds realistic-speed cases as separate labelled cases.",
+  "status": "by inspection"
+ },
+ {
+  "id": "E14",
+  "where": "Report p.3",
+  "finding": "Brake torque -760 N\u00b7m and 18-inch wheel diameter appear in the text but in no code; brake authority is represented only by the u limit. u_min needed for -g/2 is -1.0488 (report: about -1.05).",
+  "effect": "Brake force limit unknown for the nonlinear extension.",
+  "status": "reproduced (-1.0488)"
+ }
+]

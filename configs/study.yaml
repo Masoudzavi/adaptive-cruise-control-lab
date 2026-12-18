@@ -7,6 +7,7 @@ matched:
   pid_Tt:        {value: 0.1, unit: s, source: "HW8 MATLAB CMS HW8.mlx:78"}
   lqr_k_aw:      {value: 3.0, unit: "-", source: "HW8 MATLAB CMS HW8 Q2.mlx:210"}
   horizon_source_profiles: {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
+  standstill_speed: {value: 0.1, unit: m/s, source: "assumed", note: "follower slower than this counts as standing still; used only to split time-at-input-limit into moving and standing"}
   timeseries_decimation: {value: 0.25, unit: s, source: "assumed (file size only)"}
 robustness:     # sweep grids: assumed
   horizon:        {value: 70.0, unit: s, source: "assumed"}

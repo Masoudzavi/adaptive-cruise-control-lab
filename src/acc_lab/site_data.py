@@ -1,0 +1,381 @@
+"""Generate the data files the website reads (site/data/*). Every number on the site comes from here.
+
+Nothing is typed by hand: runs are re-simulated with the same code and settings as results/ (tests compare the
+re-simulated metrics with results/*.csv), positions are exported so the browser never integrates anything.
+"""
+from __future__ import annotations
+
+import json
+import re
+import pathlib
+import subprocess
+
+import numpy as np
+
+from . import experiments as ex
+from . import scenarios as S
+from .replay import replay_pid
+from .simulate import SimResult, simulate
+
+DT_OUT = 0.2   # output sampling of exported time series [s]; the browser interpolates linearly
+CONTROLLER_LABELS = {
+    "pid_obs": "PID (gap only, observer rate)",
+    "lqr_obs": "LQR + observer (gap only)",
+    "pid_radar": "PID (radar rate, reference only)",
+}
+PLANT_LABELS = {
+    "linear_full": "Level 2: corrected linear model (valid near 20 m/s only)",
+    "nonlinear": "Level 3: nonlinear extension",
+}
+UNREALISTIC = ("src_rolling", "src_stop", "q2_rolling", "q2_stop")
+
+
+def _r(a, nd=4):
+    return [round(float(x), nd) for x in a]
+
+
+def _series(res: SimResult, step: int) -> dict:
+    sl = slice(None, None, step)
+    return {"e": _r(res.e[sl]), "u": _r(res.u[sl]), "vB": _r(res.vB[sl]), "xB": _r(res.xB[sl], 3),
+            "bumper_gap": _r(res.bumper_gap[sl], 3)}
+
+
+def _step(ctx: ex.Context, res: SimResult) -> int:
+    step = int(round(DT_OUT / res.dt))
+    if abs(step * res.dt - DT_OUT) > 1e-9:
+        raise ValueError("DT_OUT is not a multiple of dt")
+    return step
+
+
+def _git_commit(root: pathlib.Path) -> tuple[str, bool]:
+    def run(*a):
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+    return run("rev-parse", "HEAD"), bool(run("status", "--porcelain", "--", ".", ":!site/data", ":!results", ":!docs/generated"))
+
+
+def run_case(ctx: ex.Context, plant_kind: str, scenario: str, gap: str, controller: str, *, mass_scale=1.0,
+             drag_scale=1.0, brake_scale=1.0, T_end=None, **sim_kw) -> tuple[SimResult, dict]:
+    scn, _ = ex.matrix_scenarios(ctx)[scenario]
+    plant = ex.make_plant(plant_kind, ctx, mass_scale=mass_scale, drag_scale=drag_scale,
+                          brake_gain=ctx.brake_gain_default * brake_scale)
+    res = simulate(plant, ex.make_controller(controller, ctx), scn, ctx.gaps[gap], ctx.m("dt"), T_end=T_end, **sim_kw)
+    return res, ex.metrics(res, scn)
+
+
+def _clean(m: dict) -> dict:
+    out = {}
+    for k, v in m.items():
+        if isinstance(v, float) and not np.isfinite(v):
+            v = None
+        out[k] = round(v, 5) if isinstance(v, float) else v
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ Lab runs
+def build_lab(ctx: ex.Context, out: pathlib.Path) -> dict:
+    scenarios = ex.matrix_scenarios(ctx)
+    runs_dir = out / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    index_runs = []
+    for plant in ("linear_full", "nonlinear"):
+        for scen, (scn, label) in scenarios.items():
+            for gap, gap_m in ctx.gaps.items():
+                ctrls, leader, t_ref = {}, None, None
+                for c in ex.CONTROLLERS:
+                    res, met = run_case(ctx, plant, scen, gap, c)
+                    step = _step(ctx, res)
+                    if leader is None:
+                        t_ref = res.t[::step]
+                        leader = {"vA": _r(res.vA[::step]), "xA": _r(res.xA[::step], 3)}
+                    ctrls[c] = {**_series(res, step), "metrics": _clean(met)}
+                rid = f"{plant}__{scen}__{gap}"
+                body = {"id": rid, "plant": plant, "scenario": scen, "gap": gap, "gap_m": gap_m,
+                        "scenario_label": label, "t": _r(t_ref, 3), "leader": leader, "controllers": ctrls}
+                (runs_dir / f"{rid}.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+                index_runs.append({"id": rid, "plant": plant, "scenario": scen, "gap": gap, "gap_m": gap_m,
+                                   "unrealistic": scen in UNREALISTIC,
+                                   "t_end": float(t_ref[-1])})
+    index = {
+        "dt_out_s": DT_OUT, "vehicle_length_m": ctx.vehicle_length, "min_gap_m": ctx.min_gap,
+        "u_limits": list(ctx.u_lim), "standstill_speed_mps": ctx.m("standstill_speed"), "top_speed_mps": round(ctx.veh.top_speed(1.0), 3),
+        "plants": PLANT_LABELS, "controllers": CONTROLLER_LABELS,
+        "scenarios": {k: v[1] for k, v in scenarios.items()},
+        "gaps": ctx.gaps, "runs": index_runs,
+        "geometry": "xB = follower front bumper, xA = leader front bumper, bumper gap = xA - vehicle_length - xB",
+    }
+    (runs_dir / "index.json").write_text(json.dumps(index, indent=1), encoding="utf8")
+    return index
+
+
+# ------------------------------------------------------------------------------------------------ what-if grid
+def whatif_states(ctx: ex.Context) -> dict:
+    """The discrete slider positions, taken from the existing robustness grids (study.yaml) plus the report case."""
+    rep = [c for c in ex.robustness_cases(ctx) if c["param"].startswith("report_")][0]
+    return {
+        "brake_scale": sorted({1.0, *map(float, ctx.rb("brake_scale")), round(rep["value"], 4)}, reverse=True),
+        "loop_delay_s": [0.0, *map(float, ctx.rb("actuator_delay_s"))],
+        "noise_sigma_m": [0.0, *map(float, ctx.rb("noise_sigma_m"))],
+        "report_brake_scale": round(rep["value"], 4),
+    }
+
+
+def build_whatif(ctx: ex.Context, out: pathlib.Path, scenario="realistic_stop", gap="gap15") -> dict:
+    states = whatif_states(ctx)
+    keys = [("brake_scale", "brake_scale"), ("loop_delay_s", "actuator_delay"), ("noise_sigma_m", "sensor_sigma")]
+    variants = []
+    t_ref = leader = None
+    for param, kw in keys:
+        for val in states[param]:
+            nominal = (val == (1.0 if param == "brake_scale" else 0.0))
+            if nominal and param != "brake_scale":
+                continue
+            entry = {"param": param, "value": val, "controllers": {}}
+            for c in ex.MATCHED:
+                kwargs = {"brake_scale": val} if kw == "brake_scale" else {kw: val}
+                if kw == "sensor_sigma":
+                    kwargs["seed"] = 0
+                res, met = run_case(ctx, "nonlinear", scenario, gap, c, T_end=ctx.rb("horizon"), **kwargs)
+                step = _step(ctx, res)
+                if leader is None:
+                    t_ref = res.t[::step]
+                    leader = {"vA": _r(res.vA[::step]), "xA": _r(res.xA[::step], 3)}
+                entry["controllers"][c] = {**_series(res, step), "metrics": _clean(met)}
+            variants.append(entry)
+    body = {"scenario": scenario, "gap": gap, "gap_m": ctx.gaps[gap], "plant": "nonlinear", "states": states,
+            "noise_seed_shown": 0, "t": _r(t_ref, 3), "leader": leader, "variants": variants,
+            "note": "Precomputed from the same simulator as results/. One parameter changes at a time; the others stay nominal."}
+    (out / "whatif.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+    return body
+
+
+# ------------------------------------------------------------------------------------------------ findings
+def brake_threshold(ctx: ex.Context, controller: str, scenario="realistic_stop", gap="gap15", lo=0.0, hi=1.0, tol=5e-4):
+    """Largest brake-gain scale (fraction of the default G_L) at which the run still collides, by bisection.
+
+    Assumes monotonic behaviour on [lo, hi] (collision at lo, none at hi), checked at the ends and on the stored grid.
+    """
+    def collides(s):
+        return run_case(ctx, "nonlinear", scenario, gap, controller, brake_scale=s, T_end=ctx.rb("horizon"))[1]["collision"]
+    if not collides(max(lo, 0.05)) or collides(hi):
+        raise ValueError("bisection bracket invalid: need collision at the low end and none at the high end")
+    a, b = max(lo, 0.05), hi
+    while b - a > tol:
+        mid = 0.5 * (a + b)
+        a, b = (mid, b) if collides(mid) else (a, mid)
+    return {"collides_up_to": a, "no_collision_from": b, "tolerance": tol}
+
+
+def threshold_text(thr: dict) -> str:
+    """The one sentence used on the site and in results/summary.md."""
+    parts = []
+    for c, label in (("pid_obs", "PID"), ("lqr_obs", "LQR + observer")):
+        b = thr[c]
+        parts.append(f"{label}: collides at brake-gain scale {b['collides_up_to']:.4f}, no collision at {b['no_collision_from']:.4f}")
+    return ("Collision threshold (realistic stop, 15 m spacing, nonlinear plant, bisection bracket of width "
+            f"{thr['pid_obs']['tolerance']:g}; scale 1 = default braking, -5617 N at the lowest command). " + "; ".join(parts) + ".")
+
+
+def build_findings(ctx: ex.Context, out: pathlib.Path, results_dir: pathlib.Path) -> dict:
+    import csv
+    rows = list(csv.DictReader(open(results_dir / "matrix_summary.csv", encoding="utf8")))
+    pick = {r["controller"]: r for r in rows if r["plant"] == "nonlinear" and r["scenario"] == "realistic_stop" and r["gap"] == "gap15"}
+    f1 = {c: {k: float(pick[c][k]) for k in ("min_bumper_gap_m", "max_abs_e_m", "iae_m_s", "peak_decel_mps2")} for c in ex.MATCHED}
+    f1["collision"] = {c: pick[c]["collision"] == "True" for c in ex.MATCHED}
+    f1["note"] = "nonlinear plant, realistic stop, 15 m desired gap, default brake gain, no noise or delay"
+    thr = {c: brake_threshold(ctx, c, lo=0.3, hi=0.7) for c in ex.MATCHED}
+    f2 = {"per_controller": thr, "scenario": "realistic_stop", "gap_m": ctx.gaps["gap15"], "text": threshold_text(thr),
+          "note": "bisection on the brake-gain scale (1 = default G_L, braking force -5617 N at the lowest command); "
+                  "below the first value the run collides, from the second value it does not"}
+    # historical replay: the PID standard profile as written (errata E1)
+    from .controllers import pid_gains_from_config
+    gains = pid_gains_from_config(ctx.lin, ctx.veh.m)
+    r = replay_pid(S.pid_standard(True), gains, ctx.lin, ctx.veh.m, 1.2, 0.1)
+    step = max(1, int(round(0.5 / np.median(np.diff(r.t)))))
+    idx = np.unique(np.concatenate([np.arange(0, len(r.t), step), [len(r.t) - 1]]))
+    f3 = {"leader_min_speed_mps": round(float(r.vA.min()), 4), "follower_min_speed_mps": round(float(r.vB.min()), 4),
+          "leader_peak_speed_mps": round(float(r.vA.max()), 4), "t": _r(r.t[idx], 2), "vA": _r(r.vA[idx], 3),
+          "vB": _r(r.vB[idx], 3), "errata": "E1",
+          "note": "Level 1 historical replay of the PID standard profile as written (overlapping masks)"}
+    body = {"realistic_stop_pid_vs_lqr": f1, "brake_threshold": f2, "reversing_leader_replay": f3}
+    (out / "findings.json").write_text(json.dumps(body, indent=1), encoding="utf8")
+    return body
+
+
+def export_all(root: pathlib.Path, allow_dirty: bool = False) -> None:
+    commit, dirty = _git_commit(root)
+    if dirty and not allow_dirty:
+        raise SystemExit("working tree has uncommitted changes outside site/data and results/: commit first (or --allow-dirty for a throwaway run)")
+    ctx = ex.Context.load()
+    out = root / "site" / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    res = root / "results"
+    build_lab(ctx, out)
+    build_whatif(ctx, out)
+    build_findings(ctx, out, res)
+    (out / "top_speed.json").write_text((res / "top_speed.json").read_text(encoding="utf8"), encoding="utf8")
+    build_pages_data(ctx, root, out)
+    (out / "manifest.json").write_text(json.dumps({"git_commit": commit, "git_dirty": dirty,
+                                                  "source": "scripts/p3_export_site_data.py"}, indent=1), encoding="utf8")
+
+
+# ------------------------------------------------------------------------------------------------ remaining pages
+def _tidy_source(src: str) -> str:
+    import re
+    src = re.sub(r";?\s*HW8 report p\.[0-9]+(?:-[0-9]+)?", "", src)
+    return re.sub(r"HW8 report p\.[0-9]+", "HW8 report (author's copy)", src).strip("; ")
+
+
+def _flatten(d, prefix=""):
+    rows = []
+    if isinstance(d, dict):
+        if "source" in d and ("value" in d):
+            rows.append({"name": prefix.rstrip("."), "value": d["value"], "unit": d.get("unit", ""), "source": _tidy_source(str(d["source"])),
+                         "note": d.get("note", "")})
+        else:
+            for k, v in d.items():
+                if k in ("schema",):
+                    continue
+                rows += _flatten(v, f"{prefix}{k}.")
+    return rows
+
+
+def build_frequency(ctx: ex.Context, out: pathlib.Path) -> dict:
+    import control as ct
+    from . import analysis as an
+    lin, m = ctx.lin, ctx.veh.m
+    P = an.plant_tf(lin.F_L, lin.G_L, m)
+    ctrls = {"pid_ideal_rate": an.pid_tf(ctx.gains),
+             "pid_obs": an.pid_observer_controller(ctx.gains, lin.F_L, lin.G_L, m, ctx.obs_poles),
+             "lqr_obs": an.lqr_observer_controller(ctx.design, lin.F_L, lin.G_L, m, ctx.obs_poles)}
+    _, margins = ex.gang_of_four(ctx)
+    w = np.logspace(-2, 2, 240)
+    res = {"omega": _r(w, 5), "controllers": {}, "margins": margins}
+    for name, C in ctrls.items():
+        g = an.gang_of_four(P, C)
+        rr = {k: np.asarray(g[k](1j * w)).squeeze() for k in ("S", "T", "PS", "CS", "L")}
+        poles = an.closed_loop_poles(P, C)
+        ph = np.degrees(np.unwrap(np.angle(rr["L"])))
+        ph_gc = float(np.interp(margins[name]["w_gc"], w, ph))
+        ph = ph - 360.0 * np.ceil(ph_gc / 360.0)      # report the phase branch that is <= 0 at gain crossover (phase margin = 180 + phase there)
+        res["controllers"][name] = {
+            "abs_S": _r(abs(rr["S"]), 6), "abs_T": _r(abs(rr["T"]), 6), "abs_PS": _r(abs(rr["PS"]), 6), "abs_CS": _r(abs(rr["CS"]), 6),
+            "L_db": _r(20 * np.log10(abs(rr["L"])), 3), "L_phase_deg": _r(ph, 3),
+            "poles": [{"re": round(float(p.real), 5), "im": round(float(p.imag), 5)} for p in poles]}
+    # as-coded (wrong sign) loops from the source scripts: reproduced only to explain the errata
+    Lp = an.pid_loop_as_coded(ctx.gains, lin.F_L, lin.G_L, m)
+    pp = ct.poles(ct.feedback(1, Lp))
+    Lq = an.q2_loop_as_coded(ctx.design, lin.F_L, lin.G_L, m, ctx.obs_poles)
+    pq = ct.poles(ct.feedback(1, Lq)) if hasattr(Lq, "A") else ct.poles(ct.feedback(1, Lq))
+    res["as_coded_poles"] = {"pid": [{"re": round(float(p.real), 4), "im": round(float(p.imag), 4)} for p in pp],
+                             "q2": [{"re": round(float(p.real), 4), "im": round(float(p.imag), 4)} for p in pq]}
+    res["lqr_design"] = {"poles": [{"re": round(float(p.real), 5), "im": round(float(p.imag), 5)} for p in np.linalg.eigvals(ctx.design.A - ctx.design.B @ ctx.design.K)]
+                         if hasattr(ctx.design, "K") else None}
+    (out / "frequency.json").write_text(json.dumps(res, separators=(",", ":")), encoding="utf8")
+    return res
+
+
+def build_replay(ctx: ex.Context, out: pathlib.Path, root: pathlib.Path) -> dict:
+    from .controllers import pid_gains_from_config
+    gains = pid_gains_from_config(ctx.lin, ctx.veh.m)
+    body = {}
+    t = np.arange(0.0, 100.0 + 1e-9, 0.25)
+    for key, scn in (("as_written", S.pid_standard(True)), ("intended", S.pid_standard(False))):
+        r = replay_pid(scn, gains, ctx.lin, ctx.veh.m, 1.2, 0.1)
+        body[key] = {"vA": _r(np.interp(t, r.t, r.vA), 3), "vB": _r(np.interp(t, r.t, r.vB), 3), "e": _r(np.interp(t, r.t, r.e), 4),
+                     "leader_min": round(float(r.vA.min()), 4), "follower_min": round(float(r.vB.min()), 4)}
+    body["t"] = _r(t, 2)
+    gates = root / "docs" / "generated" / "p1_gates.json"
+    body["gates"] = json.loads(gates.read_text(encoding="utf8")) if gates.exists() else []
+    (out / "replay.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+    return body
+
+
+def build_errata(root: pathlib.Path, out: pathlib.Path) -> list:
+    rows = []
+    for line in (root / "docs" / "ERRATA.md").read_text(encoding="utf8").splitlines():
+        if line.startswith("| E") and len(re.split(r"(?<!\\)\|", line)) >= 7:
+            # markdown table row: split on unescaped pipes only, then unescape "\\|" inside cells (e.g. |e|, |u|)
+            c = [x.replace("\\|", "|").strip() for x in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            rows.append({"id": c[0], "where": _tidy_source(c[1].replace("`", "")), "finding": _tidy_source(c[2].replace("`", "").replace("**", "")),
+                         "effect": _tidy_source(c[3].replace("`", "").replace("**", "")), "status": c[4].replace("**", "")})
+    (out / "errata.json").write_text(json.dumps(rows, indent=1), encoding="utf8")
+    return rows
+
+
+def build_params(ctx: ex.Context, out: pathlib.Path) -> list:
+    from .config import load_config
+    rows = []
+    for fname in ("vehicle.yaml", "controllers.yaml", "scenarios.yaml", "study.yaml"):
+        for r in _flatten(load_config(fname)):
+            if r["value"] is None:
+                continue
+            rows.append({"file": fname, **r})
+    (out / "params.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf8")
+    return rows
+
+
+def build_tests(root: pathlib.Path, out: pathlib.Path) -> dict:
+    import sys
+    cp = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-W", "ignore::DeprecationWarning"], cwd=root, capture_output=True, text=True)
+    per = {}
+    for line in cp.stdout.splitlines():
+        if "::" in line:
+            f = line.split("::")[0].replace("tests/", "").replace("tests\\", "")
+            per[f] = per.get(f, 0) + 1
+    neg = sum(1 for line in cp.stdout.splitlines() if any(k in line for k in ("negative", "mutat", "_fail", "raises", "wrong", "not_", "bogus", "survive", "differ")))
+    body = {"total": sum(per.values()), "per_file": per, "names_suggesting_a_negative_case": neg,
+            "note": "counted from pytest --collect-only; the negative-case count is a name heuristic, not a proof"}
+    (out / "tests.json").write_text(json.dumps(body, indent=1), encoding="utf8")
+    return body
+
+
+def build_robustness(root: pathlib.Path, out: pathlib.Path) -> list:
+    import csv
+    rows = []
+    for r in csv.DictReader(open(root / "results" / "robustness_aggregate.csv", encoding="utf8")):
+        for k in ("value", "worst_min_bumper_gap_m", "worst_max_abs_e_m", "mean_iae_m_s", "worst_peak_decel_mps2", "mean_time_at_saturation_s", "mean_time_at_saturation_moving_s"):
+            r[k] = round(float(r[k]), 5)
+        for k in ("n_runs", "collisions", "close_gap_runs"):
+            r[k] = int(r[k])
+        rows.append(r)
+    (out / "robustness.json").write_text(json.dumps(rows, separators=(",", ":")), encoding="utf8")
+    return rows
+
+
+OBS_WINDOWS = (("cruise, leader at constant speed", 30.0, 44.0), ("leader braking", 45.0, 55.0), ("after the leader has stopped", 60.0, 70.0))
+
+
+def observer_estimate(ctx: ex.Context, res: SimResult) -> np.ndarray:
+    """Rate estimate of the shared observer, replayed on a finished run (it is fed the previous applied input, as in the controllers)."""
+    from .observer import Observer
+    obs = Observer(ctx.lin.F_L, ctx.lin.G_L, ctx.veh.m, ctx.obs_poles)
+    return np.array([obs.step(res.dt, res.e[k], res.u[k - 1] if k else 0.0)[1] for k in range(len(res.t))])
+
+
+def build_observer(ctx: ex.Context, out: pathlib.Path) -> dict:
+    """Observer rate estimate against the true spacing rate on the realistic stop (nonlinear plant, 15 m), per controller."""
+    body = {"scenario": "realistic_stop", "gap": "gap15", "plant": "nonlinear", "windows": [], "series": {}}
+    step = None
+    for c in ("pid_obs", "lqr_obs"):
+        res, _ = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))
+        step = step or max(1, int(round(DT_OUT / res.dt)))
+        est = observer_estimate(ctx, res)
+        err = est - res.edot
+        body["series"][c] = {"estimate": _r(est[::step], 4), "true_rate": _r(res.edot[::step], 4), "u": _r(res.u[::step], 4), "vB": _r(res.vB[::step], 4)}
+        body.setdefault("t", _r(res.t[::step], 3))
+        for name, a, b in OBS_WINDOWS:
+            w = (res.t >= a) & (res.t < b)
+            body["windows"].append({"controller": c, "name": name, "t0": a, "t1": b, "max_abs_error_mps": round(float(np.abs(err[w]).max()), 3), "max_abs_true_rate_mps": round(float(np.abs(res.edot[w]).max()), 3)})
+    (out / "observer.json").write_text(json.dumps(body, separators=(",", ":")), encoding="utf8")
+    return body
+
+
+def build_pages_data(ctx: ex.Context, root: pathlib.Path, out: pathlib.Path) -> None:
+    build_frequency(ctx, out)
+    build_replay(ctx, out, root)
+    build_errata(root, out)
+    build_params(ctx, out)
+    build_tests(root, out)
+    build_robustness(root, out)
+    build_observer(ctx, out)
+    (out / "margins.json").write_text((root / "results" / "margins.json").read_text(encoding="utf8"), encoding="utf8")
