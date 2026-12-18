@@ -93,9 +93,11 @@ Derive the mathematics. Experiment with the controllers. Explore their limitatio
 
 Built for engineers who want to understand not just whether a control system works, but why.
 
-<p align="center"><img src="docs/assets/replay.gif" width="640" alt="Animated replay: a PID, an LQR with observer and a PID with measured rate follow a leader that brakes to a stop"><br><sub>Nonlinear replay of the realistic stop at {V["gap_short"]} m spacing, drawn from the simulation data in <code>site/data/runs</code>.</sub></p>
+<p align="center"><img src="docs/assets/hero.png" width="880" alt="The Adaptive Cruise Control Lab homepage: the title, the research question and the laboratory view in which a PID and an LQR follower keep their distance behind a leader"></p>
 
-**Explore the live laboratory: [masoudzavi.github.io/adaptive-cruise-control-lab](https://masoudzavi.github.io/adaptive-cruise-control-lab/).** **Learn:** start with [lesson 1](https://masoudzavi.github.io/adaptive-cruise-control-lab/lessons/lesson-01.html), or jump to the [Lyapunov laboratory](https://masoudzavi.github.io/adaptive-cruise-control-lab/labs/lqr.html). The site is also in [`site/`](site/index.html) and can be run locally as described below.
+<p align="center">For the full interactive replay and laboratories, <a href="https://masoudzavi.github.io/adaptive-cruise-control-lab/">open the live site</a>.</p>
+
+**[Live laboratory](https://masoudzavi.github.io/adaptive-cruise-control-lab/)** · **[Research gallery](https://masoudzavi.github.io/adaptive-cruise-control-lab/gallery.html)** · **[Release v1.0.0](https://github.com/Masoudzavi/adaptive-cruise-control-lab/releases/tag/v1.0.0)** · [Start with lesson 1](https://masoudzavi.github.io/adaptive-cruise-control-lab/lessons/lesson-01.html). The site is also in [`site/`](site/index.html) and can be run locally as described below.
 
 - A PID designed by pole placement: gains {V["kP"]}, {V["kI"]}, {V["kD"]} from poles at −{V["pole1"]}, −{V["pole3"]} and −{V["pole2"]} s⁻¹.
 - An LQR whose slow poles are a complex pair, {V["lqr_re"]} ± {V["lqr_im"]}j, not the repeated real poles the original report described.
@@ -153,6 +155,12 @@ A force balance on the follower gives an error model e″ = a_A − (F_L/m)e′ 
 
 <table><tr>{previews}</tr></table>
 <p align="center"><img src="docs/assets/ellipsoid.gif" width="300" alt="Rotating Lyapunov ellipsoid"></p>
+
+## Replay preview
+
+<p align="center"><img src="docs/assets/replay.gif" width="640" alt="Animated replay: a PID, an LQR with observer and a PID with measured rate follow a leader that brakes to a stop"><br><sub>Nonlinear replay of the realistic stop at {V["gap_short"]} m spacing, drawn from the simulation data in <code>site/data/runs</code>.</sub></p>
+
+A small animated excerpt of the same simulation data, for a quick look; the interactive replay with time cursor and speed control is on the live site.
 
 ## Under the hood
 

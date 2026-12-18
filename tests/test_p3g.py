@@ -197,7 +197,7 @@ def test_readme_headings_are_well_formed_and_in_the_planned_order():
         assert not re.search(r"\S\s+## ", line), f"heading glued to text: {line[:80]}"
     heads = re.findall(r"^## (.+)$", r, re.M)
     want = ["The engineering problem", "Explore the interactive lab", "What the experiments reveal", "From physics to feedback", "Four interactive laboratories",
-            "The learning path", "Research Gallery", "Under the hood", "Reproduce the results", "What the model does not capture", "Behind the project",
+            "The learning path", "Research Gallery", "Replay preview", "Under the hood", "Reproduce the results", "What the model does not capture", "Behind the project",
             "References and development notes", "Licence"]
     facts_n = __import__("facts").counts()["labs"]; want[4] = f"{facts_n} interactive laboratories"
     assert heads == want, heads
@@ -414,3 +414,17 @@ def test_image_metadata_has_no_local_paths():
             with Image.open(ROOT / n) as im:
                 blob = " ".join(str(v) for v in im.info.values())
             assert not re.search(r"Users|OneDrive|masou|C:\\\\", blob), n
+
+
+def test_readme_hero_is_a_sharp_static_image_with_the_live_links():
+    import struct
+    r = (ROOT / "README.md").read_text(encoding="utf8")
+    first_screen = r[: r.index("## The engineering problem")]
+    assert 'docs/assets/hero.png' in first_screen and "replay.gif" not in first_screen
+    assert "For the full interactive replay and laboratories, " in first_screen and "open the live site" in first_screen
+    for needle in ("Live laboratory", "Research gallery", "Release v1.0.0"):
+        assert needle in first_screen
+    assert "## Replay preview" in r and r.index("replay.gif") > r.index("## Replay preview")
+    png = (ROOT / "docs/assets/hero.png").read_bytes()
+    w, h = struct.unpack(">II", png[16:24])
+    assert w >= 2000 and h > 1000        # twice the CSS pixel density: crisp when GitHub scales it to the README column
