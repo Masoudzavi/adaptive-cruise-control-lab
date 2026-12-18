@@ -972,6 +972,30 @@
  },
  {
   "file": "study.yaml",
+  "name": "matched.settling_band_m",
+  "value": 0.5,
+  "unit": "m",
+  "source": "assumed",
+  "note": "|e| band used for the settling-time metric; no value in the source"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.tau_tolerance_rel",
+  "value": 0.1,
+  "unit": "-",
+  "source": "assumed",
+  "note": "the source states a target time constant but no tolerance; a measured t63 within +/-10 % of the target counts as met (verdict also reported at 25 %)"
+ },
+ {
+  "file": "study.yaml",
+  "name": "matched.overshoot_tol_rel",
+  "value": 1e-06,
+  "unit": "-",
+  "source": "assumed",
+  "note": "opposite-sign excursion of e as a fraction of the peak below which 'no overshoot' counts as met (numerical zero)"
+ },
+ {
+  "file": "study.yaml",
   "name": "matched.timeseries_decimation",
   "value": 0.25,
   "unit": "s",

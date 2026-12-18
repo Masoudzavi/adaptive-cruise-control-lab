@@ -1,5 +1,5 @@
 {
-  "git_commit": "428ca6b353d547181f2d27870399f27098906ceb",
+  "git_commit": "ffd82e889e04d58ae9007a109519a9f56ce0c9e4",
   "git_dirty": true,
   "python": "3.12.10",
   "numpy": "2.5.5",
@@ -8,7 +8,7 @@
   "config_sha256": {
     "controllers.yaml": "fdb596637c1d7a37563587b77262bfd0620d5a6cf44a50a66775de20b58ee43b",
     "scenarios.yaml": "f230868cc14af87899dfdee2d5057d1b34586bc691ef2d802815fa4499372ec9",
-    "study.yaml": "21bf2a5cd4e1355b5778cb72ed09443a8a992213dea6985c18e1ce4eb1b1da10",
+    "study.yaml": "51e06a68f3e02e4fcd932e358392e3b0cfbfff2be858cf9a05a1a92281c31d7f",
     "vehicle.yaml": "56ea91bca03b79ffbf051e744029a44baf6f5106f01e50ca96cb3b1063f51b16"
   },
   "matrix_runs": 84,
@@ -21,7 +21,7 @@
   "matched_controller_settings": {
     "u_limits": [
       -1.2,
-      1.0
+      0.936386281396081
     ],
     "observer_poles": [
       -2.0,

@@ -1,5 +1,5 @@
 // Lane view. Camera follows the follower; horizontal positions are to scale (scale bar); car shapes are schematic.
-import { el, svgEl, fmt, interp, SERIES } from "./common.js";
+import { el, svgEl, fmt, interpT, collided, SERIES } from "./common.js";
 
 const NICE = [5, 10, 20, 50, 100, 200, 500, 1000];
 
@@ -62,8 +62,10 @@ export class LaneRow {
     if (!this.data) return;
     this.t = t;
     const d = this.data, dt = this.dt, s = this.s, X0 = this.back * s, ground = 80;
-    const xA = interp(t, d.leader.xA, dt), xB = interp(t, d.xB, dt);
-    const gap = interp(t, d.bumper_gap, dt), e = interp(t, d.e, dt);
+    // a terminated run is frozen at its terminal sample: nothing is extrapolated after the recorded end
+    const tc = Math.min(t, d.end.time_s), over = t >= d.end.time_s - 1e-9, crash = collided(d) && over;
+    const xA = interpT(tc, d.t, d.xA), xB = interpT(tc, d.t, d.xB);
+    const gap = interpT(tc, d.t, d.bumper_gap), e = interpT(tc, d.t, d.e);
     const svg = this.svg;
     svg.replaceChildren();
     svg.append(svgEl("rect", { x: 0, y: 0, width: this.w, height: 122, class: "lane-sky" }),
@@ -87,6 +89,11 @@ export class LaneRow {
     if (!onScreen) this.off.textContent = `Leader ${fmt(xA - xB - this.L, 0)} m ahead →`;
     svg.append(this.car(X0, ground, len, "car-follower", SERIES[this.id].color));
     const tx = (x, y, txt, anchor = "middle") => { const t = svgEl("text", { x, y, "text-anchor": anchor, fill: "var(--ink)", "font-size": 12, "font-weight": 600 }); t.textContent = txt; return t; };
+    if (crash) {   // explicit event marker at the point of contact (follower front bumper meets the leader's rear bumper)
+      const cx = X0, cy = ground - 10;
+      const star = svgEl("path", { d: `M${cx} ${cy - 16} L${cx + 5} ${cy - 5} L${cx + 16} ${cy} L${cx + 5} ${cy + 5} L${cx} ${cy + 16} L${cx - 5} ${cy + 5} L${cx - 16} ${cy} L${cx - 5} ${cy - 5} Z`, fill: "var(--bad)", stroke: "var(--surface)", "stroke-width": 2 });
+      svg.append(star, tx(cx, cy - 22, `collision, t = ${fmt(d.end.time_s, 2)} s`));
+    }
     svg.append(tx(X0 - len / 2, ground - 38, "Follower"));
     if (onScreen && leaderFront - len / 2 < this.w - 30) svg.append(tx(leaderFront - len / 2, ground - 38, "Leader"));
     // direction of travel
@@ -95,7 +102,8 @@ export class LaneRow {
     svg.append(tx(this.w - 117, 16, "travel", "end"));
     this.read.textContent = `bumper gap ${fmt(gap, 2)} m (desired ${fmt(this.desired, 2)} m = ${fmt(this.view.gap_m, 0)} m spacing)`;
     let st = "", cls = "status";
-    if (gap <= 0) { st = "✖ collision (gap ≤ 0)"; cls += " bad"; }
+    if (crash) { st = `✖ collision at ${fmt(d.end.time_s, 2)} s: simulation terminated, state frozen`; cls += " bad"; }
+    else if (gap <= 0) { st = "✖ collision (gap ≤ 0)"; cls += " bad"; }
     else if (gap < this.minGap) { st = `▲ closer than ${this.minGap} m`; cls += " warn"; }
     this.status.textContent = st; this.status.className = cls;
     // error inset, own magnified scale

@@ -4,7 +4,7 @@
 | ID | Decision | Where it lives |
 | --- | --- | --- |
 | Q1 | Headline gap 100 m (report); 15 m second case; 180 m documented as unused | `configs/scenarios.yaml` `corrected_study` |
-| Q3 | Default brake force limit -1.2 G_L = -5617 N (derived); report -760 N m with an assumed 0.32 m radius (-2375 N) as a labelled "insufficient braking" case | `configs/vehicle.yaml` `actuator` |
+| Q3 | Default brake actuator force at the lowest command = G_L (u_ref - 1.2) = -5319 N; the NET force at 20 m/s is -5617 N after 298 N resistance (both derived; P3C corrected the earlier wording that called -5617 N the brake force); report -760 N m with an assumed 0.32 m radius (-2375 N) as a labelled "insufficient braking" case | `configs/vehicle.yaml` `actuator` |
 | Q4 | Vehicle length 4.5 m, minimum standstill gap 2 m (assumed); collision = bumper gap <= 0, separate flag for gap < 2 m | `configs/scenarios.yaml` |
 | Q5 | Realistic case: leader 20 -> 30 m/s at +1.0 m/s^2, braking -3 m/s^2 (assumed) | `configs/scenarios.yaml` `realistic` |
 | Q6 | Private GitHub repository to be created by Masoud; branches are pushed only after confirmation | nothing pushed |

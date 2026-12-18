@@ -8,6 +8,9 @@ matched:
   lqr_k_aw:      {value: 3.0, unit: "-", source: "HW8 MATLAB CMS HW8 Q2.mlx:210"}
   horizon_source_profiles: {value: 100.0, unit: s, source: "HW8 MATLAB CMS HW8.mlx:128"}
   standstill_speed: {value: 0.1, unit: m/s, source: "assumed", note: "follower slower than this counts as standing still; used only to split time-at-input-limit into moving and standing"}
+  settling_band_m: {value: 0.5, unit: m, source: "assumed", note: "|e| band used for the settling-time metric; no value in the source"}
+  tau_tolerance_rel: {value: 0.10, unit: "-", source: "assumed", note: "the source states a target time constant but no tolerance; a measured t63 within +/-10 % of the target counts as met (verdict also reported at 25 %)"}
+  overshoot_tol_rel: {value: 1.0e-6, unit: "-", source: "assumed", note: "opposite-sign excursion of e as a fraction of the peak below which 'no overshoot' counts as met (numerical zero)"}
   timeseries_decimation: {value: 0.25, unit: s, source: "assumed (file size only)"}
 robustness:     # sweep grids: assumed
   horizon:        {value: 70.0, unit: s, source: "assumed"}

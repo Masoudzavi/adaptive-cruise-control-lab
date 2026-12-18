@@ -47,7 +47,7 @@ async function main() {
   const c2 = card(el("h3", { text: "Where collisions begin" }),
     el("div", { class: "big", text: `${fmt(mid("pid_obs"), 1)}% / ${fmt(mid("lqr_obs"), 1)}%` }),
     el("p", { text: "of the default braking authority is the level below which the run collides (PID / LQR + observer), for the realistic stop at a 15 m desired gap." }),
-    el("p", { class: "small muted", text: `Found by bisection, resolution ${fmt(f2.per_controller.pid_obs.tolerance * 100, 2)} percentage points. The default braking force at the lowest command is the derived −5617 N.` }));
+    el("p", { class: "small muted", text: `Found by bisection, resolution ${fmt(f2.per_controller.pid_obs.tolerance * 100, 2)} percentage points. At the lowest command the brake actuator force is −5319 N; the net force at 20 m/s, after 298 N of resistance, is −5617 N (both derived).` }));
   const c3 = card(el("h3", { text: "Historical replay: a reversing leader" }),
     el("div", { class: "big", text: `${fmt(f3.leader_min_speed_mps, 1)} m/s` }),
     el("p", { text: `The original PID script, run as written, drives the leader backwards (follower ${fmt(f3.follower_min_speed_mps, 1)} m/s) because two profile masks overlap (errata ${f3.errata}).` }),

@@ -1,5 +1,5 @@
 // Small SVG line chart with a shared time cursor, hover tooltip, legend and a data-table alternative.
-import { el, svgEl, fmt, interp } from "./common.js";
+import { el, svgEl, fmt, interp, interpT } from "./common.js";
 
 function niceTicks(lo, hi, n = 5) {
   if (!(hi > lo)) { hi = lo + 1; }
@@ -32,6 +32,11 @@ export class LineChart {
     this.ro.observe(this.plot);
     this.cursor = null;
   }
+  /** value of series s at time t; a series with its own time vector is clamped at its terminal sample (never extrapolated) */
+  val(s, t) { return s.t ? interpT(t, s.t, s.y) : interp(t, s.y, this.dt); }
+  /** number of samples drawn: a series on the shared grid (e.g. the leader) is cut at the end of the displayed window */
+  nOf(s) { return s.t ? s.y.length : Math.min(s.y.length, Math.floor(this.tMax / this.dt + 1e-9) + 1); }
+  ended(s, t) { return !!(s.end && t > s.end.time_s + 1e-9); }
   setSeries(series, refs = this.refs) { this.series = series; this.refs = refs; this.buildLegend(); this.buildTable(); this.render(); }
   buildLegend() {
     this.legend.replaceChildren();
@@ -45,20 +50,29 @@ export class LineChart {
       sw.append(svgEl("line", { x1: 1, x2: 33, y1: 5, y2: 5, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
       this.legend.append(el("span", {}, sw, r.label));
     }
+    if (this.series.some(s => s.end && s.end.reason === "collision")) {
+      const sw = svgEl("svg", { "aria-hidden": "true", viewBox: "0 0 34 10" });
+      sw.append(svgEl("path", { d: "M12 1 L22 9 M22 1 L12 9", stroke: "var(--bad)", "stroke-width": 2.5, fill: "none" }));
+      this.legend.append(el("span", {}, sw, "collision: run terminated"));
+    }
   }
   buildTable() {
     this.details.querySelector(".table-scroll")?.remove();
-    const step = Math.round(1 / this.dt);  // one row per second
-    const n = this.series[0].y.length;
     const table = el("table");
-    table.append(el("caption", { text: `${this.title}: values every 1 s` }));
+    table.append(el("caption", { text: `${this.title}: values every 1 s, plus the terminal sample of any run that ended early` }));
     const hr = el("tr", {}, el("th", { scope: "col", text: "t [s]" }));
     for (const s of this.series) hr.append(el("th", { scope: "col", text: s.name }));
     table.append(el("thead", {}, hr));
     const tb = el("tbody");
-    for (let i = 0; i < n; i += step) {
-      const tr = el("tr", {}, el("td", { text: fmt(i * this.dt, 0) }));
-      for (const s of this.series) tr.append(el("td", { text: fmt(s.y[i], 3) }));
+    for (let t = 0; t <= this.tMax + 1e-9; t += 1) {
+      const tr = el("tr", {}, el("td", { text: fmt(t, 0) }));
+      for (const s of this.series) tr.append(el("td", { text: this.ended(s, t) ? "terminated" : fmt(this.val(s, t), 3) }));
+      tb.append(tr);
+    }
+    for (const s of this.series) {                      // terminal events as explicit rows
+      if (!s.end || s.end.reason !== "collision") continue;
+      const tr = el("tr", {}, el("td", { text: `${fmt(s.end.time_s, 2)} (collision)` }));
+      for (const q of this.series) tr.append(el("td", { text: q === s ? fmt(s.y[s.y.length - 1], 3) : (this.ended(q, s.end.time_s) ? "terminated" : fmt(this.val(q, s.end.time_s), 3)) }));
       tb.append(tr);
     }
     table.append(tb);
@@ -72,7 +86,7 @@ export class LineChart {
     this.W = W; this.H = H; this.m = m;
     this.svg.setAttribute("width", W); this.svg.setAttribute("height", H); this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let lo = Infinity, hi = -Infinity;
-    for (const s of this.series) for (const v of s.y) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (const s of this.series) for (let i = 0; i < this.nOf(s); i++) { const v = s.y[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
     for (const r of this.refs) { if (r.y < lo - 0.25 * (hi - lo)) continue; lo = Math.min(lo, r.y); hi = Math.max(hi, r.y); }
     const pad = (hi - lo) * 0.06 || 1;
     const yt = niceTicks(lo - pad, hi + pad, 5);
@@ -99,8 +113,13 @@ export class LineChart {
     }
     for (const s of this.series) {
       let d = "";
-      for (let i = 0; i < s.y.length; i++) d += (i ? "L" : "M") + xs(i * this.dt).toFixed(1) + " " + ys(s.y[i]).toFixed(1);
+      for (let i = 0; i < this.nOf(s); i++) d += (i ? "L" : "M") + xs(s.t ? s.t[i] : i * this.dt).toFixed(1) + " " + ys(s.y[i]).toFixed(1);
       svg.append(svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width ?? 2.2, "stroke-dasharray": s.dash || "none", "stroke-linejoin": "round" }));
+      if (s.end && s.end.reason === "collision") {      // event marker at the terminal sample + a thin line down to the axis
+        const ex = xs(s.end.time_s), ey = ys(s.y[s.y.length - 1]);
+        svg.append(svgEl("line", { x1: ex, x2: ex, y1: ey, y2: H - m.b, stroke: "var(--bad)", "stroke-width": 1, "stroke-dasharray": "2 3" }),
+                   svgEl("path", { d: `M${ex - 5} ${ey - 5} L${ex + 5} ${ey + 5} M${ex + 5} ${ey - 5} L${ex - 5} ${ey + 5}`, stroke: "var(--bad)", "stroke-width": 3, fill: "none" }));
+      }
     }
     this.cursorG = svgEl("g"); svg.append(this.cursorG);
     const hit = svgEl("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", style: "cursor:crosshair" });
@@ -120,13 +139,13 @@ export class LineChart {
     const g = this.cursorG; g.replaceChildren();
     g.append(svgEl("line", { x1: this.xs(t), x2: this.xs(t), y1: this.m.t, y2: this.H - this.m.b, stroke: "var(--ink)", "stroke-width": 1.5 }));
     for (const s of this.series) {
-      const v = interp(t, s.y, this.dt);
+      const v = this.val(s, t), tx = this.ended(s, t) ? s.end.time_s : t;     // a terminated series stays at its terminal sample
       if (v < this.y0 || v > this.y1) continue;
-      g.append(svgEl("circle", { cx: this.xs(t), cy: this.ys(v), r: 5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+      g.append(svgEl("circle", { cx: this.xs(tx), cy: this.ys(v), r: 5, fill: this.ended(s, t) ? "none" : s.color, stroke: this.ended(s, t) ? s.color : "var(--surface)", "stroke-width": 2 }));
     }
   }
   showTip(t, px, py) {
-    const rows = this.series.map(s => `${s.name.split(" (")[0]}: ${fmt(interp(t, s.y, this.dt), 2)}`);
+    const rows = this.series.map(s => `${s.name.split(" (")[0]}: ${this.ended(s, t) ? "terminated (" + s.end.reason + " at " + fmt(s.end.time_s, 2) + " s)" : fmt(this.val(s, t), 2)}`);
     this.tt.textContent = `t = ${fmt(t, 1)} s • ` + rows.join(" • ");
     this.tt.style.display = "block";
     const w = this.tt.offsetWidth;

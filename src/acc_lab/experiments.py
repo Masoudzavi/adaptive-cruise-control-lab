@@ -13,7 +13,8 @@ from . import analysis as an
 from . import scenarios as S
 from .config import load_config, require
 from .controllers import (LQRObserverController, PIDController, lqr_design_from_config, pid_gains_from_config)
-from .metrics import iae, time_at_saturation, time_at_saturation_masked
+from .metrics import (iae, min_headway, min_ttc, opposite_peak_after_main, rms, settling_time, standstill_error,
+                      t63_like, time_at_saturation, time_at_saturation_masked)
 from .observer import Observer
 from .simulate import Plant, SimResult, simulate
 from .vehicle import VehicleParams
@@ -49,8 +50,20 @@ class Context:
         return require(self.study["robustness"][key], key)
 
     @property
-    def u_lim(self):
+    def u_lim_source(self):
+        """Limits of the increment u as written in the source (Q2): [-1.2, 1.0]. Kept for the historical replay and for reporting."""
         return tuple(self.m("u_limits"))
+
+    @property
+    def u_lim(self):
+        """Limits of the increment u used by the CORRECTED controllers (levels 2 and 3), consistent with the actuator.
+
+        The plant receives u_total = u_ref + u and its throttle saturates at u_total = 1 (vehicle.force), so the largest increment
+        the actuator can realise is 1 - u_ref (0.9364), not the source's 1.0. The controller and its anti-windup must saturate at
+        the same value, otherwise the integrator is not unwound while the actuator is already at its ceiling. The lower limit
+        (brake) is the source value."""
+        lo, hi = self.u_lim_source
+        return (lo, min(hi, 1.0 - self.lin.u_ref))
 
     @property
     def obs_poles(self):
@@ -107,11 +120,15 @@ def matrix_scenarios(ctx: Context) -> dict:
 
 
 def metrics(res: SimResult, scn, standstill_speed: float | None = None) -> dict:
+    ctx = Context.load()
     if standstill_speed is None:
-        standstill_speed = Context.load().m("standstill_speed")
+        standstill_speed = ctx.m("standstill_speed")
+    band = ctx.m("settling_band_m")
+    ttc, ttc_frac = min_ttc(res.bumper_gap, res.vB, res.vA) if res.bumper_gap is not None else (float("nan"), 0.0)
+    ph = scn.phases
     gap = res.bumper_gap
     tail = res.t >= res.t[-1] - 5.0
-    return {
+    out = {
         "iae_m_s": iae(res.t, res.e),
         "max_abs_e_m": float(np.max(np.abs(res.e))),
         "final_abs_e_m": float(np.mean(np.abs(res.e[tail]))),
@@ -131,7 +148,30 @@ def metrics(res: SimResult, scn, standstill_speed: float | None = None) -> dict:
         "close_gap_flag": res.close_time is not None,
         "close_gap_time_s": res.close_time if res.close_time is not None else float("nan"),
         "sim_end_s": float(res.t[-1]),
+        # --- P3C fair-comparison metrics (definitions in acc_lab/metrics.py and docs/METRICS.md)
+        "duration_s": float(res.t[-1] - res.t[0]),
+        "termination_reason": "collision" if res.collision_time is not None else "horizon",
+        "rms_e_m": rms(res.t, res.e),
+        "peak_pos_e_m": float(max(res.e.max(), 0.0)), "peak_neg_e_m": float(min(res.e.min(), 0.0)),
+        "standstill_error_m": standstill_error(res.t, res.e, res.vB, standstill_speed),
+        "min_ttc_s": ttc, "ttc_defined_fraction": ttc_frac,
+        "min_headway_s": min_headway(res.bumper_gap, res.vB, standstill_speed) if res.bumper_gap is not None else float("nan"),
+        "peak_pos_e_brake_phase_m": float("nan"), "overshoot_brake_phase_m": float("nan"),
+        "settling_time_brake_phase_s": float("nan"), "t63_brake_phase_s": float("nan"),
+        "peak_abs_e_accel_phase_m": float("nan"),
     }
+    if ph is not None:       # realistic profiles only: phase-specific measures (accelerate, cruise, brake)
+        t0, t1, tb = ph
+        m_acc = (res.t >= t0) & (res.t < tb)
+        m = {"peak_abs_e_accel_phase_m": float(np.max(np.abs(res.e[m_acc]))) if m_acc.any() else float("nan")}
+        if res.t[-1] > tb:
+            seg = res.t >= tb
+            m.update({"peak_pos_e_brake_phase_m": float(max(res.e[seg].max(), 0.0)),
+                      "overshoot_brake_phase_m": opposite_peak_after_main(res.t, res.e, tb),
+                      "settling_time_brake_phase_s": settling_time(res.t, res.e, tb, band),
+                      "t63_brake_phase_s": t63_like(res.t, res.e, tb)})
+        out.update(m)
+    return out
 
 
 def run_matrix_case(job: dict):
