@@ -20,7 +20,8 @@ REF_KEYS = {"lab", "freq", "rob", "replay", "method", "ref"}   # Runs, Frequency
 def head(title, key, base):
     main = '<main id="main" class="flow">' if key == "home" else '<main id="main" class="wrap">'
     cur = "ref" if key in REF_KEYS else key
-    nav = "\n".join(f'<a href="{base}{h}"{" aria-current=\"page\"" if k == cur else ""}>{t}</a>' for h, t, k in NAV)
+    current = ' aria-current="page"'
+    nav = "\n".join(f'<a href="{base}{h}"{current if k == cur else ""}>{t}</a>' for h, t, k in NAV)
     return f'''<!doctype html>
 <html lang="en">
 <head>
