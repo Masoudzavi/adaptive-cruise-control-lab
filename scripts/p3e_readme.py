@@ -95,7 +95,7 @@ Built for engineers who want to understand not just whether a control system wor
 
 <p align="center"><img src="docs/assets/replay.gif" width="640" alt="Animated replay: a PID, an LQR with observer and a PID with measured rate follow a leader that brakes to a stop"><br><sub>Nonlinear replay of the realistic stop at {V["gap_short"]} m spacing, drawn from the simulation data in <code>site/data/runs</code>.</sub></p>
 
-**Explore:** the laboratory is a static website in [`site/`](site/index.html) (run it locally as described below; a public address will be added once it is published). **Learn:** start with [lesson 1](site/lessons/lesson-01.html), or jump to the [Lyapunov laboratory](site/labs/lqr.html).
+**Explore the live laboratory: [masoudzavi.github.io/adaptive-cruise-control-lab](https://masoudzavi.github.io/adaptive-cruise-control-lab/).** **Learn:** start with [lesson 1](https://masoudzavi.github.io/adaptive-cruise-control-lab/lessons/lesson-01.html), or jump to the [Lyapunov laboratory](https://masoudzavi.github.io/adaptive-cruise-control-lab/labs/lqr.html). The site is also in [`site/`](site/index.html) and can be run locally as described below.
 
 - A PID designed by pole placement: gains {V["kP"]}, {V["kI"]}, {V["kD"]} from poles at −{V["pole1"]}, −{V["pole3"]} and −{V["pole2"]} s⁻¹.
 - An LQR whose slow poles are a complex pair, {V["lqr_re"]} ± {V["lqr_im"]}j, not the repeated real poles the original report described.
