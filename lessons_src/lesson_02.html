@@ -1,0 +1,49 @@
+<!--meta {"title":"Dynamics and linearization","goal":"Derive the force balance of the follower, linearise it at the operating speed, and see exactly where the linear model stops being trustworthy.","level":"Levels 2 and 3","minutes":50,"source":"Author's HW8 report, section 1.1 (force model, linearisation) and 1.1.2 (from two cars to one error system); MATLAB script CMS HW8, parameter and linearisation block.","errata":"E2","python":"acc_lab.vehicle.VehicleParams.force / .linearise, acc_lab.simulate.Plant","tests":"tests/test_vehicle.py, tests/test_p2.py (top speed), tests/js/check_numeric.mjs (the browser linearisation equals the Python one)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> A car is a pushed mass with a leaky pipe</h2>
+<p>The engine pushes the car forward; rolling resistance and air drag push back. At a steady speed the two cancel. If the car is a little faster than that steady speed, drag grows and pulls it back: the car behaves like a mass with a little damping. If the driver adds throttle, the push grows. So near one cruising speed two numbers describe everything the controller needs: how strongly the net force falls with speed, and how strongly it rises with throttle.</p>
+{{fig:forces}}
+{{fig:chain}}
+<p>That is a <strong>linearisation</strong>: replacing a curve by its tangent at the operating point. It is excellent close to the point and misleading far from it. The explorer below lets you see that for yourself.</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> From the force model to $F_L$ and $G_L$</h2>
+<p>With throttle command $u_{tot}\in[0,1]$ the longitudinal force on the follower is</p>
+$$F(v,u_{tot}) \;=\; \underbrace{\alpha T_m\Big[1-\beta\Big(\tfrac{\alpha v}{\omega_m}-1\Big)^2\Big]}_{Y(v)}\,u_{tot}\;-\;\underbrace{\Big(m g C_r+\tfrac12\rho C_d A_{fr}\,v^2\Big)}_{R(v)} ,$$
+<p>where $Y(v)$ is the engine force per unit command (a parabola in the engine speed $\alpha v$, with the constants $\alpha,T_m,\beta,\omega_m$ of the source), and $R(v)$ is rolling resistance plus drag (the road is level, $\theta_0=0$). Newton's law is $m\,\dot v=F(v,u_{tot})$.</p>
+<p><strong>Operating point.</strong> Choose $v_0=20$ m/s. The command that holds it is where the force vanishes,</p>
+$$u_{ref}=\frac{R(v_0)}{Y(v_0)}={{v:uref}} .$$
+<p><strong>Linearise.</strong> Write $v=v_0+\delta v$ and $u_{tot}=u_{ref}+u$. A first-order Taylor expansion of $F$ is</p>
+$$m\,\delta\dot v \;=\; -F_L\,\delta v + G_L\,u,\qquad F_L=-\frac{\partial F}{\partial v}\Big|_{v_0,u_{ref}}={{v:FL}}\ \tfrac{\text{N s}}{\text{m}},\qquad G_L=\frac{\partial F}{\partial u}=Y(v_0)={{v:GL}}\ \text{N}.$$
+<p>Read the numbers: speed deviations decay with time constant $m/F_L={{v:mFL}}$ s (the car is only lightly damped), and a full unit of command is worth $G_L/m={{v:GLm}}$ m/s² of acceleration at this speed.</p>
+<p><strong>The error model.</strong> With $e=x_A-L-x_B$ and $\dot e=v_A-v_B$, the follower's acceleration is $a_B=\big[-F_L(v_B-v_0)+G_L u\big]/m$. Write $v_B-v_0=(v_A-v_0)-\dot e$ and insert it into $\ddot e=a_A-a_B$:</p>
+$$\boxed{\;\ddot e \;=\; a_A \;-\;\frac{F_L}{m}\,\dot e\;-\;\frac{G_L}{m}\,u\;+\;\underbrace{\frac{F_L}{m}\,(v_A-v_0)}_{\text{dropped in the source}}\;}$$
+<p>The source scripts keep the first three terms and drop the last one (errata E2). That is exact only when the leader also drives at $v_0$; at any other leader speed it is a bias. The minus sign in front of $G_L u/m$ is important: a <strong>positive $u$ shrinks $e$</strong>, which is why a positive error asks for a positive command.</p>
+<div class="callout warn"><strong>Net force, brake force, and a number that was mislabelled</strong>At the lowest command $u=-1.2$ the total command is $u_{ref}-1.2$, so the brake <em>actuator</em> force is $G_L(u_{ref}-1.2)={{v:brake_force}}$ N. Add the {{v:resistance}} N of resistance at {{v:vlin}} m/s and the <em>net</em> force is {{v:net_force}} N. Earlier text on this project called {{v:net_force}} N "the braking force"; it is the net force.</div>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> The same formulas in Python</h2>
+<p><code>VehicleParams.force</code> is the nonlinear model; <code>linearise</code> evaluates the derivatives analytically. The script prints the linearisation and checks that the net force at $(20\ \text{m/s},u_{ref})$ is zero, and shows what happens near the top speed.</p>
+{{code:lesson_02.py}}
+<p>Notice the last line: at full throttle the force balance gives a <strong>top speed of {{v:top_speed}} m/s</strong> in second gear. The torque curve is extrapolated far beyond the engine map of the source, so this is a modelling limit, not a vehicle fact.</p>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> How good is the tangent?</h2>
+<p>Move the linearisation point and the evaluation speed. The relative error is measured against $F_L|v-v_0|$, the scale of the force change itself, so it says how much of the speed-dependent force the tangent gets wrong.</p>
+<!--demo:force-->
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> Three ways the model is deliberately imperfect</h2>
+<ul>
+<li><strong>The dropped term.</strong> The omitted $(F_L/m)(v_A-v_0)$ is a bias proportional to the leader's departure from {{v:vlin}} m/s. The observer of lesson 7 inherits it, and it is one of the three sources of the observer's error during cruise.</li>
+<li><strong>No gear shifting and an extrapolated engine map.</strong> In the source-style profiles the leader reaches {{v:top_speed}} m/s and beyond. The nonlinear follower saturates at the force balance and falls kilometres behind; the linear follower has no such ceiling. This is why the realistic profiles ({{v:v0}} to {{v:v_cruise}} m/s) are used for the comparisons.</li>
+<li><strong>The sign of $G$.</strong> In the error coordinates the input gain is negative. A transfer function written with a positive gain and combined with the usual $1/(1+PC)$ describes positive feedback, which is the sign error of errata E4 and E5, revisited in lesson 8.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>2.1 Why does $F_L$ come out positive even though drag opposes motion?</summary><div><details class="solution"><summary>Show the solution</summary><p>$F_L$ is defined as minus the slope of the net force with speed. Drag grows with speed, so the force slope is negative and $F_L>0$: a faster car is pulled back harder.</p></details></div></details>
+<details class="exercise"><summary>2.2 Hold the lowest command $u=-1.2$ at {{v:vlin}} m/s. What is the initial deceleration?</summary><div><details class="solution"><summary>Show the solution</summary><p>$a=\text{net force}/m={{v:net_force}}\ \text{N}/{{v:m}}\ \text{kg}={{v:accel_full_brake}}$ m/s², about {{v:lowest_g}} g. A leader braking at {{v:a_brake_neg}} m/s² (the realistic profile) is within reach; {{v:a_low_neg}} m/s² ($-g/2$, the edge of the disturbance interval) is also within reach, as long as nothing else limits the brakes.</p></details></div></details>
+<details class="exercise"><summary>2.3 In the explorer, linearise at {{v:vlin}} m/s and evaluate at 35 m/s. Is the linear force larger or smaller in magnitude than the true one, and why does it matter for a leader that cruises at 30 m/s?</summary><div><details class="solution"><summary>Show the solution</summary><p>The tangent is a straight line while the true force curves with $v^2$ drag and the engine parabola, so it departs visibly: use the explorer to read the percentage. The consequence is that a controller designed on the {{v:vlin}} m/s model is evaluated in lessons 9 and 10 on the nonlinear model, which is the honest test.</p></details></div></details>
+<details class="exercise"><summary>2.4 (Advanced) Show that dropping the term $(F_L/m)(v_A-v_0)$ is the same as assuming the follower's speed deviation equals $-\dot e$ with $v_A=v_0$.</summary><div><details class="solution"><summary>Show the solution</summary><p>With $v_A=v_0$ we have $v_B-v_0=-\dot e$, so $a_B=(F_L\dot e+G_L u)/m$ and $\ddot e=a_A-a_B=a_A-(F_L/m)\dot e-(G_L/m)u$, exactly the reduced model. For $v_A\ne v_0$ the full expression keeps $(F_L/m)(v_A-v_0)$ as a constant force-like bias; an integrator can absorb a constant one, but not a bias that changes as the leader accelerates.</p></details></div></details>
+</section>

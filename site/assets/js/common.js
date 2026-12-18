@@ -76,5 +76,9 @@ export function interpT(t, ts, ys) {
 export const collided = c => c.end && c.end.reason === "collision";
 
 // One site-wide definition of the distances (used on every page that shows a gap).
-export const GAP_DEF = "Spacing is measured front bumper to front bumper. The bumper gap is the free distance from the leader's rear bumper to the follower's front bumper: bumper gap = spacing \u2212 4.5 m vehicle length (assumed). The controllers regulate the spacing; the error is e = spacing \u2212 desired spacing (positive: farther than desired).";
+export const gapDef = len => `Spacing is measured front bumper to front bumper. The bumper gap is the free distance from the leader's rear bumper to the follower's front bumper: bumper gap = spacing \u2212 ${len} m vehicle length (assumed). The controllers regulate the spacing; the error is e = spacing \u2212 desired spacing (positive: farther than desired).`;
+export const vehicleLength = () => Number(document.getElementById("gap-def")?.dataset.len);   // from data (runs/index.json), written into the page by the build
 export const spacingText = (spacing, L) => `${fmt(spacing, 0)} m spacing (${fmt(spacing - L, 1)} m bumper gap)`;
+
+// numbers the prose mentions (scenario sizes, assumed lengths, tolerances...): generated from the configs into data/constants.json and stamped into every page by the build
+export const K = (() => { try { return JSON.parse(document.getElementById("constants").textContent); } catch { return {}; } })();

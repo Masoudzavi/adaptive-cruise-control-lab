@@ -6,11 +6,15 @@ The original specification (report section 1.1.5) is stated for an **unknown CON
 
 Target time constant tau = 4.66 s. Tolerance for a 'met' verdict: +/-10 % (assumed; the source gives none). No-overshoot tolerance: opposite excursion <= 1e-06 of the peak (numerical zero).
 
-| Controller | R1 no overshoot | opposite excursion / peak | R2a dominant-pole tau | slowest pole tau [s] | R2b t63 after peak [s] | R2b verdict (10 % / 25 %) |
-|---|---|---:|---|---:|---:|---|
-| pid_ideal_rate | met | 0.0000 | met | 4.658 | 6.19 | not met / not met |
-| pid_obs | met | 0.0000 | met | 4.658 | 6.23 | not met / not met |
-| lqr_obs | not met | 0.0397 | not met | 4.108 | 5.19 | not met / met |
+| Controller | R1 no overshoot (no sign reversal) | opposite-sign excursion / peak (complete response) | same-sign rebound / peak | sign reversals | R2a modal tau [s] | R2b peak-to-37 % response [s] | R2b verdict (10 % / 25 %) |
+|---|---|---:|---:|---:|---:|---:|---|
+| pid_ideal_rate | met | 0.0000 | 0.0000 | 0 | 4.658 | 6.19 | not met / not met |
+| pid_obs | met | 0.0000 | 0.0000 | 0 | 4.658 | 6.23 | not met / not met |
+| lqr_obs | not met | 0.0397 | 0.0000 | 4 | 4.108 | 5.19 | not met / met |
 
-R2a is the asymptotic decay rate (slowest closed-loop pole). R2b is the report's own measurement definition (time from the peak of |e| until |e| <= 37 % of the peak).
-They differ because the response is a sum of exponentials: the tail decays with tau, but the peak-to-37 % time includes the faster modes.
+**Definitions adopted for this reconstruction.** The original report states its requirements in words; the measurement details below are the operational definitions of the Q2 script, adopted here and labelled as such. The report's wording does not uniquely fix every detail.
+
+- **Modal time constant** tau_modal = -1 / Re(lambda_dominant): the asymptotic decay rate of the slowest closed-loop pole.
+- **Peak-to-37 % response time** (Q2 script): the elapsed time from the peak of |e| until |e| first falls to 37 % of that peak or less, for a constant leader acceleration at an end of the stated interval.
+- These are different quantities. The response is a sum of several exponentials: the tail decays with tau_modal, while the peak-to-37 % time depends on the whole transient, including the amplitudes of the faster modes. They are not mathematically identical.
+- **No overshoot** is judged on the complete response: opposite-sign excursion, same-sign rebound and sign reversals are reported separately; samples within the numerical tolerance of zero are ignored.

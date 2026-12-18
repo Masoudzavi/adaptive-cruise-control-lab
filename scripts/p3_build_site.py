@@ -12,12 +12,16 @@ SITE = ROOT / "site"
 sys.path.insert(0, str(ROOT / "scripts"))
 from lessons_content import LESSONS  # noqa: E402
 
-NAV = [("index.html", "Home", "home"), ("lab.html", "Lab", "lab"), ("frequency.html", "Frequency", "freq"), ("replay.html", "Replay and errata", "replay"),
-       ("robustness.html", "Robustness", "rob"), ("lessons/index.html", "Lessons", "lessons"), ("method.html", "Method", "method")]
+NAV = [("index.html", "Home", "home"), ("lessons/index.html", "Lessons", "lessons"), ("labs/index.html", "Labs", "labs"), ("gallery.html", "Gallery", "gallery"),
+       ("reference.html", "Reference", "ref")]
+REF_KEYS = {"lab", "freq", "rob", "replay", "method", "ref"}   # Runs, Frequency, Robustness, Replay and errata, Method all live under Reference
 
 
 def head(title, key, base):
-    nav = "\n".join(f'<a href="{base}{h}"{" aria-current=\"page\"" if k == key else ""}>{t}</a>' for h, t, k in NAV)
+    main = '<main id="main" class="flow">' if key == "home" else '<main id="main" class="wrap">'
+    cur = "ref" if key in REF_KEYS else key
+    current = ' aria-current="page"'
+    nav = "\n".join(f'<a href="{base}{h}"{current if k == cur else ""}>{t}</a>' for h, t, k in NAV)
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -38,7 +42,7 @@ def head(title, key, base):
 </nav>
 <button id="theme-toggle" class="btn theme-btn" type="button">Theme</button>
 </div></header>
-<main id="main" class="wrap">
+{main}
 '''
 
 
@@ -91,7 +95,7 @@ PAGES["lab.html"] = ("Lab", "lab", "lab.js", NOSCRIPT + '''<h1>Lab</h1>
 </section>
 <section aria-labelledby="wi">
 <h2 id="wi">What if? <span class="chip">precomputed</span></h2>
-<p class="muted">Each slider moves along a grid of runs that were already simulated (realistic stop, 15 m spacing, nonlinear model) and shows the result in the view below. One parameter changes at a time; the other sliders reset.</p>
+<p class="muted">Each slider moves along a grid of runs that were already simulated (realistic stop, {{v:gap_short}} m spacing, nonlinear model) and shows the result in the view below. One parameter changes at a time; the other sliders reset.</p>
 <div class="whatif" id="whatif-controls"></div>
 <div class="controls"><button class="btn" type="button" id="whatif-reset" disabled>Reset what-if</button></div>
 <p id="whatif-msg" class="note" role="status"></p>
@@ -99,7 +103,7 @@ PAGES["lab.html"] = ("Lab", "lab", "lab.js", NOSCRIPT + '''<h1>Lab</h1>
 <section aria-label="Run replay"><div id="lab-view"></div></section>
 ''')
 PAGES["frequency.html"] = ("Frequency", "freq", "frequency.js", NOSCRIPT + '''<h1>Frequency domain</h1>
-<div class="banner"><span>LEVEL 2 · LINEAR MODEL AT 20 m/s</span><span class="sub">Correct feedback sign. The original scripts used the wrong sign (errata E4, E5).</span></div>
+<div class="banner"><span>LEVEL 2 · LINEAR MODEL AT {{v:vlin}} m/s</span><span class="sub">Correct feedback sign. The original scripts used the wrong sign (errata E4, E5).</span></div>
 <p class="muted">Three loops: the matched PID with an observer-estimated rate, the LQR with the same observer, and the PID with an ideal derivative (a reference that no matched controller can implement).</p>
 <div class="card"><h2>Conditional stability</h2><p>All three loops have a <strong>lower</strong> gain margin only: they are stable for every loop gain above k_min and unstable below it, with no upper limit in the linear model. For the ideal PID, k_min follows from the Routh condition <code>(m kI/kP − F_L)/(G_L kD)</code>; the LQR value follows from Hurwitz minors. Both are tested against python-control.</p></div>
 <section aria-labelledby="mt"><h2 id="mt">Margins</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Margins table"><table id="margins-table"></table></div>
@@ -115,7 +119,7 @@ PAGES["replay.html"] = ("Replay and errata", "replay", "replay.js", NOSCRIPT + '
 <section aria-labelledby="r2"><h2 id="r2">Saved values vs this replay</h2><div class="table-scroll" role="region" tabindex="0" aria-label="Replay gates table"><table id="gates"></table></div></section>
 <section aria-labelledby="r3"><h2 id="r3">Why the source-style profiles break the nonlinear follower</h2><p id="topspeed-text"></p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Source-style profiles table"><table id="topspeed-table"></table></div>
-<p class="note">The leader exceeds this speed in the source-style profiles, so the follower saturates and falls roughly 1.5 to 2.5 km behind; the linear model has no such ceiling.</p></section>
+<p class="note">The leader exceeds this speed in the source-style profiles, so the follower saturates and falls behind by the distances in the table above; the linear model has no such ceiling.</p></section>
 <section aria-labelledby="r4"><h2 id="r4">Errata of the original scripts</h2><div id="errata"></div></section>
 ''')
 PAGES["robustness.html"] = ("Robustness", "rob", "robustness.js", NOSCRIPT + '''<h1>Robustness</h1>
@@ -135,11 +139,11 @@ PAGES["method.html"] = ("Method", "method", "method.js", NOSCRIPT + '''<h1>Metho
 <div class="table-scroll" role="region" tabindex="0" aria-label="Parameters table" style="max-height:480px;overflow:auto"><table id="params"></table></div></section>
 <section aria-labelledby="m5"><h2 id="m5">Limits</h2><ul>
 <li id="limits-top"></li>
-<li>The corrected linear model is valid near 20 m/s only; the source-style profiles leave that range.</li>
+<li>The corrected linear model is valid near {{v:vlin}} m/s only; the source-style profiles leave that range.</li>
 <li>Vehicle length, standstill gap, realistic-profile timings, sweep grids and the brake-limit radius are assumptions, tagged "assumed".</li>
 <li>The shared observer is built on the linear model and is biased when the leader accelerates and at standstill (see lesson 6).</li>
 <li>Level 3 uses an extrapolated engine torque curve and no gear shifting.</li></ul></section>
-<section aria-labelledby="m6"><h2 id="m6">Credits</h2><p>All code in this repository was written by Claude (AI). Third-party libraries are listed in <code>THIRD_PARTY.md</code>. The contribution statement is for the author to write.</p></section>
+<section aria-labelledby="m6"><h2 id="m6">Credits</h2><p>Third-party libraries and fonts are listed in <code>THIRD_PARTY.md</code>. The original study is Masoud Esmaeili's; how the software reconstruction was done is described in the <a href="https://github.com/Masoudzavi/adaptive-cruise-control-lab/blob/main/docs/DEVELOPMENT.md" rel="noopener">development notes</a>.</p></section>
 ''')
 
 
@@ -152,14 +156,17 @@ def run_lesson(n):
 
 
 def lesson_checks(outs, F, rob, errata):
-    o4 = outs[4].splitlines()
+    """The prose of the lessons makes claims; the build fails if the generated output does not support them."""
+    o4 = outs["lesson_04.py"].splitlines()
     sat = [float(re.search(r"input limit\s+([0-9.]+) s", l).group(1)) for l in o4]
     iae = [float(re.search(r"IAE\s+([0-9.]+)", l).group(1)) for l in o4]
     assert sat[1] > sat[0] and iae[1] > iae[0], "lesson 4 claim (anti-windup helps) not supported by the output"
-    assert all(r["collisions"] == 0 for r in rob if r["category"] not in ("braking",) and r["scenario"].startswith("realistic")), "lesson 9 claim"
+    assert all(r["collisions"] == 0 for r in rob if r["category"] not in ("braking",) and r["scenario"].startswith("realistic")), "lesson 10 claim"
     assert any(r["collisions"] > 0 for r in rob if r["category"] == "braking")
-    m = re.findall(r"min bumper gap\s+([0-9.]+)", outs[8])
-    assert float(m[1]) > float(m[0]), "lesson 8 expects LQR+observer to keep more room"
+    m = re.findall(r"min bumper gap\s+([0-9.]+)", outs["lesson_09.py"])
+    assert float(m[1]) > float(m[0]), "lesson 9 expects LQR+observer to keep more room"
+    assert "not met" in outs["lesson_03b.py"] and "met" in outs["lesson_03b.py"], "lesson 3 verdicts missing"
+    assert re.search(r"too pessimistic", outs["lesson_06.py"]), "lesson 6 output changed"
     return True
 
 
@@ -170,33 +177,19 @@ def main():
     errata = {e["id"]: e for e in json.loads((data / "errata.json").read_text(encoding="utf8"))}
     O = json.loads((data / "observer.json").read_text(encoding="utf8"))
     bias = f'{max(w["max_abs_error_mps"] for w in O["windows"] if w["controller"] == "lqr_obs" and w["name"].startswith("after")):.1f}'
-    outs = {l["n"]: run_lesson(l["n"])[1] for l in LESSONS}
+    import p3d_build
+    outs = {n: p3d_build.run_script(n)[1] for n in ("lesson_04.py", "lesson_09.py", "lesson_03b.py", "lesson_06.py")}
     lesson_checks(outs, F, rob, errata)
     for fn, (title, key, js, body) in PAGES.items():
-        (SITE / fn).write_text(head(title, key, "") + body + foot(js, ""), encoding="utf8")
-    (SITE / "lessons").mkdir(exist_ok=True)
-    idx = ['<h1>Lessons</h1>', '<p class="lead">Ten short lessons, about 15 minutes each. Every lesson has a runnable script in <code>lessons/</code>; its printed output is captured below the code by the site build. Each ends with a common mistake taken from the errata.</p>', '<ol class="findings" style="list-style:none;padding:0">']
-    for l in LESSONS:
-        idx.append(f'<li class="card"><h2><a href="lesson-{l["n"]:02d}.html">{l["n"]}. {html.escape(l["title"])}</a></h2><p>{html.escape(l["goal"])}</p><span class="chip">{l["level"]}</span></li>')
-    idx.append("</ol>")
-    (SITE / "lessons" / "index.html").write_text(head("Lessons", "lessons", "../") + "\n".join(idx) + foot("stub.js", "../"), encoding="utf8")
-    for l in LESSONS:
-        code, out = run_lesson(l["n"])
-        e = errata[l["errata"]]
-        script = (f'<pre class="code" tabindex="0" aria-label="Code of lesson {l["n"]}"><code>{html.escape(code)}</code></pre>'
-                  f'<p class="small muted">Run it yourself: <code>python lessons/lesson_{l["n"]:02d}.py</code>. Output captured by the site build:</p>'
-                  f'<pre class="out" tabindex="0" aria-label="Output of lesson {l["n"]}">{html.escape(out)}</pre>')
-        b = l["body"].replace("{script}", script).replace("{threshold}", html.escape(F["brake_threshold"]["text"])).replace("{bias}", bias)
-        fig = f'<div id="figure" data-figure="{l["figure"]}"></div>' if l["figure"] else '<p class="note">Open the <a href="../lab.html">Lab</a> to see this on a real run.</p>'
-        qa = "".join(f"<details class=\"errata\"><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in l["qa"])
-        prev = f'<a class="btn" href="lesson-{l["n"] - 1:02d}.html">← Lesson {l["n"] - 1}</a>' if l["n"] > 1 else '<a class="btn" href="index.html">All lessons</a>'
-        nxt = f'<a class="btn primary" href="lesson-{l["n"] + 1:02d}.html">Lesson {l["n"] + 1} →</a>' if l["n"] < 10 else '<a class="btn" href="../method.html">Method and verification</a>'
-        page = (f'<p class="muted small">Lesson {l["n"]} of 10 · about 15 minutes · <span class="chip">{l["level"]}</span></p><h1>{html.escape(l["title"])}</h1>'
-                f'<p class="lead"><strong>Goal:</strong> {html.escape(l["goal"])}</p><p class="glossary" id="gap-def"></p>{b}{fig}'
-                f'<div class="mistake"><h3>Common mistake ({e["id"]}, from the errata)</h3><p>{html.escape(e["finding"])}</p><p class="small muted">Effect: {html.escape(e["effect"])}</p></div>'
-                f'<h2>Check yourself</h2>{qa}<div class="lesson-nav">{prev}{nxt}</div>')
-        (SITE / "lessons" / f"lesson-{l['n']:02d}.html").write_text(head(f'Lesson {l["n"]}', "lessons", "../") + page + foot("lesson.js", "../"), encoding="utf8")
-    print("built", len(PAGES) + 1 + len(LESSONS), "pages")
+        (SITE / fn).write_text(head(title, key, "") + p3d_build.expand_page(body) + foot(js, ""), encoding="utf8")
+    import p3e_pages
+    (SITE / "index.html").write_text(head("Home", "home", "") + NOSCRIPT + p3e_pages.index_body().replace("{b}", "") + foot("home.js", ""), encoding="utf8")
+    (SITE / "reference.html").write_text(head("Reference", "ref", "") + p3e_pages.reference_body() + foot("stubroot.js", ""), encoding="utf8")
+    (SITE / "gallery.html").write_text(head("Research Gallery", "gallery", "") + p3e_pages.gallery_body().replace("{b}", "") + foot("stubroot.js", ""), encoding="utf8")
+    nmath = p3d_build.build(head, foot)
+    import facts
+    facts.stamp_vehicle_length()
+    print("built", len(PAGES) + 1 + 10 + 5, "pages;", nmath, "formulas typeset")
 
 
 if __name__ == "__main__":

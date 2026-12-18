@@ -68,8 +68,9 @@ def test_net_force_vs_brake_force_wording(ctx):
     chain = json.load(open(ROOT / "results" / "p3c_verification.json"))["actuator_chain"]
     assert chain["brake_actuator_force_at_min_command_N"] == pytest.approx(-5319.5, abs=0.1)
     assert chain["net_force_at_v_lin_and_min_command_N"] == pytest.approx(-5617.3, abs=0.1)
-    assert "net" in sd.threshold_text({"pid_obs": {"tolerance": 5e-4, "collides_up_to": 0.5, "no_collision_from": 0.6},
-                                       "lqr_obs": {"tolerance": 5e-4, "collides_up_to": 0.5, "no_collision_from": 0.6}}).lower()
+    txt = sd.threshold_text({"pid_obs": {"tolerance": 5e-4, "collides_up_to": 0.5, "no_collision_from": 0.6},
+                             "lqr_obs": {"tolerance": 5e-4, "collides_up_to": 0.5, "no_collision_from": 0.6}}, sd.lowest_command_forces(ctx))
+    assert "net" in txt.lower() and f"{chain['net_force_at_v_lin_and_min_command_N']:.0f}" in txt and f"{chain['brake_actuator_force_at_min_command_N']:.0f}" in txt
 
 
 # ------------------------------------------------------------------ 4.5 metrics

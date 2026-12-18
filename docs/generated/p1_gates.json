@@ -1,23 +1,23 @@
 [
  {
-  "gate": "PID standard IAE (ode45-like, rtol 1e-7)",
+  "gate": "PID standard IAE vs saved MATLAB (Python replay, ode45-like, rtol 1e-7)",
   "measured": 31.558137514841928,
-  "reference": 31.5579,
-  "tolerance": 0.0005,
+  "reference": 31.56,
+  "tolerance": "rounded to 2 dp",
   "pass": true
  },
  {
-  "gate": "PID standard IAE (converged integral)",
+  "gate": "PID standard IAE vs saved MATLAB (Python replay, converged integral)",
   "measured": 31.5578932374553,
-  "reference": 31.5579,
-  "tolerance": 5e-05,
+  "reference": 31.56,
+  "tolerance": "rounded to 2 dp",
   "pass": true
  },
  {
-  "gate": "PID standard peak \\|u\\|",
+  "gate": "PID standard peak \\|u\\| vs saved MATLAB (Python replay)",
   "measured": 0.9043619858318822,
   "reference": 0.9044,
-  "tolerance": 5e-05,
+  "tolerance": "rounded to 4 dp",
   "pass": true
  },
  {
@@ -35,9 +35,9 @@
   "pass": true
  },
  {
-  "gate": "(negative) intended profile IAE",
+  "gate": "(negative) intended profile IAE, Python replay",
   "measured": 29.096355864684767,
-  "reference": 31.5579,
+  "reference": 31.56,
   "tolerance": null,
   "pass": true
  },
@@ -49,10 +49,10 @@
   "pass": true
  },
  {
-  "gate": "Q2 stop max \\|e\\| [m]",
+  "gate": "Q2 stop max \\|e\\| [m] vs saved MATLAB (Python replay)",
   "measured": 4.945735959518027,
-  "reference": 4.94574,
-  "tolerance": 5e-06,
+  "reference": 4.946,
+  "tolerance": "rounded to 3 dp",
   "pass": true
  },
  {

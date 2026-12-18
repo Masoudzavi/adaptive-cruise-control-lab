@@ -1,4 +1,4 @@
-# CI for the private repo. Not yet run on GitHub (nothing is pushed). GitHub Pages deployment is a P4 step, only when the repo goes public.
+# CI: installs the exact versions in requirements.lock, then runs the full test suite. (Pages deployment is a release step, not part of CI.)
 name: ci
 on:
   push:
@@ -13,8 +13,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the student-ID check scans the complete history
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[test]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node --version
+      - run: python -m pip install -r ${{ matrix.python == '3.11' && 'requirements-py311.lock' || 'requirements.lock' }}
+      - run: python -m pip install --no-deps -e .
       - run: python -m pytest -q
+        env:
+          # the single secret STUDENT_ID_PATTERN (Settings > Secrets and variables > Actions) is a literal string; it is never printed.
+          # Empty on forks and until it is configured: the test then reports itself as UNAVAILABLE (skipped), which is not a pass.
+          STUDENT_ID_PATTERN: ${{ secrets.STUDENT_ID_PATTERN }}

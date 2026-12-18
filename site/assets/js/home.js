@@ -33,7 +33,8 @@ async function main() {
     view: d => ({ gap_m: d.gap_m }), desiredBumperGap: d => d.gap_m - idx.vehicle_length_m,
   });
   view.setData(run, { tEnd: T1 });
-  $("#home-note").textContent = "The leader brakes at −3 m/s² (assumed) from t = 45 s. Cars are schematic; the scale bar and numbers are exact.";
+  { const vA = run.leader.vA, t = run.t, i = vA.findIndex((v, k) => k > 0 && v < vA[k - 1] - 1e-9);   // braking onset and rate read from the data
+    $("#home-note").textContent = `The leader brakes at ${fmt(vA[i] - vA[i - 1] > 0 ? 0 : (vA[i] - vA[i - 1]) / (t[i] - t[i - 1]), 1)} m/s² (assumed) from t = ${fmt(t[i - 1], 0)} s. Cars are schematic; the scale bar and numbers are exact.`; }
   if (!reducedMotion()) view.play();
 
   const f1 = F.realistic_stop_pid_vs_lqr, f2 = F.brake_threshold, f3 = F.reversing_leader_replay;
@@ -43,11 +44,11 @@ async function main() {
     el("div", { class: "big", text: `${fmt(f1.pid_obs.min_bumper_gap_m)} m vs ${fmt(f1.lqr_obs.min_bumper_gap_m)} m` }),
     el("p", { text: `Smallest bumper gap, PID vs LQR + observer (${better} keeps more room). Largest distance error: ${fmt(f1.pid_obs.max_abs_e_m)} m vs ${fmt(f1.lqr_obs.max_abs_e_m)} m. ${Object.values(f1.collision).some(Boolean) ? "At least one collides." : "Neither collides."}` }),
     el("p", { class: "small muted", text: f1.note }));
-  const mid = c => ((f2.per_controller[c].collides_up_to + f2.per_controller[c].no_collision_from) / 2) * 100;
+  const br = c => f2.per_controller[c], fc = f2.forces_at_lowest_command;
   const c2 = card(el("h3", { text: "Where collisions begin" }),
-    el("div", { class: "big", text: `${fmt(mid("pid_obs"), 1)}% / ${fmt(mid("lqr_obs"), 1)}%` }),
-    el("p", { text: "of the default braking authority is the level below which the run collides (PID / LQR + observer), for the realistic stop at a 15 m desired gap." }),
-    el("p", { class: "small muted", text: `Found by bisection, resolution ${fmt(f2.per_controller.pid_obs.tolerance * 100, 2)} percentage points. At the lowest command the brake actuator force is −5319 N; the net force at 20 m/s, after 298 N of resistance, is −5617 N (both derived).` }));
+    el("div", { class: "big", text: `${fmt(br("pid_obs").collides_up_to, 4)} · ${fmt(br("lqr_obs").collides_up_to, 4)}` }),
+    el("p", { text: `Fraction of the default braking authority at or below which the run collides (PID · LQR + observer), realistic stop, ${fmt(f2.gap_m, 0)} m desired gap. PID: collides at ${fmt(br("pid_obs").collides_up_to, 4)} or less, not at ${fmt(br("pid_obs").no_collision_from, 4)} or more. LQR: collides at ${fmt(br("lqr_obs").collides_up_to, 4)} or less, not at ${fmt(br("lqr_obs").no_collision_from, 4)} or more.` }),
+    el("p", { class: "small muted", text: `Found by bisection; the bracket is ${fmt(br("pid_obs").tolerance, 4)} wide. At the lowest command the brake actuator force is ${fmt(fc.actuator_N, 0)} N; the net force at the linearisation speed, after ${fmt(fc.resistance_N, 0)} N of resistance, is ${fmt(fc.net_N, 0)} N (both derived).` }));
   const c3 = card(el("h3", { text: "Historical replay: a reversing leader" }),
     el("div", { class: "big", text: `${fmt(f3.leader_min_speed_mps, 1)} m/s` }),
     el("p", { text: `The original PID script, run as written, drives the leader backwards (follower ${fmt(f3.follower_min_speed_mps, 1)} m/s) because two profile masks overlap (errata ${f3.errata}).` }),

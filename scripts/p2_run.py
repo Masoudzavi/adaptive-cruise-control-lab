@@ -75,7 +75,7 @@ def main():
     (OUT / "top_speed.json").write_text(json.dumps(ex.top_speed_check(ctx, [r for r, _ in mat]), indent=2), encoding="utf8")
     (OUT / "margins.json").write_text(json.dumps(margins, indent=2), encoding="utf8")
 
-    cfg_hash = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "configs").glob("*.yaml"))}
+    cfg_hash = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in sorted((ROOT / "configs").glob("*.yaml"))}
     manifest = {"git_commit": git("rev-parse", "HEAD"), "git_dirty": bool(git("status", "--porcelain", "--", ".", ":!results")),
                 "python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__, "control": control.__version__,
                 "config_sha256": cfg_hash, "matrix_runs": len(mat), "robustness_runs": len(rob), "dt_s": ctx.m("dt"),

@@ -1,11 +1,9 @@
-"""Lesson 10: replay the original profile as written, and what a test of it looks like."""
-from acc_lab import experiments as ex, scenarios as S
-from acc_lab.replay import replay_pid
+"""Lesson 9: robustness to weaker braking."""
+from acc_lab import experiments as ex
+from acc_lab.site_data import run_case
 
 ctx = ex.Context.load()
-for as_written in (True, False):
-    r = replay_pid(S.pid_standard(as_written), ctx.gains, ctx.lin, ctx.veh.m, 1.2, 0.1)
-    print(f"{'as written' if as_written else 'intended  '}: leader min speed {round(float(r.vA.min()), 3) + 0.0:8.3f} m/s, follower min speed {round(float(r.vB.min()), 3) + 0.0:8.3f} m/s")
-# a negative case: the test must be able to fail
-ok_as_written = abs(replay_pid(S.pid_standard(False), ctx.gains, ctx.lin, ctx.veh.m, 1.2, 0.1).vA.min() - (-39.24)) < 5e-3
-print("the intended profile does NOT reproduce the saved leader minimum:", not ok_as_written)
+for scale in (1.0, 0.7, 0.5, 0.35):
+    for c in ("pid_obs", "lqr_obs"):
+        m = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, brake_scale=scale, T_end=70.0)[1]
+        print(f"brake scale {scale:4.2f}  {c:8s} min bumper gap {m['min_bumper_gap_m']:6.2f} m  collision: {m['collision']}")

@@ -1,0 +1,55 @@
+<!--meta {"title":"Observers","goal":"Estimate the rate of the gap from the gap alone, derive the exact equation that the estimation error obeys, and explain with numbers why the error grows when the model is wrong.","level":"Levels 2 and 3","minutes":60,"source":"Author's HW8 report, section 1.4 (observer design) and the observer block of both MATLAB scripts (poles at -2 and -6, gain L).","errata":"E11","python":"acc_lab.observer.Observer, acc_lab.verification.observer_error_analysis","tests":"tests/test_p3c.py (error decomposition, sign), tests/js/check_numeric.mjs (observer gain and the standstill error)"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> Run a copy of the car in the computer</h2>
+<p>In this experiment the measurement model provides only the spacing: the controller wants its rate, and relative velocity is reconstructed by the observer. (Real automotive sensors can also measure relative velocity; the gap-only constraint is a deliberate information limit of the matched comparison.) An <strong>observer</strong> is a software copy of the car that is driven by the same commands. If the copy's predicted gap drifts away from the measured gap, the difference nudges the copy back. The copy's internal rate then becomes a usable estimate of the rate we cannot measure.</p>
+{{fig:observer}}
+<p>Everything depends on the copy being right. Where the real car behaves differently from the model, the estimate is wrong, and the controller, which trusts it, is wrong with it. The laboratory shows where.</p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> The error obeys its own equation</h2>
+<p>Use the two-state model $z=(e,\dot e)$ with $\dot z=A_oz+B_ou$ and measurement $y=C_oz=e$, where</p>
+$$A_o=\begin{pmatrix}0&1\\0&-F_L/m\end{pmatrix},\quad B_o=\begin{pmatrix}0\\-G_L/m\end{pmatrix},\quad C_o=(1\ \ 0).$$
+<p>The observer is $\dot{\hat z}=A_o\hat z+B_ou+L(y-C_o\hat z)$. Choose $L$ so that $A_o-LC_o$ has poles at $-2$ and $-6$ (fast compared with the control loop): $L=[{{v:Lg1}},\ {{v:Lg2}}]^{\mathsf T}$.</p>
+<p><strong>Sign convention, used everywhere on this site:</strong></p>
+$$\tilde z \;=\; z-\hat z\qquad(\text{error}=\text{TRUE}-\text{ESTIMATE}).$$
+<p>The real car does not follow the two-state model exactly. Whatever the two-state model misses is collected in one signal, the <strong>unmodelled term</strong></p>
+$$\delta(t)=\ddot e+\frac{F_L}{m}\dot e+\frac{G_L}{m}u .$$
+<p>Subtract the observer from the true system. The input cancels exactly, and what is left is</p>
+$$\dot{\tilde z}=(A_o-LC_o)\,\tilde z+\begin{pmatrix}0\\1\end{pmatrix}\delta(t).$$
+<p>This is a stable linear system driven by $\delta$. For a constant $\delta$ its steady state is $\tilde z_\infty=-(A_o-LC_o)^{-1}(0,1)^{\mathsf T}\delta$, so the rate error settles at a fraction of $\delta$ that depends only on the pole choice. It is not zero unless $\delta$ is.</p>
+<div class="callout warn"><strong>What $\delta$ is made of</strong>(i) the leader's acceleration $a_A$, unknown to the observer; (ii) the term $(F_L/m)(v_A-v_0)$ that the reduced model drops (lesson 2); (iii) nonlinearity and any mismatch between the commanded and the applied input (the actuator delay, the throttle cap, the brake limit).</div>
+<p><strong>The numbers, measured on the verified run</strong> (nonlinear plant, LQR with observer, realistic stop, {{v:gap_short}} m):</p>
+<ul>
+<li><strong>cruise</strong> (leader at constant speed): largest error {{v:obs_cruise}} m/s;</li>
+<li><strong>leader braking:</strong> {{v:obs_brake}} m/s. Of this, {{v:obs_brake_leader}} m/s is the unknown leader acceleration alone;</li>
+<li><strong>after the leader has stopped:</strong> {{v:obs_stand}} m/s. The follower is at standstill and still commanding the lowest command, so $\delta=(G_L/m)u_{min}={{v:delta_stand}}$ m/s². The rate error (true minus estimate) settles at −{{v:obs_stand_formula}} m/s: the true rate is $0$ and the estimate reads about ${{v:obs_stand_formula}}$ m/s. Physically, a stopped car does not respond to the held braking command as the nominal model predicts: the brake can only hold the car, it cannot push it backwards, so the real acceleration is zero, while the two-state model keeps integrating the commanded deceleration and its predicted rate runs away from the truth. Of the total, {{v:obs_stand_mismatch}} m/s is the nonlinearity and command mismatch.</li>
+</ul>
+<p>The sign check: with $\tilde z=z-\hat z$, a negative steady rate error means the estimate is <em>above</em> the true rate, which is exactly what the replay shows, so derivation, code and plots agree.</p>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> The observer on the verified run</h2>
+<p>The script steps the same observer as the controller does (it is fed the <em>commanded</em> input, with one sample of delay as in the real loop), and prints the largest error in each phase of the run.</p>
+{{code:lesson_07.py}}
+<p>The original observer of the source is preserved unchanged. A variant that knows about standstill would remove the worst bias; it is deliberately <em>not</em> included, because the project reproduces the author's design and reports its limits.</p>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> The observer laboratory</h2>
+<p>Move the observer poles, choose the unmodelled term and watch the error. Faster poles shrink the error but amplify measurement noise: the noise-gain readout shows the price. The last panel replays the verified nonlinear run, so you can compare the analytic error with the measured one.</p>
+<!--demo:observer-->
+<p>Open the laboratory <a href="../labs/observer.html">on its own page</a>.</p>
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> Trade-offs and the separation principle</h2>
+<ul>
+<li><strong>Speed against noise.</strong> The gain $L=(\ell_1,\ell_2)$ is set by the sum and the product of the observer poles. Faster poles raise the gain at high frequency, so more of the gap noise reaches the rate estimate, but by how much depends on the frequency and on the noise model: read the noise-gain curve in the laboratory (the gain from gap noise to estimated rate at the probe frequency), not a rule of proportionality.</li>
+<li><strong>Separation and its limits.</strong> The poles of the combined loop are the union of the controller's and the observer's, so one can be designed independently of the other. The <em>margins</em> do not separate: lesson 8 measures the effect.</li>
+<li><strong>Extended observers.</strong> A disturbance observer that also estimates $\delta$ would remove the bias at the price of a third state, and a standstill-aware design would handle the lowest-command case. These are natural extensions; the project keeps the author's observer to stay faithful to the source.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>7.1 Why does the input $u$ cancel in the error equation?</summary><div><details class="solution"><summary>Show the solution</summary><p>The observer receives the same $u$ as the plant, and both enter through $B_ou$; in the difference $B_ou-B_ou=0$. This is why the error does not depend on the controller at all, only on what the model misses.</p></details></div></details>
+<details class="exercise"><summary>7.2 At standstill the observer reads about ${{v:obs_stand_formula}}$ m/s while the car is stopped. Is that a problem for a controller that uses the rate?</summary><div><details class="solution"><summary>Show the solution</summary><p>Yes, it is a wrong input: the derivative term multiplies a rate that is not real, so the command differs from what the ideal-rate controller would give. The size of the effect is a property of the whole loop, which is why lesson 9 compares the ideal-rate and the observer-based loops side by side instead of assuming the estimate is good enough.</p></details></div></details>
+<details class="exercise"><summary>7.3 Place both observer poles at $-12$ in the laboratory. What changes in the error and in the noise gain?</summary><div><details class="solution"><summary>Show the solution</summary><p>The steady error for a given unmodelled term is $\ell_1\delta/(p_1p_2)$, so it falls when the pole product grows. The noise-gain readout at the probe frequency rises. Compare the two readouts in the laboratory rather than assuming a ratio: the size of the increase depends on the probe frequency and on the transfer function, which is why the trade-off is read from the curve.</p></details></div></details>
+<details class="exercise"><summary>7.4 (Advanced) For a constant $\delta$, find the steady position error and rate error in terms of the observer poles $-p_1,-p_2$.</summary><div><details class="solution"><summary>Show the solution</summary><p>Write $a=F_L/m$ and $L=(\ell_1,\ell_2)^{\mathsf T}$. Then $A_o-LC_o=\begin{pmatrix}-\ell_1&1\\-\ell_2&-a\end{pmatrix}$ with characteristic polynomial $s^2+(\ell_1+a)s+(a\ell_1+\ell_2)$, so $\ell_1+a=p_1+p_2$ and $a\ell_1+\ell_2=p_1p_2$. Setting the derivative to zero: $\tilde e_2=\ell_1\tilde e_1$ and $-\ell_2\tilde e_1-a\tilde e_2+\delta=0$, hence $\tilde e_1=\delta/(p_1p_2)$ and $\tilde e_2=\ell_1\delta/(p_1p_2)$. With $p_1p_2=12$, $\ell_1={{v:Lg1}}$ and $\delta={{v:delta_stand}}$ m/s² this gives −{{v:obs_stand_formula}} m/s for the rate error, the standstill value above.</p></details></div></details>
+</section>

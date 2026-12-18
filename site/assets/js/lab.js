@@ -1,4 +1,4 @@
-import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, GAP_DEF, spacingText, collided } from "./common.js";
+import { $, el, getJSON, fmt, initTheme, initFooter, SERIES, gapDef, spacingText, collided, K } from "./common.js";
 import { RunView } from "./runview.js";
 
 initTheme(); initFooter();
@@ -13,11 +13,11 @@ for (const [k, v] of Object.entries(idx.gaps)) sel.gap.append(el("option", { val
 const DEFAULT = { scn: "realistic_stop", plant: "nonlinear", gap: "gap15" };
 sel.scn.value = DEFAULT.scn; sel.plant.value = DEFAULT.plant; sel.gap.value = DEFAULT.gap;
 const ctrlIds = ["pid_obs", "lqr_obs", "pid_radar"];
-$("#gap-def").textContent = GAP_DEF;
+$("#gap-def").textContent = gapDef($("#gap-def").dataset.len);
 
 // ---------------------------------------------------------------- what-if state (drives the main view)
 const params = [
-  { key: "brake_scale", label: "Braking authority (fraction of default brake gain)", fmtv: v => `${fmt(v, 3)}×` + (Math.abs(v - W.states.report_brake_scale) < 1e-6 ? " (report's −760 N·m at an assumed 0.32 m wheel radius)" : "") },
+  { key: "brake_scale", label: "Braking authority (fraction of default brake gain)", fmtv: v => `${fmt(v, 3)}×` + (Math.abs(v - W.states.report_brake_scale) < 1e-6 ? ` (report's −${K.brake_torque_nm} N·m at an assumed ${K.wheel_radius_m} m wheel radius)` : "") },
   { key: "loop_delay_s", label: "Loop delay (sensor or actuator: equivalent here)", fmtv: v => `${fmt(v, 1)} s` },
   { key: "noise_sigma_m", label: "Gap measurement noise (one random seed shown)", fmtv: v => `σ = ${fmt(v, 2)} m` },
 ];
@@ -47,7 +47,7 @@ const view = new RunView($("#lab-view"), {
       { title: "Spacing error e(t)", ylabel: "e [m]", series: ser("e"), note: eNote, summary: "Spacing error over time for the selected controllers. Positive means farther than desired." },
       { title: "Input u(t)", ylabel: "u (increment)", series: ser("u"), note: uNote, refs: [{ y: idx.u_limits[0], label: `lower limit ${idx.u_limits[0]}` }, { y: idx.u_limits[1], label: `upper limit ${idx.u_limits[1]}` }], summary: "Applied control input over time with its limits." },
       { title: "Speeds", ylabel: "speed [m/s]", series: [{ name: "Leader", color: SERIES.leader.color, dash: SERIES.leader.dash, width: 2, y: d.leader.vA }, ...ser("vB").map(s => ({ ...s, name: s.name + ", follower" }))],
-        refs: nl ? [{ y: top, label: `follower top speed ${fmt(top, 1)} m/s (2nd gear, full throttle)` }] : [], summary: "Leader and follower speeds over time." },
+        refs: nl ? [{ y: top, label: `follower top speed ${fmt(top, 1)} m/s (gear ${K.gear}, full throttle)` }] : [], summary: "Leader and follower speeds over time." },
       { title: "Bumper gap", ylabel: "gap [m]", series: ser("bumper_gap"), refs: [{ y: 0, label: "0 m: collision" }, { y: idx.min_gap_m, label: `${idx.min_gap_m} m: close-gap flag` }], summary: "Bumper gap over time." },
     ];
   },
@@ -56,7 +56,7 @@ const view = new RunView($("#lab-view"), {
 
 function banner(d, wi) {
   const b = $("#banner"); b.replaceChildren(); b.classList.remove("warn");
-  const lvl = d.plant === "nonlinear" ? "LEVEL 3 · NONLINEAR MODEL" : "LEVEL 2 · CORRECTED LINEAR MODEL (valid near 20 m/s)";
+  const lvl = d.plant === "nonlinear" ? "LEVEL 3 · NONLINEAR MODEL" : `LEVEL 2 · CORRECTED LINEAR MODEL (valid near ${K.v_lin_mps} m/s)`;
   b.append(el("span", { text: lvl }), el("span", { class: "sub", text: `${idx.scenarios[d.scenario]}, desired ${spacingText(d.gap_m, L)}. Precomputed, not simulated in your browser.` }));
   if (wi) { b.classList.add("warn"); b.append(el("span", { text: "WHAT-IF (precomputed)" }), el("span", { class: "sub", text: `${wi.label}: ${wi.value}. Other parameters nominal.` })); }
   const vmax = Math.max(...d.leader.vA);
@@ -91,7 +91,7 @@ function syncUi() {
   const on = !!activeParam();
   for (const e of [...Object.values(sel), $("#c-pid_radar")]) e.disabled = on;
   $("#whatif-reset").disabled = !on;
-  $("#whatif-msg").textContent = on ? "What-if active: the run is fixed to the realistic stop at 15 m spacing on the nonlinear model, with PID and LQR + observer. Use Reset to choose another run." : "Move a slider to replay a precomputed what-if run in the view above. Nothing is simulated in your browser.";
+  $("#whatif-msg").textContent = on ? `What-if active: the run is fixed to the realistic stop at ${K.gap_short_m} m spacing on the nonlinear model, with PID and LQR + observer. Use Reset to choose another run.` : "Move a slider to replay a precomputed what-if run in the view above. Nothing is simulated in your browser.";
 }
 params.forEach(p => {
   const vals = W.states[p.key];

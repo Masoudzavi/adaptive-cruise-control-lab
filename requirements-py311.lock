@@ -1,0 +1,23 @@
+# Exact versions for Python 3.11 (resolved with pip --python-version 3.11 --only-binary=:all:; numpy 2.5 and scipy 1.18 need Python 3.12).
+# The results published with this project were generated with requirements.lock (Python 3.12). CI installs this file on the 3.11 jobs.
+colorama==0.4.6; sys_platform == "win32"
+contourpy==1.3.3
+control==0.10.2
+cycler==0.12.1
+fonttools==4.69.1
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+mpmath==1.3.0
+numpy==2.4.6
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyparsing==3.3.4
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.5
+scipy==1.17.1
+sympy==1.14.0
+tzdata==2026.6

@@ -4,13 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acc-lab"
-version = "0.1.0"
+version = "1.0.0"
 description = "Adaptive cruise control lab: simulation-only educational project (not ADAS software)"
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "control", "matplotlib", "pyyaml", "sympy"]
+license = {text = "MIT"}
+dependencies = ["numpy==2.5.5; python_version >= '3.12'", "numpy==2.4.6; python_version < '3.12'", "scipy==1.18.1; python_version >= '3.12'", "scipy==1.17.1; python_version < '3.12'", "control==0.10.2", "matplotlib==3.11.2", "pyyaml==6.0.5", "sympy==1.14.0"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest==9.2.0"]
+site-build = ["pillow==13.0.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

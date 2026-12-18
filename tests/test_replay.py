@@ -15,21 +15,21 @@ def _pid(scn, gains, lin, veh, **kw):
 def test_pid_standard_replay_as_written_matches_saved_output(gains, lin, veh):
     r = _pid(S.pid_standard(True), gains, lin, veh)
     # peak |u| and the reversing leader/follower reproduce the saved figure (ERRATA E1)
-    assert peak_abs(r.u) == pytest.approx(PID_STD_PEAK_U, abs=5e-5)
+    assert round(peak_abs(r.u), 4) == PID_STD_PEAK_U      # same digits as the saved MATLAB print
     assert r.vA.min() == pytest.approx(PID_STD_VA_MIN, abs=5e-3)
     assert r.vB.min() == pytest.approx(PID_STD_VB_MIN, abs=5e-3)
     assert r.vA.max() == pytest.approx(LEADER_PEAKS["pid_standard"], abs=5e-3)
-    # IAE depends on the solver's output grid (trapz on adaptive steps): 4 decimals need a tight tolerance
-    assert iae(r.t, r.e) == pytest.approx(PID_STD_IAE, abs=5e-4)
+    # the saved MATLAB output prints the IAE with 2 decimals: compare our value rounded to the same digits
+    assert round(iae(r.t, r.e), 2) == PID_STD_IAE
 
 
 def test_saved_iae_is_the_converged_integral(gains, lin, veh):
     r = _pid(S.pid_standard(True), gains, lin, veh, rtol=1e-10, atol=1e-12)
-    assert iae(r.t, r.e) == pytest.approx(PID_STD_IAE, abs=5e-5)
+    assert round(iae(r.t, r.e), 2) == PID_STD_IAE
 
 
 def test_intended_profile_does_not_reproduce_the_saved_output(gains, lin, veh):
-    # negative case: replaying the INTENDED profile gives the Research Kit v2 mismatch (IAE ~29.1, peak ~0.80)
+    # negative case: replaying the INTENDED profile does not reproduce the saved output (IAE and peak are far from the saved values)
     r = _pid(S.pid_standard(False), gains, lin, veh)
     assert abs(iae(r.t, r.e) - PID_STD_IAE) > 1.0
     assert abs(peak_abs(r.u) - PID_STD_PEAK_U) > 0.05
@@ -52,7 +52,7 @@ def _q2(scn, lqr_q2, veh):
 
 def test_q2_stop_replay(lqr_q2, veh):
     r = _q2(S.q2_stop(), lqr_q2, veh)
-    assert peak_abs(r.e) == pytest.approx(Q2_STOP_MAXE, abs=5e-6)
+    assert round(peak_abs(r.e), 3) == Q2_STOP_MAXE        # saved MATLAB prints 3 decimals
     assert r.vB.min() == pytest.approx(Q2_STOP_VB_MIN, abs=5e-4)
     assert r.vA.max() == pytest.approx(LEADER_PEAKS["q2_stop"], abs=5e-3)
     assert peak_abs(r.u) == pytest.approx(1.2, abs=1e-9)

@@ -1,0 +1,45 @@
+<!--meta {"title":"Robustness, failure and verification","goal":"Find out where the design breaks, and why you can trust the numbers on this site: reproduce a historical bug, test the tests, and see what a delay, weaker brakes and a collision look like.","level":"Levels 1 to 3","minutes":50,"source":"Author's HW8 report, section 1.6 and the full discussion; both scripts' simulation profiles (the historical replay).","errata":"E1","python":"acc_lab.replay, acc_lab.verification (bisection, local scan), site_data.run_case","tests":"tests/test_replay.py, tests/test_p3c.py (bisection and convergence), tests/browser/check_collision_playback.mjs"} -->
+<section class="layer" id="intuition" data-tag="Intuition">
+<h2><span class="layer-tag">1 · Intuition</span> Every design has an edge</h2>
+<p>A design is good at the conditions it was made for. The useful question is <em>where it stops working</em> and whether you can tell. We look at three edges: <strong>the brakes get weaker</strong>, <strong>an unmodelled delay appears</strong>, and <strong>the leader does something the controller could not have been designed for</strong>. And one more edge, about the code itself: <em>is the program that produced these numbers right?</em></p>
+</section>
+<section class="layer" id="derivation" data-tag="Derivation">
+<h2><span class="layer-tag">2 · Derivation</span> How to find an edge without fooling yourself</h2>
+<p><strong>A threshold by bisection.</strong> Say a scenario collides for brake scale $s_c$ and below and not above. Evaluate at the ends of an interval where the outcome differs and halve the interval until it is narrower than the tolerance. Three checks keep this honest: (i) the result must be the same at different integration steps (it is: identical at $dt=0.02$, $0.01$, $0.005$ s); (ii) the scan around it must show <em>one</em> transition; (iii) the result is labelled local, because it applies to this scenario and these tunings only. The measured thresholds are {{v:thr_pid}} (PID) and {{v:thr_lqr}} (LQR) on a scan from {{v:thr_scan_lo}} to {{v:thr_scan_hi}}.</p>
+<p>After $k$ halvings of a bracket of width $w_0$ the threshold is known to within</p>
+$$\Delta_k=\frac{w_0}{2^{k}},$$
+<p>and the search stops when the bracket is narrower than the tolerance ${{v:tol_tex}}$ set in the code. Starting from a bracket of width {{v:bis_w0}} that takes {{v:bis_n}} halvings ($\approx{{v:bis_res}}$), so the thresholds quoted below are resolved to about that, and the last digit is not meaningful.</p>
+<p><strong>A delay.</strong> The delay margins of lesson 8 are {{v:dm_pid}} s for the PID with observer and {{v:dm_lqr}} s for the LQR with observer: the nominal linear loops stay stable for any delay smaller than that. The actuator in the simulation applies the command with a delay; the verified runs do not approach these margins. A delay larger than the margin does not guarantee a collision, but it does remove the guarantee of stability.</p>
+<p><strong>A leader that outruns the follower.</strong> In the source-style profiles the leader exceeds the speed that the saturated follower can reach. The follower falls behind by about {{v:lag_meas}} m ({{v:lag_pred}} m predicted with no controller at all), a lag the controller cannot remove. The test in the project asserts this prediction, within the stated tolerance, and the assertion can fail.</p>
+<p><strong>The replay.</strong> Level 1 reruns the original scripts exactly as written. The leader profile in the source, as written, produces a leader that reaches about $-39$ m/s (reverse); the intended profile does not. The replay reproduces the saved leader minimum only with the profile <em>as written</em>, which shows the bug is in the source and not in our reproduction. The last script below runs both.</p>
+</section>
+<section class="layer" id="implementation" data-tag="Implementation">
+<h2><span class="layer-tag">3 · Implementation</span> Weaker brakes, and the replay</h2>
+<p>The first script scales the available braking and prints the minimum bumper gap for each controller. The second replays the original leader profile, as written and as intended, and shows that a test of it is able to fail.</p>
+{{code:lesson_10.py}}
+{{code:lesson_10b.py}}
+<div class="callout"><strong>A test that cannot fail proves nothing</strong>The last line of the replay script is a <em>negative control</em>: it checks that the intended profile does not reproduce the saved value. If that line printed the opposite, the replay test above it would be worthless, and the project test suite would flag it.</div>
+</section>
+<section class="layer" id="experiment" data-tag="Experiment">
+<h2><span class="layer-tag">4 · Interactive experiment</span> A delay budget</h2>
+<p>Choose an extra delay and read which loops survive it. Then open the <a href="../robustness.html">Robustness</a> and <a href="../replay.html">Replay</a> pages for the collision playbacks and the historical runs.</p>
+<!--demo:delay-->
+<h3>Where does it break? The failure explorer</h3>
+<p>Choose a braking authority and watch the bumper gap of both controllers. The ✕ marks a collision, where the simulator stops. The second chart is the local boundary, and the tables give the noise and delay experiments.</p>
+<!--demo:robust-->
+</section>
+<section class="layer" id="insight" data-tag="Research insight">
+<h2><span class="layer-tag">5 · Research-level insight</span> What this project does not claim</h2>
+<ul>
+<li><strong>Nothing about a real vehicle.</strong> No sensor model beyond the gap, no friction model beyond rolling and drag, no gear shifting, no tyre limits, no road grade, no other vehicles. The {{v:veh_len}} m vehicle length and the brake scale are assumptions, listed with their owners in the configuration.</li>
+<li><strong>Formal verification.</strong> A bisection result is evidence, not proof. Reachability analysis or a barrier certificate would be the next step for a safety statement; that is a different project.</li>
+<li><strong>Reproducibility.</strong> Every number on this site is produced by a script from a fixed configuration; the tests recompute a sample and fail on drift. What cannot be reproduced from the files in the repository is listed on the Method page, including the original Simulink model.</li>
+</ul>
+</section>
+<section class="layer" id="check" data-tag="Knowledge check">
+<h2><span class="layer-tag">6 · Knowledge check</span> Exercises</h2>
+<details class="exercise"><summary>10.1 The collision threshold is the same at three step sizes. Why does that matter?</summary><div><details class="solution"><summary>Show the solution</summary><p>If it moved with the step size, it would be an artefact of the numerical method rather than a property of the system. Agreement at three steps is evidence it is not.</p></details></div></details>
+<details class="exercise"><summary>10.2 Why is "the nominal delay margin is {{v:dm_pid}} s" not a safety claim?</summary><div><details class="solution"><summary>Show the solution</summary><p>It is a statement about the nominal linear loop without saturation, noise, sampling or model error. The nonlinear simulation and a real car can lose stability earlier.</p></details></div></details>
+<details class="exercise"><summary>10.3 Run the delay demo with a delay of 0.5 s. Which loop fails first?</summary><div><details class="solution"><summary>Show the solution</summary><p>Read the table: the loop with the smallest delay margin fails first, the PID with ideal derivative, whose margin is {{v:dm_ideal}} s.</p></details></div></details>
+<details class="exercise"><summary>10.4 (Advanced) Design a test that would detect the replay bug without reading the source code.</summary><div><details class="solution"><summary>Show the solution</summary><p>Assert physical plausibility on the replayed leader: its minimum speed must be non-negative for a car that is meant to stop. As written the profile gives a large negative speed, so the test fails; on the intended profile it passes. A property test like this survives changes in the profile definition.</p></details></div></details>
+</section>

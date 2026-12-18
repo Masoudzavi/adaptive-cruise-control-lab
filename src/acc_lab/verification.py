@@ -212,11 +212,8 @@ def bisection_convergence(ctx: ex.Context, dts=(0.02, 0.01, 0.005), tol=5e-4) ->
     for dt in dts:
         row = {}
         for c in ex.MATCHED:
-            lo, hi = 0.0, 1.0
-            while hi - lo > tol:
-                mid = 0.5 * (lo + hi)
-                col = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, brake_scale=mid, T_end=ctx.rb("horizon"), dt=dt)[1]["collision"]
-                lo, hi = (mid, hi) if col else (lo, mid)
+            from .site_data import brake_threshold    # the SAME bisection that produces the site's bracket
+            r = brake_threshold(ctx, c, tol=tol, dt=dt); lo, hi = r["collides_up_to"], r["no_collision_from"]
             row[c] = {"collides_up_to": lo, "no_collision_from": hi}
         out["per_dt"][str(dt)] = row
     return out
@@ -249,6 +246,34 @@ def _a_to_e(ctx, Cc: Ctl):
     return Pa * ct.feedback(1, P * C)
 
 
+def response_shape(t, e, tol: float = 1e-6) -> dict:
+    """Shape of a disturbance response e(t) over its COMPLETE record (the response starts at rest and is NOT cut at the peak).
+
+    Samples with |e| <= tol * peak count as numerical zeros (documented tolerance: configs/study.yaml overshoot_tol_rel).
+      opposite_excursion_fraction : largest excursion opposite in sign to the PEAK, anywhere in the complete record (before or after the peak), / peak
+      same_sign_rebound_fraction  : after the peak and before any zero crossing, the largest re-growth of |e| above its running minimum, / peak
+                                    (non-monotone decay WITHOUT a sign change)
+      sign_reversals              : number of sign changes between significant samples
+      oscillatory                 : at least two sign reversals
+    These are different phenomena: a saturation-release bump is typically a same-sign rebound, an overshoot is a sign reversal."""
+    e = np.asarray(e, float).ravel()
+    pk = float(np.max(np.abs(e)))
+    if pk == 0.0:
+        return {"opposite_excursion_fraction": 0.0, "same_sign_rebound_fraction": 0.0, "sign_reversals": 0, "oscillatory": False}
+    sig = np.abs(e) > tol * pk
+    s = np.where(sig, np.sign(e), 0.0)
+    k = int(np.argmax(np.abs(e)))
+    s0 = np.sign(e[k])                       # reference sign: that of the peak
+    opp = float(max(0.0, np.max(-s0 * e)) / pk) if np.any(-s0 * e > tol * pk) else 0.0
+    nz = s[np.nonzero(s)[0]]
+    reversals = int(np.sum(nz[1:] != nz[:-1]))
+    seg = s0 * e[k:]
+    cross = np.nonzero(seg <= tol * pk)[0]
+    seg = seg[: cross[0]] if cross.size else seg
+    rebound = float(np.max(seg - np.minimum.accumulate(seg)) / pk) if seg.size else 0.0
+    return {"opposite_excursion_fraction": opp, "same_sign_rebound_fraction": rebound, "sign_reversals": reversals, "oscillatory": reversals >= 2}
+
+
 def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
     """Original HW8 requirements (report section 1.1.5): for an unknown CONSTANT leader acceleration a_A in [-g/2, +g/3],
     (R1) no overshoot: e never crosses zero; (R2) a desired time constant tau: after the peak of |e|, |e| falls to 37 % of it in about tau.
@@ -259,7 +284,7 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
     tau_t = float(load_config("controllers.yaml")["lqr"]["tau_target"]["value"])   # 4.66 s (Q2 script); the PID design gives 4.658 s
     tol_os, tol_tau = ctx.m("overshoot_tol_rel"), ctx.m("tau_tolerance_rel")
     t = np.linspace(0.0, t_end, 40001)
-    out = {"a_interval_mps2": [-g / 2, g / 3], "tau_target_s": tau_t, "tau_tolerance_rel": tol_tau, "overshoot_tol_rel": tol_os, "controllers": {}}
+    out = {"a_interval_mps2": [-g / 2, g / 3], "t_end_s": t_end, "n_samples": int(t.size), "tau_target_s": tau_t, "tau_tolerance_rel": tol_tau, "overshoot_tol_rel": tol_os, "controllers": {}}
     for name, Cc in _controllers(ctx).items():
         H = _a_to_e(ctx, Cc)
         row = {}
@@ -267,11 +292,12 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
             _, e = ct.forced_response(H, T=t, U=np.full_like(t, a))
             e = np.asarray(e).ravel()
             k = int(np.argmax(np.abs(e)))
-            sgn = np.sign(e[k])
-            opp = float(max(0.0, np.max(-sgn * e[k:])) / abs(e[k]))           # opposite-sign excursion after the peak / peak
+            shape = response_shape(t, e, tol_os)
+            opp = shape["opposite_excursion_fraction"]                      # over the COMPLETE response, not only after the peak
             below = np.nonzero(np.abs(e[k:]) <= 0.37 * abs(e[k]))[0]
-            t63 = float(t[k + below[0]] - t[k]) if below.size else float("nan")
-            row[label] = {"peak_e_m": float(e[k]), "time_of_peak_s": float(t[k]), "opposite_excursion_fraction": opp,
+            t63 = float(t[k + below[0]] - t[k]) if below.size else float("nan")   # Q2 script measure: peak -> first |e| <= 37 % of the peak
+            row[label] = {"peak_e_m": float(e[k]), "time_of_peak_s": float(t[k]), "opposite_excursion_fraction": opp, "same_sign_rebound_fraction": shape["same_sign_rebound_fraction"],
+                          "sign_reversals": shape["sign_reversals"], "oscillatory": shape["oscillatory"],
                           "t63_after_peak_s": t63, "final_abs_e_m": float(abs(e[-1])),
                           "R1_no_overshoot": "met" if opp <= tol_os else "not met",
                           "R2a_dominant_pole_time_constant": "met" if abs(-1.0 / max(Cc.closed_poles().real) - tau_t) <= tol_tau * tau_t else "not met",
@@ -280,7 +306,8 @@ def requirements_assessment(ctx: ex.Context, t_end: float = 400.0) -> dict:
         poles = Cc.closed_poles()
         slow = poles[np.argmax(poles.real)]
         row["slowest_pole"] = [float(slow.real), float(slow.imag)]
-        row["slowest_pole_time_constant_s"] = float(-1.0 / slow.real)
+        row["slowest_pole_time_constant_s"] = float(-1.0 / slow.real)   # tau_modal = -1 / Re(lambda_dominant)
+        row["tau_modal_s"] = row["slowest_pole_time_constant_s"]
         row["all_poles_real"] = bool(np.all(np.abs(poles.imag) < 1e-9))
         out["controllers"][name] = row
     return out
@@ -324,3 +351,24 @@ def overspeed_sweep(ctx: ex.Context, scenario: str = "q2_rolling", his=(0.85, 0.
         pred = saturation_lag_prediction(ctx, hi, a_lead, float(r.vA.max()))
         rows.append({"u_hi": hi, "max_abs_e_simulated_m": float(np.max(np.abs(r.e))), **pred, "leader_accel_mps2": a_lead, "leader_peak_mps": float(r.vA.max())})
     return rows
+
+
+# ----------------------------------------------------------------------------- upper input limit: source 1.0 versus corrected 1 - u_ref (P3G)
+def upper_limit_sensitivity(ctx: ex.Context) -> dict:
+    """How much the IAE of the matched controllers changes if the SOURCE upper limit (1.0) is used instead of the corrected one (1 - u_ref),
+    on the realistic stop (15 m, nonlinear). Evidence for the lesson-4 sentence about the two limits; nothing is tuned."""
+    from .site_data import run_case
+    out = {"scenario": "realistic_stop", "gap": "gap15", "per_controller": {}}
+    cls = type(ctx)
+    orig = cls.u_lim
+    try:
+        for c in ex.MATCHED:
+            corrected = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))[1]["iae_m_s"]
+            cls.u_lim = property(lambda self: tuple(self.u_lim_source))
+            source = run_case(ctx, "nonlinear", "realistic_stop", "gap15", c, T_end=ctx.rb("horizon"))[1]["iae_m_s"]
+            cls.u_lim = orig
+            out["per_controller"][c] = {"iae_corrected": corrected, "iae_source_limit": source, "relative_difference": abs(source - corrected) / corrected}
+    finally:
+        cls.u_lim = orig
+    out["max_relative_difference_pct"] = 100.0 * max(r["relative_difference"] for r in out["per_controller"].values())
+    return out

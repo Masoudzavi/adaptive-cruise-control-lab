@@ -9,7 +9,9 @@ import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DIR = pathlib.Path(os.environ.get("DATAVIZ_DIR", r"C:\Users\masou\AppData\Local\Temp\claude\bundled-skills\2.1.345\19a1bbcbb8648855281e4d10a921ec4e\dataviz"))
+if not os.environ.get("DATAVIZ_DIR"):
+    raise SystemExit("set DATAVIZ_DIR to the folder that contains the palette validator (scripts/validate_palette.js); no machine-specific default is stored in the repository")
+DIR = pathlib.Path(os.environ["DATAVIZ_DIR"])
 css = (ROOT / "site" / "assets" / "style.css").read_text(encoding="utf8")
 
 

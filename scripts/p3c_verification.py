@@ -56,14 +56,18 @@ def write_requirements_md(r: dict) -> None:
             "the requirement is **not applicable** there, and measured values are reported for information only.", "",
             f"Target time constant tau = {r['tau_target_s']} s. Tolerance for a 'met' verdict: +/-{r['tau_tolerance_rel']*100:.0f} % (assumed; the source gives none). "
             f"No-overshoot tolerance: opposite excursion <= {r['overshoot_tol_rel']:g} of the peak (numerical zero).", "",
-            "| Controller | R1 no overshoot | opposite excursion / peak | R2a dominant-pole tau | slowest pole tau [s] | R2b t63 after peak [s] | R2b verdict (10 % / 25 %) |",
-            "|---|---|---:|---|---:|---:|---|"]
+            "| Controller | R1 no overshoot (no sign reversal) | opposite-sign excursion / peak (complete response) | same-sign rebound / peak | sign reversals | R2a modal tau [s] | R2b peak-to-37 % response [s] | R2b verdict (10 % / 25 %) |",
+            "|---|---|---:|---:|---:|---:|---:|---|"]
     for name, c in r["controllers"].items():
         a = c["a_minus_g_over_2"]
-        rows.append(f"| {name} | {a['R1_no_overshoot']} | {a['opposite_excursion_fraction']:.4f} | {a['R2a_dominant_pole_time_constant']} | "
-                    f"{c['slowest_pole_time_constant_s']:.3f} | {a['t63_after_peak_s']:.2f} | {a['R2b_t63_after_peak']} / {a['R2b_t63_after_peak_at_25pct']} |")
-    rows += ["", "R2a is the asymptotic decay rate (slowest closed-loop pole). R2b is the report's own measurement definition (time from the peak of |e| until |e| <= 37 % of the peak).",
-             "They differ because the response is a sum of exponentials: the tail decays with tau, but the peak-to-37 % time includes the faster modes.", ""]
+        rows.append(f"| {name} | {a['R1_no_overshoot']} | {a['opposite_excursion_fraction']:.4f} | {a['same_sign_rebound_fraction']:.4f} | {a['sign_reversals']} | "
+                    f"{c['tau_modal_s']:.3f} | {a['t63_after_peak_s']:.2f} | {a['R2b_t63_after_peak']} / {a['R2b_t63_after_peak_at_25pct']} |")
+    rows += ["", "**Definitions adopted for this reconstruction.** The original report states its requirements in words; the measurement details below are the operational definitions of the Q2 script, "
+             "adopted here and labelled as such. The report's wording does not uniquely fix every detail.", "",
+             "- **Modal time constant** tau_modal = -1 / Re(lambda_dominant): the asymptotic decay rate of the slowest closed-loop pole.",
+             "- **Peak-to-37 % response time** (Q2 script): the elapsed time from the peak of |e| until |e| first falls to 37 % of that peak or less, for a constant leader acceleration at an end of the stated interval.",
+             "- These are different quantities. The response is a sum of several exponentials: the tail decays with tau_modal, while the peak-to-37 % time depends on the whole transient, including the amplitudes of the faster modes. They are not mathematically identical.",
+             "- **No overshoot** is judged on the complete response: opposite-sign excursion, same-sign rebound and sign reversals are reported separately; samples within the numerical tolerance of zero are ignored.", ""]
     (ROOT / "docs" / "generated").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "generated" / "hw8_requirements.md").write_text("\n".join(rows), encoding="utf-8")
 
@@ -72,13 +76,16 @@ def main():
     ctx = ex.Context.load()
     F, G, ur = ctx.lin.F_L, ctx.lin.G_L, ctx.lin.u_ref
     lo = ctx.u_lim[0]
+    from acc_lab.site_data import lowest_command_forces, brake_command_for_half_g
+    lc = lowest_command_forces(ctx)
     chain = {"u_ref": ur, "u_limits_source": list(ctx.u_lim_source), "u_limits_corrected": list(ctx.u_lim),
              "throttle_ceiling_increment": 1.0 - ur, "min_total_command": ur + lo,
-             "brake_actuator_force_at_min_command_N": G * (ur + lo),
-             "resistance_at_v_lin_N": G * ur, "net_force_at_v_lin_and_min_command_N": G * (ur + lo) - G * ur}
+             "brake_actuator_force_at_min_command_N": lc["actuator_N"],
+             "resistance_at_v_lin_N": lc["resistance_N"], "net_force_at_v_lin_and_min_command_N": lc["net_N"],
+             "u_min_needed_for_minus_g_over_2": brake_command_for_half_g(ctx)}
     out = {"actuator_chain": chain, "structure": v.structure_checks(ctx), "frequency": v.frequency_checks(ctx),
            "observer_error": v.observer_error_analysis(ctx), "bisection": v.bisection_convergence(ctx), "local_scan": v.local_scan(ctx),
-           "before_after": before_after(ctx), "requirements": v.requirements_assessment(ctx), "overspeed": v.overspeed_sweep(ctx)}
+           "before_after": before_after(ctx), "requirements": v.requirements_assessment(ctx), "overspeed": v.overspeed_sweep(ctx), "limit_sensitivity": v.upper_limit_sensitivity(ctx)}
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "p3c_verification.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     write_requirements_md(out["requirements"])
