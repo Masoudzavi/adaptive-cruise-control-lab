@@ -189,6 +189,8 @@ def main():
     nmath = p3d_build.build(head, foot)
     import facts
     facts.stamp_vehicle_length()
+    from p3_seo import write_metadata
+    write_metadata(SITE)
     print("built", len(PAGES) + 1 + 10 + 5, "pages;", nmath, "formulas typeset")
 
 

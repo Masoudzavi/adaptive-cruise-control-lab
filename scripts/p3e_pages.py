@@ -26,7 +26,7 @@ def lesson_metas():
 def pair(fig, which="svg", alt=""):
     f = fig["files"]
     return (f'<img class="only-light" src="{{b}}{f["light"][which]}" alt="{E(alt)}" loading="lazy" decoding="async">'
-            f'<img class="only-dark" src="{{b}}{f["dark"][which]}" alt="" aria-hidden="true" loading="lazy" decoding="async">')
+            f'<img class="only-dark" src="{{b}}{f["dark"][which]}" alt="{E(alt)}" loading="lazy" decoding="async">')
 
 
 def figs():
@@ -60,11 +60,11 @@ def index_body():
     return f'''<div class="hero-band"><div class="wrap hero-grid">
 <div class="hero-copy">
 <p class="eyebrow" style="color:#9ccdff">An interactive control-engineering laboratory</p>
-<h1 id="h1">Adaptive Cruise Control Lab<span class="sub-h">From PID to observer-based optimal control</span></h1>
+<h1 id="h1">Adaptive Cruise Control Lab <span class="sub-h">From PID to observer-based optimal control</span></h1>
 <p class="lead"><strong>How do you control a vehicle when you don't know what the driver ahead will do next?</strong> An interactive exploration of vehicle dynamics, feedback control, optimal control and state estimation, from Newton's laws to Riccati equations. Derive the mathematics, experiment with the controllers and explore their limits.</p>
 <div class="cta-row"><a class="btn primary" href="lessons/lesson-01.html">Start lesson 1</a><a class="btn" href="labs/index.html">Open the laboratories</a><a class="btn" href="gallery.html">Research Gallery</a><a class="btn" href="https://github.com/Masoudzavi/adaptive-cruise-control-lab" rel="noopener">GitHub repository</a></div>
 <p class="note" id="terms"><strong>HW8</strong> is my master's-level control engineering project: an adaptive cruise controller designed in MATLAB for the course Control of Mechanical Systems. This site rebuilds it with the mathematics derived, the code tested and every result reproducible. Results are labelled by how they were made: <strong>Level 1</strong>, historical reproduction of the original script as written; <strong>Level 2</strong>, corrected linear analysis; <strong>Level 3</strong>, nonlinear extension.</p>
-<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b>Masoud Esmaeili</b><span>Mechatronics &amp; Robotics Engineer</span><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span></div></div>
+<div class="author"><span class="mono" aria-hidden="true">ME</span><div><b><a href="https://github.com/Masoudzavi" rel="noopener">Masoud Esmaeili</a></b><span>Mechatronics &amp; Robotics Engineer</span><span>MSc Mechatronics Engineering, University of Rome Tor Vergata · HW8 in Control of Mechanical Systems (2024-25)</span></div></div>
 </div>
 <div class="hero-visual"><div id="home-banner" class="banner" role="status"></div><div id="home-lane"></div><p class="note" id="home-note"></p></div>
 </div></div>
