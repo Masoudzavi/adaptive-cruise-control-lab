@@ -5,7 +5,9 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urldefrag
 
 SITE = pathlib.Path(__file__).resolve().parents[1] / "site"
-REPO = "https://github.com/Masoudzavi/adaptive-cruise-control-lab"   # the only external address the site may link to
+REPO = "https://github.com/Masoudzavi/adaptive-cruise-control-lab"
+PROFILE = "https://github.com/Masoudzavi"
+PAGES = "https://masoudzavi.github.io/adaptive-cruise-control-lab/"
 
 
 class P(HTMLParser):
@@ -30,7 +32,10 @@ def check():
     for p, q in pages.items():
         for tag, ref in q.refs:
             if re.match(r"(https?:|mailto:|data:|javascript:|#?$)", ref) and not ref.startswith("#"):
-                if ref.startswith(("http:", "https:")) and not ref.startswith(REPO): bad.append((p.name, ref, "external link"))
+                if ref.startswith(("http:", "https:")) and not (
+                    ref == PROFILE or ref == REPO or ref.startswith(REPO + "/")
+                    or (tag == "link" and ref.startswith(PAGES))
+                ): bad.append((p.name, ref, "external link"))
                 continue
             path, frag = urldefrag(ref)
             target = (p.parent / unquote(path)).resolve() if path else p

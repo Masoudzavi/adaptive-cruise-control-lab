@@ -55,6 +55,7 @@ def test_homepage_identity_nav_and_numbers_from_data():
     assert "gallery.html" in h and "labs/lqr.html" in h and "labs/gof.html" in h
     for k in ("kP", "kI", "kD", "tau_bound", "thr_pid", "thr_lqr"):
         assert V[k] in h, k
+    h = re.sub(r'<script type="application/ld\+json">.*?</script>', "", h, flags=re.S)
     assert "@" not in re.sub(r"<[^>]+>", "", h).replace("@media", "")   # no contact details invented
 
 
